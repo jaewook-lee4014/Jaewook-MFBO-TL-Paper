@@ -135,11 +135,11 @@ The smallest pool-level median on the synthetic functions was 0.15 under either 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{paper_figures/dd2/fig1_configuration.pdf}
-\caption{\textbf{Rescaling the inputs of one multi-fidelity GP changes its attainment and its comparison with a neural surrogate.}
-(a) Mean attainment per pool for the MFGP with standardized inputs (open circles) and with unit-cube inputs (filled circles, arrow in the direction of the change), the neural surrogate NN-BLR (diamonds), the HF-only GP and random HF sampling (vertical ticks). The upper four pools are synthetic functions.
-(b) Paired difference in attainment between the two input scalings of the same MFGP.
-(c) Paired difference between NN-BLR and the MFGP with standardized inputs (pale) and with unit-cube inputs (solid).
-In (b) and (c), points are means over 40 seeds, bars are bootstrap 95\% confidence intervals, and filled points have a Holm-adjusted $p < 0.05$.}
+\caption{\textbf{Attainment under two input scalings of the multi-fidelity GP.}
+(a) Mean attainment over 40 seeds per pool for the MFGP with standardized inputs (squares) and with unit-cube inputs (circles), NN-BLR (diamonds), the HF-only GP (ticks) and random HF sampling (crosses). Arrows run from the standardized to the unit-cube MFGP where the change exceeds 0.02. The upper four pools are synthetic functions.
+(b) MFGP with unit-cube inputs minus MFGP with standardized inputs.
+(c) NN-BLR minus the MFGP with standardized inputs (squares) or with unit-cube inputs (circles).
+All panels use the common cost window. In (b) and (c), symbols are mean differences over 40 paired seeds, and capped bars are unadjusted 95\% percentile bootstrap confidence intervals, drawn below the symbol when shorter than it. Filled symbols have a Holm-adjusted two-sided Wilcoxon $p < 0.05$ within each contrast and pool family.}
 \label{fig:config}
 \end{figure}
 
@@ -180,12 +180,13 @@ Both MFGP configurations significantly exceeded random HF sampling on all four f
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{paper_figures/dd2/fig2_hf_only.pdf}
-\caption{\textbf{Multi-fidelity search scores above high-fidelity-only search on most pools and below it on others.}
-(a) Paired difference in attainment between NN-BLR or the MFGP with unit-cube inputs and the HF-only GP over a common cost window, for the nine molecular and materials pools and three of the eight pools of the added family (below the line).
-(b) The same against random HF sampling.
-(c) Simple regret on HOPV15 against cumulative cost; lines are means over 40 seeds and bands are $\pm$ one standard error.
-(d) Mean attainment with fingerprint inputs for NN-BLR, a Tanimoto-kernel MFGP and a Tanimoto-kernel HF-only GP; error bars are $\pm$ one standard error over 40 seeds, and dashed lines mark random HF sampling.
-In (a) and (b), bars are bootstrap 95\% confidence intervals and filled points have a Holm-adjusted $p < 0.05$ within each pool family.}
+\caption{\textbf{Attainment and simple regret for multi-fidelity and high-fidelity-only search.}
+(a) NN-BLR (diamonds) or the MFGP with unit-cube inputs (circles) minus the HF-only GP.
+(b) The same minus random HF sampling.
+Panels (a) and (b) show the nine molecular and materials pools and, below the line, three of the eight pools of the added family. Symbols are mean differences over 40 paired seeds, and capped bars are unadjusted 95\% percentile bootstrap confidence intervals. Filled symbols have a Holm-adjusted two-sided Wilcoxon $p < 0.05$ within each contrast and pool family. The JARVIS-gap MFGP interval in (b) is $[-0.157, -0.002]$.
+(c) HOPV15 simple regret, in percentage points of power conversion efficiency, against cumulative cost. Each curve starts at its protocol's initial cost; step lines are means over 40 seeds and bands are $\pm$ one standard error.
+(d) Mean attainment with Morgan fingerprint inputs for NN-BLR, the autoregressive Tanimoto MFGP and the Tanimoto HF-only GP. Error bars are $\pm$ one standard error over 40 seeds, and dashed lines are mean random HF sampling from the descriptor runs with the same initial designs.
+Attainment uses the common cost window.}
 \label{fig:hfonly}
 \end{figure}
 
