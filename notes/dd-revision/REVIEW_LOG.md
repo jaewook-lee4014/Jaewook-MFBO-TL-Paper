@@ -47,3 +47,7 @@ Accepted and applied
 Not applied
 - Citation of a preprint of the earlier version: none is public; the repository is cited under Code availability.
 - Per-pool number of initial LF points in Table 1: the initial cost range is given in Methods.
+
+## Round 3 (2026-12-02): 10 items, one reviewer with no further recommendations
+
+Applied: COFs reversal stated in Abstract and Results; rank of the best remaining HOPV15 molecule (87th of 239); ExptGap-PBE gain stated for NN-BLR only; count of assumed cost ratios; Matbench-gap as the only pool where the two controls disagree; HF-only controls do not follow the fidelity schedule; provenance of earlier runs (package versions not recorded per run) and softened "nothing but the scaling differed".
