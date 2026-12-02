@@ -51,3 +51,8 @@ Not applied
 ## Round 3 (2026-12-02): 10 items, one reviewer with no further recommendations
 
 Applied: COFs reversal stated in Abstract and Results; rank of the best remaining HOPV15 molecule (87th of 239); ExptGap-PBE gain stated for NN-BLR only; count of assumed cost ratios; Matbench-gap as the only pool where the two controls disagree; HF-only controls do not follow the fidelity schedule; provenance of earlier runs (package versions not recorded per run) and softened "nothing but the scaling differed".
+
+## Round 4 (2026-12-02): 8 minor items, one reviewer with no further recommendations
+
+Applied: the public preprint of the earlier version (arXiv:2607.23404) is now cited where the earlier claim is mentioned; remaining "LF data" attributions changed to protocol wording; HOPV15 deficits of the standardized MFGP stated; scope of the loop description limited to multi-fidelity methods; BoTorch prior change limited to the single-fidelity GP.
+Not applied: statement that the COF study included random search (source not read in this round; to check before submission); kernel-component sentence proposed by a reviewer (not verified against the library source).
