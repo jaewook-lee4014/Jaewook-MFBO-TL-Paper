@@ -56,3 +56,9 @@ Applied: COFs reversal stated in Abstract and Results; rank of the best remainin
 
 Applied: the public preprint of the earlier version (arXiv:2607.23404) is now cited where the earlier claim is mentioned; remaining "LF data" attributions changed to protocol wording; HOPV15 deficits of the standardized MFGP stated; scope of the loop description limited to multi-fidelity methods; BoTorch prior change limited to the single-fidelity GP.
 Not applied: statement that the COF study included random search (source not read in this round; to check before submission); kernel-component sentence proposed by a reviewer (not verified against the library source).
+
+## Round 5 (2026-12-02): two reviewers with no further recommendations, one with 4 minor items
+
+Applied: "significantly" added to three count statements; HOPV15 LF objective and inclusion rule stated.
+Left for the authors: whether to cite Fare et al. for HOPV15 controls in the Discussion; whether descriptor preprocessing was refitted for the reduced HOPV15 pool.
+Loop closed: no major item in the last two rounds.

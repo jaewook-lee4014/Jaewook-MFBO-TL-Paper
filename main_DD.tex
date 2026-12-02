@@ -146,7 +146,7 @@ These are comparisons between complete protocols, which differ in the use of LF 
 NN-BLR exceeded random HF sampling on seven pools but not on HOPV15 or Matbench-gap (Fig.~\ref{fig:hfonly}b).
 The MFGP with unit-cube inputs exceeded it on six pools and fell below it on HOPV15.
 On Matbench-gap the HF-only GP was itself 0.169 below random HF sampling, and this was the only pool on which a significant advantage over the HF-only GP did not carry over to random HF sampling, for both surrogates.
-Counting only the pools where a multi-fidelity surrogate exceeded both controls gives seven for NN-BLR and six for the MFGP with unit-cube inputs.
+Counting only the pools where a multi-fidelity surrogate significantly exceeded both controls gives seven for NN-BLR and six for the MFGP with unit-cube inputs.
 
 \storyline{Input scaling also changes how often the MFGP beats the HF-only controls.}
 \topicsentence{The input scaling also changed how often the MFGP protocol outperformed the HF-only controls.}
@@ -156,7 +156,7 @@ On HOPV15 it was 0.031 below the HF-only GP and 0.061 below random HF sampling, 
 \storyline{On the synthetic functions the multi-fidelity protocols rarely beat the HF-only GP.}
 \topicsentence{On the synthetic functions, the multi-fidelity protocols rarely scored above the HF-only GP.}
 The MFGP with unit-cube inputs exceeded the HF-only GP on Branin-Fav, by 0.071, and was lower on both Park functions, by 0.192 and 0.128.
-NN-BLR was lower than the HF-only GP on three of the four functions (Supplementary Table~\ref{tab:s_hfonly}).
+NN-BLR had a lower mean attainment than the HF-only GP on all four functions, significantly on three (Supplementary Table~\ref{tab:s_hfonly}).
 On the Park functions the proxy ranks the optimum first, with $R^2$ of 0.96 and 0.72 (Table~\ref{tab:pools}), so the HF-only GP led there despite a proxy that identifies the optimum.
 
 \begin{figure}[t]
@@ -192,7 +192,7 @@ The MFGP was below the HF-only GP in three of the five sub-pools and above it in
 In JARVIS-gap the LF and HF objectives have a squared correlation of 0.86, yet the two top-ten sets do not overlap and the proxy ranks the optimum 1,481st.
 There NN-BLR was 0.178 and the MFGP 0.219 below the HF-only GP, and neither differed significantly from random HF sampling.
 In Matbench-gap with its two best-ranked optima removed, the proxy still ranks one of the twelve tied optima 112th of 3,345.
-There NN-BLR remained 0.196 above the HF-only GP, the MFGP did not differ from it, and neither surrogate exceeded random HF sampling (Supplementary Table~\ref{tab:s_added}).
+There NN-BLR remained 0.196 above the HF-only GP, the MFGP did not differ from it, and neither surrogate significantly exceeded random HF sampling (Supplementary Table~\ref{tab:s_added}).
 The top-ten overlap is zero in HOPV15, JARVIS-gap, Matbench-gap and ExptGap-PBE alike (Table~\ref{tab:pools}), and NN-BLR exceeded both controls on ExptGap-PBE.
 This statistic therefore did not separate the pools where the multi-fidelity protocols gained from those where they lost.
 
@@ -328,7 +328,7 @@ The two neural corrections replace the Bayesian linear regression of NN-BLR by a
 The synthetic pools are lattices of the Branin and Park functions under a favourable and an unfavourable fidelity relationship~\citep{sabanza2025best}.
 COFs pairs grand-canonical Monte Carlo and Henry's-law estimates of Xe/Kr selectivity for covalent organic frameworks~\citep{gantzler2023multifidelity}.
 FreeSolv pairs experimental and computed hydration free energies~\citep{mobley2014freesolv}, and Polarizability pairs experimental and Hartree--Fock polarizabilities~\citep{ghahremanpour2018alexandria,fare2022multi}.
-HOPV15 pairs the measured power conversion efficiency of organic photovoltaic donors with a Scharber-model estimate~\citep{lopez2016harvard,scharber2006design}.
+HOPV15 pairs the measured power conversion efficiency of organic photovoltaic donors with a Scharber-model estimate computed from the reported HOMO level and optical gap~\citep{lopez2016harvard,scharber2006design}, for the 240 of 350 molecules that have all three values.
 Matbench-gap and ExptGap-PBE pair experimental and PBE band gaps, with the deviation from 1.4~eV as the objective.
 Matbench-gap matches the two Matbench band-gap datasets by formula~\citep{dunn2020benchmarking}, and ExptGap-PBE matches the experimental compilation of Zhuo et al.~\citep{zhuo2018predicting,ward2018matminer} with Materials Project gaps~\citep{jain2013commentary}, so the two pools share an experimental source.
 The three elastic pools pair the DFT shear modulus~\citep{dejong2015charting} with moduli from the CHGNet, SevenNet and MatterSim interatomic potentials~\citep{deng2023chgnet,park2024scalable,yang2024mattersim,matcalc}.
