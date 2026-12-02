@@ -106,8 +106,9 @@ On the four synthetic functions the change was significant on three, within a na
 \storyline{After rescaling none of the three advantages of NN-BLR remained significant, and one new one appeared.}
 \topicsentence{The same rescaling changed the comparison between NN-BLR and the MFGP.}
 Against the MFGP with standardized inputs, NN-BLR had significantly higher attainment on three of the nine pools, COFs, Matbench-gap and Elastic-MatterSim, and significantly lower attainment on none (Fig.~\ref{fig:config}c).
-Against the MFGP with unit-cube inputs, none of these three differences remained significant, and on COFs the MFGP had significantly higher attainment, by 0.014.
-On Matbench-gap the NN-BLR minus MFGP difference fell from 0.164 to 0.077, although the rescaling did not change the MFGP significantly on that pool.
+With unit-cube inputs, none of the three pools still significantly favoured NN-BLR.
+On COFs the MFGP had significantly higher attainment, by 0.014.
+On Matbench-gap the difference fell from 0.164 to 0.077, although the rescaling did not change the MFGP significantly on that pool.
 HOPV15 was the only pool where NN-BLR significantly exceeded the MFGP with unit-cube inputs, by 0.280.
 The comparison with standardized inputs showed no significant difference on that pool.
 The other seven pools showed no significant difference.
@@ -130,13 +131,13 @@ Median candidate distances ranged from 3.48 to 4.28 and from 0.41 to 0.63, respe
 These values are consistent with the default lengthscale prior of the library, whose mode of one third suits inputs in the unit interval.
 How the correlations relate to the selected queries and how much the prior contributes remain open, and the diagnostic does not explain the size of the effect.
 On Polarizability the correlation rose from below 0.001 to 0.81, while attainment changed by 0.007, which was not significant.
-The smallest pool-level median on the synthetic functions was 0.15 under either scaling, although attainment changed significantly on three of them.
+The smallest pool-level median correlation on the synthetic functions was 0.15 across both scalings, although attainment changed significantly on three of them.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{paper_figures/dd2/fig1_configuration.pdf}
 \caption{\textbf{Attainment under two input scalings of the multi-fidelity GP.}
-(a) Mean attainment over 40 seeds per pool for the MFGP with standardized inputs (squares) and with unit-cube inputs (circles), NN-BLR (diamonds), the HF-only GP (ticks) and random HF sampling (crosses). Arrows run from the standardized to the unit-cube MFGP where the change exceeds 0.02. The upper four pools are synthetic functions.
+(a) Mean attainment over 40 seeds per pool for the MFGP with standardized inputs (squares) and with unit-cube inputs (circles), NN-BLR (diamonds), the HF-only GP (ticks) and random HF sampling (crosses). Arrows run from the standardized to the unit-cube MFGP where the absolute change in mean attainment exceeds 0.02. The upper four pools are synthetic functions.
 (b) MFGP with unit-cube inputs minus MFGP with standardized inputs.
 (c) NN-BLR minus the MFGP with standardized inputs (squares) or with unit-cube inputs (circles).
 All panels use the common cost window. In (b) and (c), symbols are mean differences over 40 paired seeds, and capped bars are unadjusted 95\% percentile bootstrap confidence intervals, drawn below the symbol when shorter than it. Filled symbols have a Holm-adjusted two-sided Wilcoxon $p < 0.05$ within each contrast and pool family.}
@@ -147,14 +148,14 @@ All panels use the common cost window. In (b) and (c), symbols are mean differen
 
 \storyline{NN-BLR and the rescaled MFGP significantly exceeded the HF-only GP on most molecular and materials pools.}
 \topicsentence{NN-BLR and the MFGP with unit-cube inputs significantly exceeded the HF-only GP in attainment on eight and seven of the nine molecular and materials pools, respectively.}
-The differences for NN-BLR ranged from 0.063 to 0.335, and its difference on HOPV15 was not significant (Fig.~\ref{fig:hfonly}a).
+The significant differences for NN-BLR ranged from 0.063 to 0.335, and its difference on HOPV15 was not significant (Fig.~\ref{fig:hfonly}a).
 The MFGP showed no significant difference on ExptGap-PBE and was significantly lower on HOPV15, by 0.253.
 At 15 cost units, both had significantly lower simple regret than the HF-only GP on eight pools, including ExptGap-PBE.
 HOPV15 was the exception for both (Supplementary Table~\ref{tab:s_early}).
 These comparisons are between complete protocols, which differ in the use of LF data and in the rule that selects HF queries (Methods~\ref{sec:loop} and~\ref{sec:surrogates}).
 
 \storyline{Random sampling is a second control that the HF-only GP does not replace.}
-\topicsentence{The comparison with random HF sampling changed the interpretation of the results on Matbench-gap and HOPV15.}
+\topicsentence{The comparison with random HF sampling changed the interpretation on Matbench-gap and confirmed the pattern on HOPV15.}
 NN-BLR significantly exceeded random HF sampling on seven pools, and its differences on HOPV15 and Matbench-gap were not significant (Fig.~\ref{fig:hfonly}b).
 The MFGP with unit-cube inputs significantly exceeded it on six pools and was significantly below it on HOPV15.
 On Matbench-gap the HF-only GP was itself significantly below random HF sampling, by 0.169.
@@ -255,7 +256,7 @@ On Matbench-gap it fell from 0.056 to 0.036 (Supplementary Table~\ref{tab:s_wind
 \storyline{Verdict: both choices changed the conclusion, and our earlier claim does not stand.}
 \topicsentence{In our benchmark, the conclusion of the surrogate comparison depended on the MFGP input scaling and on which HF-only controls were included.}
 Rescaling the MFGP inputs changed which pools showed a significant difference between NN-BLR and the MFGP.
-The HF-only controls showed that the remaining advantage of NN-BLR, on HOPV15, was not an advantage over search without LF data.
+The HF-only controls showed that the new advantage of NN-BLR, on HOPV15, was not an advantage over search without LF data.
 The claim of our earlier version, that the neural surrogate is the more reliable choice for molecular and materials pools, is therefore not supported.
 Both multi-fidelity protocols still significantly exceeded both HF-only controls on most molecular and materials pools.
 
@@ -379,7 +380,7 @@ The two neural corrections replaced the Bayesian linear regression of NN-BLR by 
 The synthetic pools were lattices of the Branin and Park functions under a favourable and an unfavourable fidelity relationship\citep{sabanza2025best}.
 The COFs pool paired grand-canonical Monte Carlo and Henry's-law estimates of xenon/krypton selectivity for covalent organic frameworks\citep{gantzler2023multifidelity}.
 FreeSolv paired experimental and computed hydration free energies\citep{mobley2014freesolv}, and Polarizability paired experimental and Hartree--Fock polarizabilities\citep{ghahremanpour2018alexandria,fare2022multi}.
-HOPV15 paired the measured power conversion efficiency (PCE) of organic photovoltaic donors with a Scharber-model estimate\citep{lopez2016harvard,scharber2006design}.
+HOPV15 paired the measured power conversion efficiency of organic photovoltaic donors with a Scharber-model estimate\citep{lopez2016harvard,scharber2006design}.
 The estimate used the reported energy of the highest occupied molecular orbital (HOMO) and the optical gap, and the pool held the 240 of 350 molecules with all three values.
 Matbench-gap and ExptGap-PBE paired experimental band gaps with band gaps from the Perdew--Burke--Ernzerhof (PBE) functional, with the absolute deviation from 1.4~eV as the objective.
 Matbench-gap matched the two Matbench band-gap datasets by formula\citep{dunn2020benchmarking}.
@@ -410,7 +411,7 @@ The initial design was that of the descriptor version of the same pool, because 
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Candidate pools. $N$, pool size; $d$, number of model inputs; $\rho$, cost of an LF query in HF units ($\dagger$, assumed in this work); $R^2$, squared Pearson correlation between the LF and HF objectives over the pool; top-10 overlap, number of candidates among the ten best under both objectives, including ties with the tenth best value; best LF rank of an HF optimum, the best rank under the LF objective among the candidates that are optimal under the HF objective. $\ddagger$, Matbench-gap, ExptGap-PBE and Matbench-gap with two optima removed have 14, 13 and 12 tied HF optima, respectively. PCE, power conversion efficiency; $E_g$, band gap; $\Delta G_{\mathrm{hyd}}$, hydration free energy; $G_{\mathrm{VRH}}$, Voigt--Reuss--Hill shear modulus. The lower block lists the three added pools.}
+\caption{Candidate pools. $N$, pool size; $d$, number of model inputs; $\rho$, cost of an LF query in HF units ($\dagger$, assumed in this work); $R^2$, squared Pearson correlation between the LF and HF objectives over the pool; top-10 overlap, number of candidates among the ten best under both objectives, including ties with the tenth best value; best LF rank of an HF optimum, the best rank under the LF objective among the candidates that are optimal under the HF objective. $\ddagger$, Matbench-gap, ExptGap-PBE and Matbench-gap with two optima removed have 14, 13 and 12 tied HF optima, respectively. $E_g$, band gap; $\Delta G_{\mathrm{hyd}}$, hydration free energy; $G_{\mathrm{VRH}}$, Voigt--Reuss--Hill shear modulus. The lower block lists the three added pools.}
 \label{tab:pools}
 \input{tables_dd/table_pools}
 \end{table}
@@ -443,7 +444,8 @@ The families were the nine molecular and materials pools, the four synthetic fun
 
 \storyline{Both MFGP configurations were refitted to the final observations of the unit-cube runs.}
 \topicsentence{The kernel diagnostic refitted both MFGP configurations to identical data.}
-For each pool and for seeds 42 to 46, both configurations were fitted to the LF and HF observations held at the end of the unit-cube run, which include queries made after the scoring horizon.
+For each pool and for seeds 42 to 46, both configurations were fitted to the LF and HF observations held at the end of the unit-cube run.
+On the molecular and materials pools, these observations included queries made after the scoring horizon.
 We report the median over input dimensions of the fitted lengthscales of the fidelity-independent kernel component.
 We also report the median Euclidean distance between 2,000 random pairs of candidates in the same scaling.
 The correlation was the median over those pairs of the Mat\'ern-5/2 correlation of that component with all fitted lengthscales.
@@ -481,7 +483,7 @@ J.L.\ and M.G.\ acknowledge financial support from the King's College London Net
 
 \clearpage
 \appendix
-\renewcommand{\thetable}{S\arabic{table}}\setcounter{table}{0}
+\renewcommand{\thetable}{S\arabic{table}}\renewcommand*{\theHtable}{S\arabic{table}}\setcounter{table}{0}
 \section*{Supplementary Information}
 \input{tables_dd/si_tables}
 

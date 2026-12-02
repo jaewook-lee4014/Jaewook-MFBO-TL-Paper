@@ -30,12 +30,17 @@ lab = lambda p: NICE.get(p, p)  # noqa: E731
 M = pd.read_csv(OUT / 'dd2_means.csv').pivot(index='pool', columns='arm', values='att_common')
 T = pd.read_csv(OUT / 'dd2_paired.csv'); T = T[T.metric == 'att_common']
 def row(p, a, b): return T[(T.pool == p) & (T.a == a) & (T.b == b)].iloc[0]
-def ci(ax, r, y, col, mk, xr, ms=4.6):
-    """Mean paired difference with a capped bootstrap interval; the interval is drawn just below the marker when it would hide behind it."""
+PX = 300 / 72   # PNG pixels per point (savefig.dpi = 300)
+MS = 14 / PX    # marker height, edge included, capped at 14 px
+def px_per_unit(ax):
+    lo, hi = ax.get_ylim(); return ax.get_position().height * ax.figure.get_figheight() * 300 / (hi - lo)
+def ci(ax, r, y, col, mk, xr, ms=MS):
+    """Mean paired difference with a capped bootstrap interval (caps 8 px high); the interval is drawn 13 px below the marker
+    centre when it would hide behind the marker."""
     per_pt = xr / (ax.get_position().width * W * 72)   # data units per point at print size
-    sig = r.p_holm < 0.05; yb = y - 0.26 if (r.hi - r.lo) < (ms + 2.5) * per_pt else y
-    ax.errorbar([r['diff']], [yb], xerr=[[r['diff'] - r.lo], [r.hi - r['diff']]], fmt='none', ecolor=col, elinewidth=1.0, capsize=2.0, capthick=1.0, zorder=3)
-    ax.plot(r['diff'], y, mk, ms=ms, mec=col, mfc=col if sig else 'white', mew=1.0, zorder=4)
+    sig = r.p_holm < 0.05; yb = y - 13 / px_per_unit(ax) if (r.hi - r.lo) < (ms + 2.5) * per_pt else y
+    ax.errorbar([r['diff']], [yb], xerr=[[r['diff'] - r.lo], [r.hi - r['diff']]], fmt='none', ecolor=col, elinewidth=1.0, capsize=4 / PX, capthick=1.0, zorder=3)
+    ax.plot(r['diff'], y, mk, ms=ms - 0.8, mec=col, mfc=col if sig else 'white', mew=0.8, zorder=4)
 def zero(ax): ax.axvline(0, color=C['zero'], lw=0.6, zorder=1)
 def rows_axis(ax, labels, sep):
     ax.set_yticks(range(len(labels))); ax.set_yticklabels(labels); ax.set_ylim(-0.6, len(labels) - 0.4); ax.tick_params(axis='y', length=0)
@@ -45,16 +50,16 @@ def rows_axis(ax, labels, sep):
 order = (SYN + CHEM)[::-1]; sep = len(CHEM) - 0.5
 fig = plt.figure(figsize=(W, 4.9)); gs = fig.add_gridspec(1, 3, left=0.155, right=0.985, top=0.83, bottom=0.12, width_ratios=[1.25, 0.8, 0.8], wspace=0.08)
 axes = [fig.add_subplot(gs[0, 0])]; axes += [fig.add_subplot(gs[0, k], sharey=axes[0]) for k in (1, 2)]
-ax = axes[0]; OFF = dict(std=0.34, uc=0.17, tl=0.0, sf=-0.17, rnd=-0.34)
+ax = axes[0]; rows_axis(ax, [lab(p) for p in order], sep); u = 16 / px_per_unit(ax); OFF = dict(std=2 * u, uc=u, tl=0.0, sf=-u, rnd=-2 * u)
 for i, p in enumerate(order):
     a, b = M.loc[p, 'GPb-paper'], M.loc[p, 'GPb-UC']
     if abs(b - a) >= 0.02:
         ax.annotate('', xy=(b, i + OFF['uc']), xytext=(a, i + OFF['std']), zorder=2,
                     arrowprops=dict(arrowstyle='-|>', color=C['gp'], lw=0.8, mutation_scale=6, shrinkA=3, shrinkB=3, alpha=0.8))
-    ax.plot(a, i + OFF['std'], MK['gp_std'], ms=4.0, color=C['gp'], zorder=4); ax.plot(b, i + OFF['uc'], MK['gp_uc'], ms=4.2, color=C['gp'], zorder=4)
-    ax.plot(M.loc[p, 'TLb'], i + OFF['tl'], MK['tl'], ms=3.8, color=C['tl'], zorder=4)
-    ax.plot(M.loc[p, 'SFGP-UC'], i + OFF['sf'], MK['sf'], ms=6.0, mew=1.4, color=C['sf'], zorder=4)
-    ax.plot(M.loc[p, 'RandomHF'], i + OFF['rnd'], MK['rnd'], ms=4.0, mew=1.1, color=C['rnd'], zorder=4)
+    ax.plot(a, i + OFF['std'], MK['gp_std'], ms=MS * 0.85, mew=0, color=C['gp'], zorder=4); ax.plot(b, i + OFF['uc'], MK['gp_uc'], ms=MS, mew=0, color=C['gp'], zorder=4)
+    ax.plot(M.loc[p, 'TLb'], i + OFF['tl'], MK['tl'], ms=MS * 0.8, mew=0, color=C['tl'], zorder=4)
+    ax.plot(M.loc[p, 'SFGP-UC'], i + OFF['sf'], MK['sf'], ms=MS, mew=1.4, color=C['sf'], zorder=4)
+    ax.plot(M.loc[p, 'RandomHF'], i + OFF['rnd'], MK['rnd'], ms=MS - 1.1, mew=1.1, color=C['rnd'], zorder=4)
 rows_axis(ax, [lab(p) for p in order], sep); ax.set_xlim(0, 1.0); ax.set_xlabel('Mean attainment')
 h = [plt.Line2D([], [], marker=MK['gp_std'], ls='', color=C['gp'], ms=4.0, label='MFGP (std.)'),
      plt.Line2D([], [], marker=MK['gp_uc'], ls='', color=C['gp'], ms=4.2, label='MFGP (unit cube)'),
@@ -62,13 +67,13 @@ h = [plt.Line2D([], [], marker=MK['gp_std'], ls='', color=C['gp'], ms=4.0, label
      plt.Line2D([], [], marker=MK['sf'], ls='', color=C['sf'], ms=6.0, mew=1.4, label='HF-only GP'),
      plt.Line2D([], [], marker=MK['rnd'], ls='', color=C['rnd'], ms=4.0, mew=1.1, label='Random HF sampling')]
 fig.legend(handles=h, loc='lower left', bbox_to_anchor=(0.005, 0.865), ncol=3, frameon=False, handletextpad=0.25, columnspacing=1.1)
-ax = axes[1]; xr = 0.68
+ax = axes[1]; xr = 0.68; rows_axis(ax, [lab(p) for p in order], sep)
 for i, p in enumerate(order): ci(ax, row(p, 'GPb-UC', 'GPb-paper'), i, C['gp'], MK['gp_uc'], xr)
 zero(ax); rows_axis(ax, [lab(p) for p in order], sep); plt.setp(ax.get_yticklabels(), visible=False); ax.set_xlim(-0.38, 0.30)
 ax.set_xlabel('MFGP (unit cube) − MFGP (std.)\n(attainment, paired)')
-ax = axes[2]; xr = 1.0
+ax = axes[2]; xr = 1.0; rows_axis(ax, [lab(p) for p in order], sep)
 for i, p in enumerate(order):
-    ci(ax, row(p, 'TLb', 'GPb-paper'), i + 0.2, C['gp'], MK['gp_std'], xr, ms=4.2); ci(ax, row(p, 'TLb', 'GPb-UC'), i - 0.2, C['gp'], MK['gp_uc'], xr)
+    ci(ax, row(p, 'TLb', 'GPb-paper'), i + 0.25, C['gp'], MK['gp_std'], xr, ms=MS * 0.9); ci(ax, row(p, 'TLb', 'GPb-UC'), i - 0.25, C['gp'], MK['gp_uc'], xr)
 zero(ax); rows_axis(ax, [lab(p) for p in order], sep); plt.setp(ax.get_yticklabels(), visible=False); ax.set_xlim(-0.6, 0.4)
 ax.set_xlabel('NN-BLR − MFGP\n(attainment, paired)')
 hc = [plt.Line2D([], [], marker=MK['gp_std'], ls='', mec=C['gp'], mfc='white', mew=1.0, ms=4.2, label='vs MFGP (std.)'),
@@ -85,9 +90,9 @@ gb = fig.add_gridspec(1, 2, left=0.085, right=0.985, top=0.405, bottom=0.075, ws
 axa = fig.add_subplot(gt[0, 0]); axb = fig.add_subplot(gt[0, 1], sharey=axa)
 for ax, ref, xl, lim in ((axa, 'SFGP-UC', 'Multi-fidelity − HF-only GP\n(attainment, paired)', (-0.45, 0.45)),
                          (axb, 'RandomHF', 'Multi-fidelity − random HF sampling\n(attainment, paired)', (-0.45, 0.75))):
-    xr = lim[1] - lim[0]
+    xr = lim[1] - lim[0]; rows_axis(ax, [lab(p) for p in order], sep); o = 15 / px_per_unit(ax)
     for i, p in enumerate(order):
-        ci(ax, row(p, 'TLb', ref), i + 0.18, C['tl'], MK['tl'], xr, ms=4.2); ci(ax, row(p, 'GPb-UC', ref), i - 0.18, C['gp'], MK['gp_uc'], xr)
+        ci(ax, row(p, 'TLb', ref), i + o, C['tl'], MK['tl'], xr, ms=MS * 0.9); ci(ax, row(p, 'GPb-UC', ref), i - o, C['gp'], MK['gp_uc'], xr)
     zero(ax); rows_axis(ax, [lab(p) for p in order], sep); ax.set_xlim(*lim); ax.set_xlabel(xl)
 plt.setp(axb.get_yticklabels(), visible=False)
 h = [plt.Line2D([], [], marker=MK['tl'], ls='', mec=C['tl'], mfc=C['tl'], ms=4.2, label='NN-BLR'),
