@@ -65,7 +65,7 @@ That question needs an HF-only surrogate and random HF sampling, run from the sa
 \storyline{Gap and hypothesis: both choices can change the conclusion of a surrogate comparison.}
 \topicsentence{Previous work compared multi-fidelity with single-fidelity BO on chemical discovery problems~\citep{sabanza2025best}, but how these two choices change a comparison between surrogates has not been measured.}
 We encountered both in our own work.
-An earlier version of this study, of which a preprint with nine of the pools is public~\citep{lee2026transfer}, compared neural surrogates with an MFGP that received standardized inputs, and it reported an advantage for the neural surrogate.
+An earlier version of this study compared neural surrogates with an MFGP that received standardized inputs, and it reported an advantage for the neural surrogate.
 We hypothesized that the input scaling of the MFGP and the presence of HF-only controls could each change the conclusion of such a comparison.
 
 \storyline{Study design: one GP in two scalings, one neural surrogate, two HF-only controls.}
@@ -220,7 +220,7 @@ At 15 cost units, the best regret of NN-BLR and of the MFGP with unit-cube input
 \topicsentence{The conclusion of a surrogate comparison in MFBO depended on two choices that are usually left unstated.}
 We hypothesized that the input scaling of the GP baseline and the presence of HF-only controls could each change that conclusion, and both did.
 Rescaling the inputs of one MFGP left none of the three advantages of a neural surrogate significant and produced one new advantage, and the controls showed that this new advantage was not an advantage over search without LF data.
-The claim of our earlier version~\citep{lee2026transfer}, that the neural surrogate is the more reliable choice for molecular and materials pools, is therefore not supported.
+The claim of our earlier version, that the neural surrogate is the more reliable choice for molecular and materials pools, is therefore not supported.
 With unit-cube inputs, the MFGP and the neural surrogate did not differ significantly on seven of the nine pools, and each was ahead on one.
 
 \storyline{When the scaling matters: standardized descriptors under the default priors of BoTorch 0.10.}
@@ -393,7 +393,7 @@ The correlation is the median over those pairs of the Mat\'ern-5/2 correlation o
 
 \storyline{Versions and provenance of the runs.}
 \topicsentence{The runs made for this study used Python 3.12 with PyTorch 2.4.1~\citep{paszke2019pytorch}, BoTorch 0.10.0~\citep{balandat2020botorch}, GPyTorch 1.11~\citep{gardner2018gpytorch}, NumPy 2.0.2~\citep{harris2020array}, SciPy 1.13.1~\citep{virtanen2020scipy}, scikit-learn 1.6.1~\citep{pedregosafabian2011scikit} and RDKit 2024.03.5~\citep{rdkit}.}
-The runs of NN-BLR and of the MFGP with standardized inputs on the thirteen pools are those of the thirteen-pool earlier version of this study, which extends the preprint~\citep{lee2026transfer}, made with the earlier code release, and their package versions were not recorded for each run.
+The runs of NN-BLR and of the MFGP with standardized inputs on the thirteen pools are those of the earlier version of this study, made with the earlier code release, and their package versions were not recorded for each run.
 All other runs, including NN-BLR on the added and fingerprint pools, were made for this study with the current code.
 The current code and environment reproduced the attainment of the earlier runs of both surrogates exactly on the four pools checked, for seed 42.
 
