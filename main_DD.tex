@@ -29,8 +29,8 @@ Such comparisons depend on how the Gaussian-process (GP) baseline is configured 
 We examined both choices on thirteen candidate pools, nine of them molecular or materials datasets, with matched budgets, fidelity schedules, initial designs and forty seeds.
 Rescaling the inputs of one standard multi-fidelity GP from standardized descriptors to the unit cube, which its default priors assume, changed its attainment by between $-0.22$ and $+0.16$ on the molecular and materials pools.
 A neural surrogate was significantly better than this GP on three of the nine pools with standardized inputs.
-With unit-cube inputs none of these advantages remained, and one new advantage appeared on a pool where the rescaled GP fell below random sampling.
-Over the same cost window, the neural surrogate and the rescaled GP exceeded both an HF-only GP and random HF sampling on seven and six of the nine pools, respectively.
+With unit-cube inputs none of the three remained significant, and one new significant advantage appeared on a pool where the rescaled GP fell below random sampling.
+Over the same cost window, the neural surrogate and the rescaled GP significantly exceeded both tested controls, an HF-only GP and random HF sampling, on seven and six of the nine pools, respectively.
 Both scored below the HF-only GP on an added band-gap pool and on a photovoltaic pool after removal of its best molecule, although a zero overlap between the ten best candidates of the two fidelities did not by itself predict a loss.
 We recommend that MFBO benchmarks state the input scaling of every GP and report HF-only and random controls over the same cost window.
 \end{abstract}
@@ -58,8 +58,8 @@ In single-fidelity BO, prior and scaling choices of this kind have reversed publ
 
 \storyline{A second unexamined choice is the control without low-fidelity data.}
 \topicsentence{A second choice is whether the benchmark contains search without LF data.}
-A comparison between two multi-fidelity surrogates shows which of them uses the LF source better.
-It does not show whether either should use the source at all.
+A comparison between two multi-fidelity surrogates shows which of them performed better.
+It does not show whether either performed better than search without the LF source.
 That question needs an HF-only surrogate and random HF sampling, run from the same starting points and scored over the same total cost.
 
 \storyline{Gap and hypothesis: both choices can change the conclusion of a surrogate comparison.}
@@ -95,10 +95,11 @@ The other four pools did not change significantly.
 On the four synthetic functions the change was significant on three, within a narrower range of $-0.043$ to $+0.104$ (Supplementary Table~\ref{tab:s_config}).
 Nothing but the input scaling differed between the two configurations.
 
-\storyline{The rescaling removed all three advantages of the neural surrogate and created one new one.}
+\storyline{After rescaling none of the three advantages of the neural surrogate was significant, and one new one appeared.}
 \topicsentence{The same rescaling changed the comparison between the neural surrogate and the MFGP.}
 Against the MFGP with standardized inputs, NN-BLR was significantly higher on three of the nine pools, COFs, Matbench-gap and Elastic-MatterSim, and lower on none (Fig.~\ref{fig:config}c).
-Against the MFGP with unit-cube inputs, none of these three advantages remained, and COFs favoured the MFGP by 0.014.
+Against the MFGP with unit-cube inputs, none of these three advantages remained significant, and COFs favoured the MFGP by 0.014.
+On Matbench-gap the difference fell from 0.164 to 0.077, although the rescaling did not change the MFGP significantly on that pool.
 NN-BLR was now higher only on HOPV15, by 0.280, a pool on which it had not differed from the MFGP with standardized inputs.
 The other seven pools showed no significant difference.
 Mean attainment over the nine pools was 0.688 for NN-BLR, 0.612 for the MFGP with standardized inputs and 0.647 with unit-cube inputs.
@@ -114,9 +115,9 @@ A comparison restricted to the two multi-fidelity surrogates would report this p
 The prior on the lengthscales of the fidelity-independent kernel component has its mode at one third, a value suited to inputs in the unit interval.
 On the nine molecular and materials pools the fitted lengthscales lay between 0.3 and 1.5 under both scalings, whereas the typical distance between two candidates was 3.5 to 4.3 with standardized inputs and 0.4 to 0.6 with unit-cube inputs (Supplementary Table~\ref{tab:s_kernel}).
 In refits on identical observations, the median correlation of this component between two candidates was below 0.001 on eight of the nine pools with standardized inputs and ranged from 0.002 to 0.81 with unit-cube inputs.
-A model with such low correlations can hardly generalize between candidates, but its fidelity kernel still links the LF and HF values of the same candidate.
-This is consistent with a search that follows the best LF values already observed, which would explain why the MFGP with standardized inputs stayed well above random sampling on pools with an informative proxy.
-The diagnostic does not account for the size of the effect.
+These correlations suggest a route by which the scaling could affect the search.
+A model with such low correlations can hardly generalize between candidates, although its fidelity kernel still links the LF and HF values of the same candidate, which may be why the MFGP with standardized inputs stayed well above random sampling on pools with an informative proxy.
+How the correlations relate to the queries selected during the search, and how much the prior contributes, remain open, and the diagnostic does not account for the size of the effect.
 On Polarizability the correlation rose from below 0.001 to 0.81 without a change in attainment, and on the synthetic functions it was at least 0.14 under both scalings although three of them changed significantly.
 The library reports inputs outside the unit cube with a warning, and the code of our earlier version suppressed warnings (Methods~\ref{sec:surrogates}).
 
@@ -137,6 +138,7 @@ In (b) and (c), points are means over 40 seeds, bars are bootstrap 95\% confiden
 \topicsentence{Over a common cost window, the multi-fidelity protocols scored higher than the HF-only GP on most of the nine molecular and materials pools.}
 NN-BLR exceeded the HF-only GP on eight pools, by 0.063 to 0.335, and did not differ from it on HOPV15 (Fig.~\ref{fig:hfonly}a).
 The MFGP with unit-cube inputs exceeded it on seven pools, did not differ on ExptGap-PBE and was 0.253 lower on HOPV15.
+At 15 cost units both already had a significantly lower regret than the HF-only GP on the same eight pools (Supplementary Table~\ref{tab:s_early}).
 These are comparisons between complete protocols, which differ in the use of LF data, in the budget spent on LF queries and in the rule that selects HF queries (Methods~\ref{sec:surrogates}).
 
 \storyline{Random sampling is a second control that the HF-only GP does not replace.}
@@ -148,13 +150,14 @@ Counting only the pools where a multi-fidelity surrogate exceeded both controls 
 
 \storyline{Input scaling also changes whether multi-fidelity search appears to help.}
 \topicsentence{The answer to whether LF data help also depended on the input scaling of the MFGP.}
-With standardized inputs the MFGP exceeded the HF-only GP on four of the nine pools, against seven with unit-cube inputs (Supplementary Table~\ref{tab:s_hfonly}).
+With standardized inputs the MFGP exceeded the HF-only GP on four of the nine pools, against seven with unit-cube inputs, and exceeded both controls on four, against six (Supplementary Table~\ref{tab:s_hfonly}).
+It did not fall below either control on HOPV15, as the MFGP with unit-cube inputs did.
 
 \storyline{On the synthetic functions the multi-fidelity protocols rarely beat the HF-only GP.}
 \topicsentence{On the synthetic functions, the multi-fidelity protocols rarely scored above the HF-only GP.}
 The MFGP with unit-cube inputs exceeded the HF-only GP on Branin-Fav, by 0.071, and was lower on both Park functions, by 0.192 and 0.128.
 NN-BLR was lower than the HF-only GP on three of the four functions (Supplementary Table~\ref{tab:s_hfonly}).
-The Park functions have an accurate proxy that ranks the optimum first (Table~\ref{tab:pools}), so these losses did not come from a misleading proxy.
+On the Park functions the proxy ranks the optimum first, with $R^2$ of 0.96 and 0.72 (Table~\ref{tab:pools}), so the HF-only GP led there despite a proxy that identifies the optimum.
 
 \begin{figure}[t]
 \centering
@@ -168,18 +171,18 @@ In (a) and (b), bars are bootstrap 95\% confidence intervals and filled points h
 \label{fig:hfonly}
 \end{figure}
 
-\subsection{Pools where low-fidelity data reduced performance}
+\subsection{Pools where multi-fidelity search fell behind a high-fidelity-only control}
 
 \storyline{On HOPV15 the proxy is almost uncorrelated with the target, and the multi-fidelity runs were slower early.}
 \topicsentence{HOPV15 is the pool in which the LF proxy carries the least information about the HF objective.}
 Its LF and HF objectives have a squared correlation of 0.02, and none of the ten best candidates under the proxy is among the ten best under the measurement (Table~\ref{tab:pools}).
 Up to about 15 cost units the mean regret of the HF-only GP and of random HF sampling was below that of either multi-fidelity surrogate (Fig.~\ref{fig:hfonly}c).
-At the end of the budget the mean regret was 1.27 percentage points for NN-BLR, 2.23 for the HF-only GP, 2.03 for random HF sampling and 3.21 for the MFGP with unit-cube inputs.
+At the end of the budget the mean regret was 1.27 percentage points for NN-BLR, 2.23 for the HF-only GP, 2.03 for random HF sampling and 3.21 for the MFGP with unit-cube inputs (Supplementary Table~\ref{tab:s_final}).
 
 \storyline{The late gain of the neural surrogate on HOPV15 depends on one molecule.}
 \topicsentence{The late gain of NN-BLR on HOPV15 depended on the single best molecule of the pool.}
 The proxy ranks this molecule 13th of 240, and it ranks the next-best molecule 87th.
-With the best molecule removed, the mean final regret was 1.89 percentage points for NN-BLR, against 0.61 for the HF-only GP and 0.77 for random HF sampling.
+Removing the best molecule reversed the order of the mean final regret, which became 1.89 percentage points for NN-BLR and 2.04 for the MFGP, against 0.61 for the HF-only GP and 0.77 for random HF sampling.
 In attainment, NN-BLR was then 0.287 below the HF-only GP and 0.252 below random HF sampling, and the MFGP was 0.307 below the HF-only GP (Fig.~\ref{fig:hfonly}a,b).
 Among five random sub-pools holding 80\% of the molecules, NN-BLR fell 0.231 below the HF-only GP in the one sub-pool that lacks this molecule and did not differ from it significantly in the other four.
 The MFGP was below the HF-only GP in three of the five sub-pools and above it in one (Supplementary Table~\ref{tab:s_added}).
@@ -188,21 +191,24 @@ The MFGP was below the HF-only GP in three of the five sub-pools and above it in
 \topicsentence{A band-gap pool added for this study reproduced the loss against the HF-only GP, and a modified pool did not.}
 In JARVIS-gap the LF and HF objectives have a squared correlation of 0.86, yet the two top-ten sets do not overlap and the proxy ranks the optimum 1,481st.
 There NN-BLR was 0.178 and the MFGP 0.219 below the HF-only GP, and neither differed significantly from random HF sampling.
-In Matbench-gap with its two best-ranked optima removed, NN-BLR remained 0.196 above the HF-only GP and did not differ from random HF sampling.
+In Matbench-gap with its two best-ranked optima removed, the proxy still ranks one of the twelve tied optima 112th of 3,345.
+There NN-BLR remained 0.196 above the HF-only GP, the MFGP did not differ from it, and neither surrogate exceeded random HF sampling (Supplementary Table~\ref{tab:s_added}).
 The top-ten overlap is zero in HOPV15, JARVIS-gap, Matbench-gap and ExptGap-PBE alike (Table~\ref{tab:pools}), and NN-BLR exceeded both controls on ExptGap-PBE.
 This statistic therefore did not separate the pools where the multi-fidelity protocols gained from those where they lost.
 
 \storyline{With fingerprint inputs the HF-only GP was far ahead on HOPV15.}
 \topicsentence{With Morgan fingerprints and Tanimoto kernels, the HF-only GP was far ahead of the multi-fidelity surrogates on HOPV15.}
 The Tanimoto HF-only GP attained 0.711 there, against 0.150 for NN-BLR, 0.145 for a Tanimoto MFGP and 0.379 for random HF sampling (Fig.~\ref{fig:hfonly}d).
-The best HOPV15 molecule is an outlier in fingerprint space (Methods~\ref{sec:pools}), so this comparison shares the dependence on one molecule shown above, and we did not repeat it without that molecule.
+Farthest-point sampling on the fingerprints often selected the best HOPV15 molecule, so these runs used the descriptor-based initial design (Methods~\ref{sec:pools}).
+Whether this comparison depends on that one molecule was not tested.
 On FreeSolv and Polarizability the order was the opposite, and the multi-fidelity surrogates exceeded the HF-only GP by 0.31 to 0.47.
 
 \subsection{Other Gaussian processes and simpler neural corrections}
 
-\storyline{Three other GPs and two simpler neural corrections gave the same picture.}
-\topicsentence{Three other GP variants and two simpler neural corrections gave the same picture on the molecular and materials pools.}
+\storyline{Three of five other GPs had a similar mean attainment, and two simpler neural corrections did not differ from NN-BLR.}
+\topicsentence{Three of five further GP variants reached a similar mean attainment on the molecular and materials pools, and two simpler neural corrections did not differ from NN-BLR there.}
 Over the nine pools, mean attainment was 0.651 for the MFGP with a dimension-scaled lengthscale prior, 0.640 for a Kennedy--O'Hagan autoregressive GP with a learned scale and 0.644 for a sparse variational GP, close to the 0.647 of the MFGP with unit-cube inputs (Supplementary Table~\ref{tab:s_all}).
+On HOPV15 all three had a lower mean attainment than random HF sampling.
 A deep-kernel GP was lower, at 0.586.
 A nonlinear autoregressive GP reached only 0.284, below random HF sampling at 0.334, and we do not interpret this result as evidence about that model class.
 Replacing the Bayesian linear correction of NN-BLR by a two-parameter correction or by a GP on the residual changed attainment significantly on none of the nine pools, although it did on three of the four synthetic functions (Supplementary Table~\ref{tab:s_neural}).
@@ -213,23 +219,23 @@ At 15 cost units, the best regret of NN-BLR and of the MFGP with unit-cube input
 \storyline{Verdict: both choices changed the conclusion, and our earlier claim does not stand.}
 \topicsentence{The conclusion of a surrogate comparison in MFBO depended on two choices that are usually left unstated.}
 We hypothesized that the input scaling of the GP baseline and the presence of HF-only controls could each change that conclusion, and both did.
-Rescaling the inputs of one MFGP removed all three significant advantages of a neural surrogate and produced one new advantage, and the controls showed that this new advantage was not an advantage over search without LF data.
+Rescaling the inputs of one MFGP left none of the three advantages of a neural surrogate significant and produced one new advantage, and the controls showed that this new advantage was not an advantage over search without LF data.
 The claim of our earlier version, that the neural surrogate is the more reliable choice for molecular and materials pools, is therefore not supported.
 With unit-cube inputs, the MFGP and the neural surrogate did not differ significantly on seven of the nine pools, and each was ahead on one.
 
-\storyline{When the scaling matters: standardized descriptors under library-default priors.}
+\storyline{When the scaling matters: standardized descriptors under the default priors of BoTorch 0.10.}
 \topicsentence{The input scaling mattered where standardized descriptors met a prior written for the unit cube.}
 Five of the nine pools with ten or fourteen standardized inputs showed a significant change.
 The synthetic functions with two or four inputs changed over a narrower range, although three of the four changes were significant, so our pools do not isolate an effect of dimension.
-Three of the four improvements occurred in the elastic-modulus pools, which share one HF source, and this concentration limits how broadly the size of the gain can be generalized.
+Three of the four improvements occurred in the elastic-modulus pools, which share one HF source, and the two band-gap pools with experimental targets also share an experimental source, so the nine pools are not nine independent tests.
 The direction of the change was not fixed, since the rescaled MFGP was better on four pools and worse on HOPV15.
 These results agree with single-fidelity studies in which the assumed lengthscale, and not the model class, explained poor GP performance in high dimensions~\citep{hvarfner2024vanilla,xu2025standard} and on molecules~\citep{tripp2024diagnosing}, and they extend that observation to a multi-fidelity kernel.
 
 \storyline{When the multi-fidelity protocols lost: a misleading proxy, or LF spending that bought nothing.}
 \topicsentence{The multi-fidelity protocols lost to HF-only search in two kinds of pool.}
-In the first, the proxy misranked the best candidates, as in HOPV15 without its best molecule and in JARVIS-gap.
-A fixed schedule spends part of the budget on LF queries and lets the surrogate direct HF queries towards candidates that the proxy favours, and both effects could cost progress there.
-In the second, the proxy was accurate but the HF-only GP converged quickly, as on the Park functions, where the budget spent on LF queries was not repaid.
+In the first, the proxy misranked the best candidates, as in HOPV15 without its best molecule, in JARVIS-gap and, for NN-BLR, in Branin-Unfav.
+In the second, the proxy ranked the optimum first but the HF-only GP already attained 0.91 on both Park functions.
+The differences may reflect the LF information, the allocation of queries between fidelities or the rule that selects HF queries, which our design does not separate.
 Sabanza-Gil et al.\ related the benefit of MFBO to the global informativeness and cost of the LF source~\citep{sabanza2025best}.
 In our pools neither the global correlation nor the top-ten overlap was sufficient to predict the outcome, since JARVIS-gap has a high correlation and a loss, and ExptGap-PBE has a zero overlap and a gain over both controls.
 Mikkola et al.\ reached a related conclusion for continuous test functions and proposed a safeguard that bounds the loss~\citep{mikkola2022multi}.
@@ -239,10 +245,12 @@ Mikkola et al.\ reached a related conclusion for continuous test functions and p
 Within that scope, four limits matter.
 First, methods that choose the fidelity adaptively could stop querying a poor proxy~\citep{kandasamy2016gaussian,poloczek2017multi,wu2019practical,takeno2019multi}, as could methods for function networks and multi-stage workflows~\citep{buathong2024bayesian,buathong2025fast,torresi2026multi}, and we did not test them.
 Second, the comparisons with the HF-only GP are between protocols.
-The HF-only GP selects HF queries by expected improvement whereas the multi-fidelity surrogates take the lowest predicted mean, and the HF-only GP uses the same library-default lengthscale prior as the MFGP, so a differently configured control could change the counts.
+The HF-only GP selects HF queries by expected improvement whereas the multi-fidelity surrogates take the lowest predicted mean, and the HF-only GP uses the same default lengthscale prior of BoTorch 0.10 as the MFGP, which later versions of the library replaced by a dimension-scaled prior, so a differently configured control could change the counts.
+For the MFGP with unit-cube inputs, the dimension-scaled prior changed the mean attainment over the nine pools from 0.647 to 0.651, and random HF sampling bounds the counts where the HF-only GP is weak.
+The two multi-fidelity surrogates also differ in their LF policy, and expected improvement gave the MFGP up to 0.105 more attainment than the greedy policy used by NN-BLR (Supplementary Table~\ref{tab:s_acq}).
 Third, the cost ratios of six pools are assumptions, the pools contain no measurement noise or repeated evaluation, and the results concern one GP library and one neural surrogate.
 Fourth, the unit-cube configuration and the three added pools were introduced after we had seen the first results, so we report both input scalings side by side and treat the added pools as tests of one observation, not as a sample of pools.
-The paired design over forty seeds and the agreement of three further GP variants anchor the main comparisons.
+The paired design over forty seeds supports the main comparisons, and three further GP variants reached a similar mean attainment, without paired tests.
 
 \storyline{Recommendation: state the scaling, run both controls, score over one cost window.}
 \topicsentence{Within these limits, we recommend two checks for any MFBO benchmark.}
@@ -263,7 +271,8 @@ The values of both fidelities are looked up from the dataset, so there is no mea
 
 \storyline{Initial design, schedule, refitting and acquisition.}
 \topicsentence{Every method starts from the same initial design and follows the same schedule.}
-The initial design is chosen by farthest-point sampling on the model inputs, seeded by the run seed.
+The initial design is chosen by farthest-point sampling on the standardized pool inputs, seeded by the run seed, and the same candidates are used by every surrogate and both input scalings.
+The initial cost and regret of the earlier and the new MFGP runs were identical for all 520 pool and seed pairs.
 It holds two HF points and LF points at a cost of 1 to 2.5 units, so a multi-fidelity run starts at 3 to 4.5 cost units.
 The schedule then issues $\lfloor 1/\rho \rfloor$ LF queries between successive HF queries.
 A candidate evaluated at one fidelity is excluded from further queries at that fidelity only.
@@ -295,18 +304,19 @@ The regression is fitted in closed form to the HF residuals and supplies a predi
 With at least four HF observations, the prior-to-noise precision ratio of the feature block is chosen from 10, 30, 100, 300 and 1,000 by leave-one-out error, and the noise precision is the inverse leave-one-out mean squared error clipped to between 1 and 100.
 With fewer HF observations the feature block keeps a prior precision of 100 and a noise precision of 10.
 Inputs and outputs are standardized.
-This surrogate was called TL-base in the earlier version, where its training loss also contained an auxiliary residual network that does not enter the prediction.
+This surrogate was called TL-base in the earlier version, where its training loss also contained an auxiliary residual network.
+That network receives a detached LF prediction, so it does not change the LF network and does not enter the prediction, and the current code keeps it.
 
 \storyline{HF-only controls.}
 \topicsentence{The two controls use no LF data.}
 The HF-only GP is the BoTorch \texttt{SingleTaskGP} with default settings, standardized outputs and unit-cube inputs.
-Its default lengthscale prior is the same Gamma(3, 6) as that of the MFGP.
+Its default lengthscale prior in BoTorch 0.10.0 is the same Gamma(3, 6) as that of the MFGP.
 It starts from the two HF points of the shared initial design and selects each further HF query by expected improvement over the pool, whereas the multi-fidelity surrogates select HF queries by the lowest predicted mean.
 No other acquisition rule or prior was tested for this control.
 Random HF sampling starts from the same two points and draws each further candidate uniformly from those not yet evaluated.
 
 \storyline{Further GP variants and neural corrections.}
-\topicsentence{Six further surrogates test whether the conclusions are specific to one model.}
+\topicsentence{Five further GPs and two neural corrections test whether the conclusions are specific to one model.}
 They are the MFGP with a dimension-scaled log-normal lengthscale prior~\citep{hvarfner2024vanilla}, a Kennedy--O'Hagan autoregressive GP with a learned scale between fidelities~\citep{kennedy2000predicting}, a nonlinear autoregressive GP~\citep{perdikaris2017nonlinear}, a deep-kernel GP~\citep{wilson2016deep} and a sparse variational GP~\citep{titsias2009variational,hensman2013gaussian}, all with unit-cube inputs.
 The deep-kernel and sparse variational GPs use standardized targets, double precision, training to convergence and the latent predictive standard deviation.
 The two neural corrections replace the Bayesian linear regression of NN-BLR by a two-parameter linear map of the LF prediction or by a GP on the HF residual.
@@ -319,13 +329,14 @@ The synthetic pools are lattices of the Branin and Park functions under a favour
 COFs pairs grand-canonical Monte Carlo and Henry's-law estimates of Xe/Kr selectivity for covalent organic frameworks~\citep{gantzler2023multifidelity}.
 FreeSolv pairs experimental and computed hydration free energies~\citep{mobley2014freesolv}, and Polarizability pairs experimental and Hartree--Fock polarizabilities~\citep{ghahremanpour2018alexandria,fare2022multi}.
 HOPV15 pairs the measured power conversion efficiency of organic photovoltaic donors with a Scharber-model estimate~\citep{lopez2016harvard,scharber2006design}.
-Matbench-gap and ExptGap-PBE pair experimental and PBE band gaps, with the deviation from 1.4~eV as the objective~\citep{dunn2020benchmarking,zhuo2018predicting,jain2013commentary,ward2018matminer}.
+Matbench-gap and ExptGap-PBE pair experimental and PBE band gaps, with the deviation from 1.4~eV as the objective.
+Matbench-gap matches the two Matbench band-gap datasets by formula~\citep{dunn2020benchmarking}, and ExptGap-PBE matches the experimental compilation of Zhuo et al.~\citep{zhuo2018predicting,ward2018matminer} with Materials Project gaps~\citep{jain2013commentary}, so the two pools share an experimental source.
 The three elastic pools pair the DFT shear modulus~\citep{dejong2015charting} with moduli from the CHGNet, SevenNet and MatterSim interatomic potentials~\citep{deng2023chgnet,park2024scalable,yang2024mattersim,matcalc}.
 The cost ratios of COFs, FreeSolv, Polarizability and the synthetic functions follow the studies that introduced them, and those of the other six pools are assumptions of this work (Table~\ref{tab:pools}).
 
 \storyline{Descriptors.}
 \topicsentence{Model inputs are numerical descriptors of each candidate.}
-The molecular pools use 210 RDKit descriptors~\citep{rdkit} and the inorganic pools use 132 Magpie descriptors~\citep{ward2016general}, standardized and reduced to ten principal components fitted on the whole pool.
+The molecular pools use 210 RDKit descriptors~\citep{rdkit} and the inorganic pools use 132 Magpie descriptors~\citep{ward2016general}, standardized, reduced to ten principal components fitted on the whole pool and standardized again, so every input has unit variance.
 The 14 COF descriptors and the synthetic coordinates are standardized and used directly.
 
 \storyline{Three added pools, built after the first results to test the HOPV15 observation.}
@@ -384,7 +395,7 @@ The correlation is the median over those pairs of the Mat\'ern-5/2 correlation o
 \topicsentence{All runs used Python 3.12 with PyTorch 2.4.1~\citep{paszke2019pytorch}, BoTorch 0.10.0~\citep{balandat2020botorch}, GPyTorch 1.11~\citep{gardner2018gpytorch}, NumPy 2.0.2~\citep{harris2020array}, SciPy 1.13.1~\citep{virtanen2020scipy}, scikit-learn 1.6.1~\citep{pedregosafabian2011scikit} and RDKit 2024.03.5~\citep{rdkit}.}
 The runs of NN-BLR and of the MFGP with standardized inputs on the thirteen pools are those of the earlier version of this study.
 All other runs, including NN-BLR on the added and fingerprint pools, were made for this study with the current code.
-The current code reproduced the attainment of the earlier runs of both surrogates exactly on the four pools checked, for one seed each.
+The current code and environment reproduced the attainment of the earlier runs of both surrogates exactly on the four pools checked, for seed 42.
 
 \section*{Data availability}
 \storyline{To be completed: archive with a DOI that matches this manuscript.}

@@ -27,3 +27,23 @@ Not applied
 
 Open (needs agreement of all three reviewers before running)
 - HF-only GP with a dimension-scaled lengthscale prior on the nine molecular and materials pools.
+
+## Round 2 (2026-12-02): 22 items, all text or tables
+
+Experiment vote (HF-only GP with a dimension-scaled prior): 2 against, 1 for. Not run. The limit is stated in the Discussion instead.
+
+Accepted and applied
+- "None remained significant" in place of "removed"; Matbench-gap contrast stated.
+- Protocol wording throughout; subsection renamed; Park and Branin-Unfav placed in the two loss regimes without causal claims.
+- Kernel paragraph: explanation marked as a suggestion; link to selected queries and the role of the prior stated as open.
+- LF-policy difference between the two surrogates added to the limits.
+- Early regret against the HF-only GP (8 of 9 pools at 15 cost units).
+- Standardized MFGP counted against both controls (4 of 9); column added to the supplementary table.
+- Final-regret table with standard errors; MFGP value added.
+- Matbench-gap with optima removed described with both controls.
+- Methods: farthest-point sampling on standardized inputs shared by all arms (520 of 520 initial states identical), PCA followed by standardization, sources of the two band-gap pools, auxiliary network detached, BoTorch version of the prior, "five GPs and two neural corrections".
+- Further GP variants: similar means only, no paired tests.
+
+Not applied
+- Citation of a preprint of the earlier version: none is public; the repository is cited under Code availability.
+- Per-pool number of initial LF points in Table 1: the initial cost range is given in Methods.

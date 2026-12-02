@@ -50,9 +50,9 @@ K = rd('dd2_kernel_diag_pool.csv'); g = lambda v: f"{float(v):.2g}" if float(v) 
 out.append(table('tab:s_kernel', 'Kernel diagnostic for the two input scalings of the MFGP (Methods, Kernel diagnostic). Medians over five refits per pool on identical data. Lengthscale, median over input dimensions of the fitted lengthscales of the fidelity-independent kernel component; distance, median Euclidean distance between random candidate pairs; correlation, median correlation of those pairs under that component with all fitted lengthscales.',
                  ['Pool', '$d$', 'Inputs', 'Input range', 'Lengthscale', 'Distance', 'Correlation'],
                  [[nm(r['pool']), r['d_in'], 'standardized' if r['inputs'] == 'as submitted' else 'unit cube', f"${float(r['input_min']):.1f}$ to ${float(r['input_max']):.1f}$", g(r['lengthscale_median']), g(r['pair_distance_median']), g(r['pair_corr_median'])] for r in K], 'lcllccc', '\\footnotesize'))
-hf = lambda ps: [[nm(p), m(p, 'SFGP-UC'), m(p, 'RandomHF'), d(p, 'TLb', 'SFGP-UC'), d(p, 'GPb-UC', 'SFGP-UC'), d(p, 'GPb-paper', 'SFGP-UC'), d(p, 'TLb', 'RandomHF'), d(p, 'GPb-UC', 'RandomHF'), d(p, 'SFGP-UC', 'RandomHF')] for p in ps]  # noqa: E731
-H = ['Pool', 'HF-only GP', 'Random HF', 'NN-BLR $-$ HF-only GP', 'MFGP (unit cube) $-$ HF-only GP', 'MFGP (std.) $-$ HF-only GP', 'NN-BLR $-$ random', 'MFGP (unit cube) $-$ random', 'HF-only GP $-$ random']
-out.append(table('tab:s_hfonly', 'Multi-fidelity search against the HF-only controls on the thirteen pools, common cost window.' + STAR, H, hf(SYN) + [[]] + hf(CHEM), 'lcccccccc'))
+hf = lambda ps: [[nm(p), m(p, 'SFGP-UC'), m(p, 'RandomHF'), d(p, 'TLb', 'SFGP-UC'), d(p, 'GPb-UC', 'SFGP-UC'), d(p, 'GPb-paper', 'SFGP-UC'), d(p, 'TLb', 'RandomHF'), d(p, 'GPb-UC', 'RandomHF'), d(p, 'GPb-paper', 'RandomHF'), d(p, 'SFGP-UC', 'RandomHF')] for p in ps]  # noqa: E731
+H = ['Pool', 'HF-only GP', 'Random HF', 'NN-BLR $-$ HF-only GP', 'MFGP (unit cube) $-$ HF-only GP', 'MFGP (std.) $-$ HF-only GP', 'NN-BLR $-$ random', 'MFGP (unit cube) $-$ random', 'MFGP (std.) $-$ random', 'HF-only GP $-$ random']
+out.append(table('tab:s_hfonly', 'Multi-fidelity search against the HF-only controls on the thirteen pools, common cost window.' + STAR, H, hf(SYN) + [[]] + hf(CHEM), 'lccccccccc'))
 out.append(table('tab:s_added', 'Added pools and fingerprint pools, common cost window. For the fingerprint pools the HF-only GP and the MFGP use Tanimoto kernels. Random HF sampling on a fingerprint pool is the run of the descriptor pool, which has the same initial design. Sub-pool 1 lacks the best HOPV15 molecule.' + STAR,
                  ['Pool', 'NN-BLR', 'MFGP', 'HF-only GP', 'Random HF', 'NN-BLR $-$ HF-only GP', 'MFGP $-$ HF-only GP', 'NN-BLR $-$ random', 'MFGP $-$ random'],
                  [[nm(p), m(p, 'TLb'), m(p, 'GPb-UC'), m(p, 'SFGP-UC'), m(p, 'RandomHF'), d(p, 'TLb', 'SFGP-UC'), d(p, 'GPb-UC', 'SFGP-UC'), d(p, 'TLb', 'RandomHF'), d(p, 'GPb-UC', 'RandomHF')] for p in ADD] + [[]] +
@@ -66,6 +66,12 @@ out.append(table('tab:s_neural', 'Simpler corrections of the neural surrogate. P
 out.append(table('tab:s_early', 'Early-budget comparison on the molecular and materials pools. Paired differences in the best regret found by 15 cost units, in the unit of each objective; negative values favour the first-named method.' + STAR,
                  ['Pool', 'NN-BLR $-$ MFGP (unit cube)', 'NN-BLR $-$ HF-only GP', 'MFGP (unit cube) $-$ HF-only GP'],
                  [[nm(p), d(p, 'TLb', 'GPb-UC', 'reg15', 2), d(p, 'TLb', 'SFGP-UC', 'reg15', 2), d(p, 'GPb-UC', 'SFGP-UC', 'reg15', 2)] for p in CHEM], 'lccc', '\\footnotesize'))
+SEED = {}
+for r in rd('dd2_seed.csv'): SEED.setdefault((r['pool'], r['arm']), []).append(float(r['reg_full']))
+def ms(p, a):
+    v = SEED[(p, a)]; mu = sum(v) / len(v); se = (sum((x - mu) ** 2 for x in v) / (len(v) - 1) / len(v)) ** 0.5; return f"{mu:.2f} $\\pm$ {se:.2f}"
+out.append(table('tab:s_final', 'Final regret on HOPV15 with and without its best molecule. Mean $\\pm$ standard error over 40 seeds of the regret at the end of the budget, in percentage points of power conversion efficiency. Regret is measured from the best molecule of each pool.',
+                 ['Pool', 'NN-BLR', 'MFGP (unit cube)', 'HF-only GP', 'Random HF'], [[nm(p)] + [ms(p, a) for a in ('TLb', 'GPb-UC', 'SFGP-UC', 'RandomHF')] for p in ('HOPV15', 'HOPV15-far')], 'lcccc', '\\footnotesize'))
 acq = {(r['surrogate'], r['pool']): r for r in rd('s1b_acq.csv')}
 f = lambda r: f"${float(r['ei_minus_greedy']):+.3f}$ [${float(r['lo']):+.3f}$, ${float(r['hi']):+.3f}$]"  # noqa: E731
 out.append(table('tab:s_acq', 'Effect of the LF acquisition policy. Paired difference in attainment between expected improvement and greedy selection of LF queries for the same surrogate, with bootstrap 95\\% confidence intervals over 40 seeds (39 for the MFGP on FreeSolv), each run scored over its own window.',
