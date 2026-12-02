@@ -1,32 +1,32 @@
 \begin{table}[p]
-\centering\scriptsize
-\caption{Effect of the input scaling of the MFGP. Mean attainment over the common cost window, and paired differences. Differences are means over 40 paired seeds with bootstrap 95\% confidence intervals, which are not adjusted for multiple comparisons; an asterisk marks a Holm-adjusted Wilcoxon $p < 0.05$ within the pool family, so an interval can exclude zero without an asterisk.}\label{tab:s_config}
-\resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Mean attainment and paired attainment differences for the two MFGP input scalings and NN-BLR over the common cost window. MFGP (std.) and MFGP (unit cube) denote the MFGP with standardized and with unit-cube inputs. Differences are means over 40 paired seeds, with unadjusted bootstrap 95\% confidence intervals in brackets. An asterisk marks a Holm-adjusted two-sided Wilcoxon $p < 0.05$ within the pool family, so an interval can exclude zero without an asterisk.}\label{tab:s_config}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lcccccc}
 \toprule
-Pool & MFGP (std.) & MFGP (unit cube) & NN-BLR & Unit cube $-$ std. & NN-BLR $-$ MFGP (std.) & NN-BLR $-$ MFGP (unit cube) \\
+Pool & \begin{tabular}[b]{@{}c@{}}MFGP\\(std.)\end{tabular} & \begin{tabular}[b]{@{}c@{}}MFGP\\(unit cube)\end{tabular} & NN-BLR & \begin{tabular}[b]{@{}c@{}}MFGP (unit cube) $-$\\MFGP (std.)\end{tabular} & \begin{tabular}[b]{@{}c@{}}NN-BLR $-$\\MFGP (std.)\end{tabular} & \begin{tabular}[b]{@{}c@{}}NN-BLR $-$\\MFGP (unit cube)\end{tabular} \\
 \midrule
-Branin-Fav & 0.912 & 0.869 & 0.586 & $-0.043$ [$-0.059$, $-0.026$]* & $-0.326$ [$-0.397$, $-0.257$]* & $-0.283$ [$-0.356$, $-0.211$]* \\
-Branin-Unfav & 0.756 & 0.798 & 0.348 & $+0.042$ [$+0.012$, $+0.075$]* & $-0.408$ [$-0.497$, $-0.319$]* & $-0.451$ [$-0.543$, $-0.354$]* \\
-Park-Fav & 0.615 & 0.719 & 0.737 & $+0.104$ [$+0.046$, $+0.162$]* & $+0.122$ [$+0.076$, $+0.168$]* & $+0.018$ [$-0.031$, $+0.065$] \\
-Park-Unfav & 0.774 & 0.778 & 0.855 & $+0.004$ [$-0.049$, $+0.059$] & $+0.081$ [$+0.032$, $+0.132$]* & $+0.077$ [$+0.035$, $+0.121$]* \\
+Branin-Fav & 0.912 & 0.869 & 0.586 & \begin{tabular}[t]{@{}c@{}}$-0.043$*\\ {[$-0.059$, $-0.026$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.326$*\\ {[$-0.397$, $-0.257$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.283$*\\ {[$-0.356$, $-0.211$]}\end{tabular} \\
+Branin-Unfav & 0.756 & 0.798 & 0.348 & \begin{tabular}[t]{@{}c@{}}$+0.042$*\\ {[$+0.012$, $+0.075$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.408$*\\ {[$-0.497$, $-0.319$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.451$*\\ {[$-0.543$, $-0.354$]}\end{tabular} \\
+Park-Fav & 0.615 & 0.719 & 0.737 & \begin{tabular}[t]{@{}c@{}}$+0.104$*\\ {[$+0.046$, $+0.162$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.122$*\\ {[$+0.076$, $+0.168$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.018$\\ {[$-0.031$, $+0.065$]}\end{tabular} \\
+Park-Unfav & 0.774 & 0.778 & 0.855 & \begin{tabular}[t]{@{}c@{}}$+0.004$\\ {[$-0.049$, $+0.059$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.081$*\\ {[$+0.032$, $+0.132$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.077$*\\ {[$+0.035$, $+0.121$]}\end{tabular} \\
 \midrule
-COFs & 0.902 & 0.937 & 0.923 & $+0.034$ [$+0.024$, $+0.045$]* & $+0.021$ [$+0.012$, $+0.030$]* & $-0.014$ [$-0.019$, $-0.008$]* \\
-FreeSolv & 0.938 & 0.931 & 0.934 & $-0.006$ [$-0.013$, $-0.001$] & $-0.004$ [$-0.009$, $+0.000$] & $+0.002$ [$-0.004$, $+0.009$] \\
-Polarizability & 0.954 & 0.960 & 0.963 & $+0.007$ [$+0.000$, $+0.021$] & $+0.009$ [$+0.000$, $+0.027$] & $+0.002$ [$+0.000$, $+0.006$] \\
-HOPV15 & 0.317 & 0.096 & 0.376 & $-0.222$ [$-0.339$, $-0.112$]* & $+0.058$ [$-0.090$, $+0.204$] & $+0.280$ [$+0.181$, $+0.379$]* \\
-Matbench-gap & 0.245 & 0.333 & 0.409 & $+0.088$ [$-0.025$, $+0.194$] & $+0.164$ [$+0.060$, $+0.264$]* & $+0.077$ [$-0.038$, $+0.191$] \\
-ExptGap-PBE & 0.333 & 0.320 & 0.406 & $-0.013$ [$-0.104$, $+0.085$] & $+0.073$ [$+0.010$, $+0.134$] & $+0.086$ [$-0.001$, $+0.166$] \\
-Elastic-CHGNet & 0.493 & 0.649 & 0.622 & $+0.156$ [$+0.044$, $+0.264$]* & $+0.129$ [$+0.013$, $+0.245$] & $-0.027$ [$-0.123$, $+0.073$] \\
-Elastic-SevenNet & 0.568 & 0.719 & 0.691 & $+0.150$ [$+0.061$, $+0.239$]* & $+0.123$ [$+0.009$, $+0.234$] & $-0.028$ [$-0.108$, $+0.053$] \\
-Elastic-MatterSim & 0.757 & 0.875 & 0.872 & $+0.118$ [$+0.072$, $+0.168$]* & $+0.115$ [$+0.070$, $+0.165$]* & $-0.003$ [$-0.028$, $+0.021$] \\
+COFs & 0.902 & 0.937 & 0.923 & \begin{tabular}[t]{@{}c@{}}$+0.034$*\\ {[$+0.024$, $+0.045$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.021$*\\ {[$+0.012$, $+0.030$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.014$*\\ {[$-0.019$, $-0.008$]}\end{tabular} \\
+FreeSolv & 0.938 & 0.931 & 0.934 & \begin{tabular}[t]{@{}c@{}}$-0.006$\\ {[$-0.013$, $-0.001$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.004$\\ {[$-0.009$, $0.000$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.002$\\ {[$-0.004$, $+0.009$]}\end{tabular} \\
+Polarizability & 0.954 & 0.960 & 0.963 & \begin{tabular}[t]{@{}c@{}}$+0.007$\\ {[$0.000$, $+0.021$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.009$\\ {[$0.000$, $+0.027$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.002$\\ {[$0.000$, $+0.006$]}\end{tabular} \\
+HOPV15 & 0.317 & 0.096 & 0.376 & \begin{tabular}[t]{@{}c@{}}$-0.222$*\\ {[$-0.339$, $-0.112$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.058$\\ {[$-0.090$, $+0.204$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.280$*\\ {[$+0.181$, $+0.379$]}\end{tabular} \\
+Matbench-gap & 0.245 & 0.333 & 0.409 & \begin{tabular}[t]{@{}c@{}}$+0.088$\\ {[$-0.025$, $+0.194$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.164$*\\ {[$+0.060$, $+0.264$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.077$\\ {[$-0.038$, $+0.191$]}\end{tabular} \\
+ExptGap-PBE & 0.333 & 0.320 & 0.406 & \begin{tabular}[t]{@{}c@{}}$-0.013$\\ {[$-0.104$, $+0.085$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.073$\\ {[$+0.010$, $+0.134$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.086$\\ {[$-0.001$, $+0.166$]}\end{tabular} \\
+Elastic-CHGNet & 0.493 & 0.649 & 0.622 & \begin{tabular}[t]{@{}c@{}}$+0.156$*\\ {[$+0.044$, $+0.264$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.129$\\ {[$+0.013$, $+0.245$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.027$\\ {[$-0.123$, $+0.073$]}\end{tabular} \\
+Elastic-SevenNet & 0.568 & 0.719 & 0.691 & \begin{tabular}[t]{@{}c@{}}$+0.150$*\\ {[$+0.061$, $+0.239$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.123$\\ {[$+0.009$, $+0.234$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.028$\\ {[$-0.108$, $+0.053$]}\end{tabular} \\
+Elastic-MatterSim & 0.757 & 0.875 & 0.872 & \begin{tabular}[t]{@{}c@{}}$+0.118$*\\ {[$+0.072$, $+0.168$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.115$*\\ {[$+0.070$, $+0.165$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.003$\\ {[$-0.028$, $+0.021$]}\end{tabular} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \begin{table}[p]
-\centering\footnotesize
-\caption{Kernel diagnostic for the two input scalings of the MFGP (Methods, Kernel diagnostic). Medians over five refits per pool on identical data. Lengthscale, median over input dimensions of the fitted lengthscales of the fidelity-independent kernel component; distance, median Euclidean distance between random candidate pairs; correlation, median correlation of those pairs under that component with all fitted lengthscales.}\label{tab:s_kernel}
-\resizebox{\textwidth}{!}{\begin{tabular}{lcllccc}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Kernel diagnostic for the two MFGP input scalings (Methods~\ref{sec:kernel}). For each of seeds 42--46, both configurations were refitted to the same final observations of that seed's unit-cube run, and the table gives medians across those five refits for each scaling. $d$, number of model inputs; lengthscale, median over input dimensions of the fitted lengthscales of the fidelity-independent kernel component; distance, median Euclidean distance between random candidate pairs; correlation, median correlation of those pairs under that component.}\label{tab:s_kernel}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lcllccc}
 \toprule
 Pool & $d$ & Inputs & Input range & Lengthscale & Distance & Correlation \\
 \midrule
@@ -38,154 +38,220 @@ Park-Fav & 4 & standardized & $-1.3$ to $1.3$ & 5.19 & 2.68 & 0.70 \\
 Park-Fav & 4 & unit cube & $0.0$ to $1.0$ & 2.67 & 1.00 & 0.89 \\
 Park-Unfav & 4 & standardized & $-1.3$ to $1.3$ & 2.56 & 2.83 & 0.15 \\
 Park-Unfav & 4 & unit cube & $0.0$ to $1.0$ & 1.68 & 1.05 & 0.48 \\
-COFs & 14 & standardized & $-5.0$ to $15.8$ & 0.45 & 4.21 & 3.1e-06 \\
+COFs & 14 & standardized & $-5.0$ to $15.8$ & 0.45 & 4.21 & $3.1\times10^{-6}$ \\
 COFs & 14 & unit cube & $0.0$ to $1.0$ & 0.57 & 0.63 & 0.24 \\
 FreeSolv & 10 & standardized & $-4.9$ to $7.7$ & 1.53 & 3.84 & 0.06 \\
 FreeSolv & 10 & unit cube & $0.0$ to $1.0$ & 0.52 & 0.50 & 0.51 \\
-Polarizability & 10 & standardized & $-5.6$ to $9.0$ & 0.52 & 3.79 & 1e-05 \\
+Polarizability & 10 & standardized & $-5.6$ to $9.0$ & 0.52 & 3.79 & $1.0\times10^{-5}$ \\
 Polarizability & 10 & unit cube & $0.0$ to $1.0$ & 1.05 & 0.41 & 0.81 \\
-HOPV15 & 10 & standardized & $-9.5$ to $8.0$ & 0.39 & 3.48 & 2.7e-07 \\
+HOPV15 & 10 & standardized & $-9.5$ to $8.0$ & 0.39 & 3.48 & $2.7\times10^{-7}$ \\
 HOPV15 & 10 & unit cube & $0.0$ to $1.0$ & 0.30 & 0.49 & 0.12 \\
-Matbench-gap & 10 & standardized & $-5.5$ to $5.1$ & 0.46 & 4.26 & 1.1e-08 \\
+Matbench-gap & 10 & standardized & $-5.5$ to $5.1$ & 0.46 & 4.26 & $1.1\times10^{-8}$ \\
 Matbench-gap & 10 & unit cube & $0.0$ to $1.0$ & 0.29 & 0.62 & 0.01 \\
-ExptGap-PBE & 10 & standardized & $-5.6$ to $5.0$ & 0.46 & 4.26 & 7.6e-09 \\
-ExptGap-PBE & 10 & unit cube & $0.0$ to $1.0$ & 0.27 & 0.63 & 0.002 \\
-Elastic-CHGNet & 10 & standardized & $-4.9$ to $4.3$ & 0.60 & 4.23 & 7.1e-06 \\
+ExptGap-PBE & 10 & standardized & $-5.6$ to $5.0$ & 0.46 & 4.26 & $7.6\times10^{-9}$ \\
+ExptGap-PBE & 10 & unit cube & $0.0$ to $1.0$ & 0.27 & 0.63 & $2.0\times10^{-3}$ \\
+Elastic-CHGNet & 10 & standardized & $-4.9$ to $4.3$ & 0.60 & 4.23 & $7.1\times10^{-6}$ \\
 Elastic-CHGNet & 10 & unit cube & $0.0$ to $1.0$ & 0.50 & 0.63 & 0.31 \\
-Elastic-SevenNet & 10 & standardized & $-4.8$ to $4.5$ & 0.46 & 4.28 & 1.7e-07 \\
+Elastic-SevenNet & 10 & standardized & $-4.8$ to $4.5$ & 0.46 & 4.28 & $1.7\times10^{-7}$ \\
 Elastic-SevenNet & 10 & unit cube & $0.0$ to $1.0$ & 0.38 & 0.63 & 0.18 \\
-Elastic-MatterSim & 10 & standardized & $-4.7$ to $4.4$ & 0.67 & 4.27 & 3.4e-05 \\
+Elastic-MatterSim & 10 & standardized & $-4.7$ to $4.4$ & 0.67 & 4.27 & $3.4\times10^{-5}$ \\
 Elastic-MatterSim & 10 & unit cube & $0.0$ to $1.0$ & 0.39 & 0.63 & 0.19 \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \begin{table}[p]
-\centering\scriptsize
-\caption{Multi-fidelity search against the HF-only controls on the thirteen pools, common cost window. Differences are means over 40 paired seeds with bootstrap 95\% confidence intervals, which are not adjusted for multiple comparisons; an asterisk marks a Holm-adjusted Wilcoxon $p < 0.05$ within the pool family, so an interval can exclude zero without an asterisk.}\label{tab:s_hfonly}
-\resizebox{\textwidth}{!}{\begin{tabular}{lccccccccc}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Mean attainment and paired attainment differences for the multi-fidelity protocols and the HF-only controls on the thirteen main pools, over the common cost window. The upper block compares with the HF-only GP and the lower block with random HF sampling. MFGP (std.) and MFGP (unit cube) denote the MFGP with standardized and with unit-cube inputs. Differences are means over 40 paired seeds, with unadjusted bootstrap 95\% confidence intervals in brackets. An asterisk marks a Holm-adjusted two-sided Wilcoxon $p < 0.05$ within the pool family, so an interval can exclude zero without an asterisk.}\label{tab:s_hfonly}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lcccc}
 \toprule
-Pool & HF-only GP & Random HF & NN-BLR $-$ HF-only GP & MFGP (unit cube) $-$ HF-only GP & MFGP (std.) $-$ HF-only GP & NN-BLR $-$ random & MFGP (unit cube) $-$ random & MFGP (std.) $-$ random & HF-only GP $-$ random \\
+Pool & \begin{tabular}[b]{@{}c@{}}HF-only GP\\(mean)\end{tabular} & \begin{tabular}[b]{@{}c@{}}NN-BLR $-$\\HF-only GP\end{tabular} & \begin{tabular}[b]{@{}c@{}}MFGP (unit cube) $-$\\HF-only GP\end{tabular} & \begin{tabular}[b]{@{}c@{}}MFGP (std.) $-$\\HF-only GP\end{tabular} \\
 \midrule
-Branin-Fav & 0.798 & 0.408 & $-0.212$ [$-0.293$, $-0.132$]* & $+0.071$ [$+0.049$, $+0.094$]* & $+0.114$ [$+0.086$, $+0.141$]* & $+0.178$ [$+0.048$, $+0.304$]* & $+0.462$ [$+0.373$, $+0.547$]* & $+0.504$ [$+0.421$, $+0.584$]* & $+0.391$ [$+0.309$, $+0.470$]* \\
-Branin-Unfav & 0.850 & 0.364 & $-0.502$ [$-0.598$, $-0.404$]* & $-0.051$ [$-0.100$, $-0.008$] & $-0.094$ [$-0.145$, $-0.045$]* & $-0.016$ [$-0.142$, $+0.113$] & $+0.435$ [$+0.350$, $+0.516$]* & $+0.392$ [$+0.297$, $+0.480$]* & $+0.486$ [$+0.416$, $+0.555$]* \\
-Park-Fav & 0.911 & 0.393 & $-0.174$ [$-0.217$, $-0.130$]* & $-0.192$ [$-0.245$, $-0.138$]* & $-0.296$ [$-0.327$, $-0.260$]* & $+0.344$ [$+0.250$, $+0.434$]* & $+0.325$ [$+0.215$, $+0.434$]* & $+0.222$ [$+0.131$, $+0.311$]* & $+0.518$ [$+0.432$, $+0.599$]* \\
-Park-Unfav & 0.906 & 0.453 & $-0.051$ [$-0.094$, $-0.012$] & $-0.128$ [$-0.169$, $-0.087$]* & $-0.132$ [$-0.177$, $-0.088$]* & $+0.402$ [$+0.300$, $+0.503$]* & $+0.325$ [$+0.226$, $+0.423$]* & $+0.321$ [$+0.224$, $+0.414$]* & $+0.453$ [$+0.359$, $+0.544$]* \\
+Branin-Fav & 0.798 & \begin{tabular}[t]{@{}c@{}}$-0.212$*\\ {[$-0.293$, $-0.132$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.071$*\\ {[$+0.049$, $+0.094$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.114$*\\ {[$+0.086$, $+0.141$]}\end{tabular} \\
+Branin-Unfav & 0.850 & \begin{tabular}[t]{@{}c@{}}$-0.502$*\\ {[$-0.598$, $-0.404$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.051$\\ {[$-0.100$, $-0.008$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.094$*\\ {[$-0.145$, $-0.045$]}\end{tabular} \\
+Park-Fav & 0.911 & \begin{tabular}[t]{@{}c@{}}$-0.174$*\\ {[$-0.217$, $-0.130$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.192$*\\ {[$-0.245$, $-0.138$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.296$*\\ {[$-0.327$, $-0.260$]}\end{tabular} \\
+Park-Unfav & 0.906 & \begin{tabular}[t]{@{}c@{}}$-0.051$\\ {[$-0.094$, $-0.012$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.128$*\\ {[$-0.169$, $-0.087$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.132$*\\ {[$-0.177$, $-0.088$]}\end{tabular} \\
 \midrule
-COFs & 0.812 & 0.467 & $+0.112$ [$+0.081$, $+0.143$]* & $+0.125$ [$+0.096$, $+0.155$]* & $+0.091$ [$+0.060$, $+0.122$]* & $+0.456$ [$+0.368$, $+0.546$]* & $+0.470$ [$+0.380$, $+0.562$]* & $+0.435$ [$+0.346$, $+0.526$]* & $+0.345$ [$+0.244$, $+0.449$]* \\
-FreeSolv & 0.736 & 0.328 & $+0.198$ [$+0.126$, $+0.278$]* & $+0.196$ [$+0.123$, $+0.275$]* & $+0.202$ [$+0.130$, $+0.281$]* & $+0.606$ [$+0.501$, $+0.703$]* & $+0.603$ [$+0.501$, $+0.700$]* & $+0.609$ [$+0.506$, $+0.706$]* & $+0.407$ [$+0.308$, $+0.506$]* \\
-Polarizability & 0.900 & 0.542 & $+0.063$ [$+0.032$, $+0.098$]* & $+0.061$ [$+0.029$, $+0.097$]* & $+0.054$ [$+0.016$, $+0.092$]* & $+0.421$ [$+0.299$, $+0.543$]* & $+0.419$ [$+0.297$, $+0.539$]* & $+0.412$ [$+0.293$, $+0.533$]* & $+0.358$ [$+0.249$, $+0.469$]* \\
-HOPV15 & 0.349 & 0.379 & $+0.027$ [$-0.100$, $+0.152$] & $-0.253$ [$-0.344$, $-0.172$]* & $-0.031$ [$-0.168$, $+0.107$] & $-0.003$ [$-0.111$, $+0.100$] & $-0.283$ [$-0.361$, $-0.210$]* & $-0.061$ [$-0.204$, $+0.084$] & $-0.030$ [$-0.146$, $+0.094$] \\
-Matbench-gap & 0.135 & 0.304 & $+0.274$ [$+0.175$, $+0.370$]* & $+0.197$ [$+0.100$, $+0.294$]* & $+0.110$ [$+0.023$, $+0.201$] & $+0.106$ [$-0.023$, $+0.231$] & $+0.029$ [$-0.080$, $+0.137$] & $-0.059$ [$-0.149$, $+0.031$] & $-0.169$ [$-0.268$, $-0.069$]* \\
-ExptGap-PBE & 0.253 & 0.241 & $+0.153$ [$+0.084$, $+0.219$]* & $+0.067$ [$-0.028$, $+0.167$] & $+0.080$ [$+0.012$, $+0.147$] & $+0.164$ [$+0.109$, $+0.221$]* & $+0.079$ [$-0.008$, $+0.170$] & $+0.092$ [$+0.009$, $+0.172$] & $+0.012$ [$-0.060$, $+0.086$] \\
-Elastic-CHGNet & 0.434 & 0.289 & $+0.187$ [$+0.070$, $+0.310$]* & $+0.214$ [$+0.092$, $+0.330$]* & $+0.058$ [$-0.066$, $+0.183$] & $+0.333$ [$+0.211$, $+0.450$]* & $+0.360$ [$+0.256$, $+0.460$]* & $+0.204$ [$+0.098$, $+0.309$]* & $+0.146$ [$+0.034$, $+0.257$] \\
-Elastic-SevenNet & 0.540 & 0.191 & $+0.151$ [$+0.045$, $+0.255$]* & $+0.178$ [$+0.075$, $+0.277$]* & $+0.028$ [$-0.063$, $+0.119$] & $+0.500$ [$+0.406$, $+0.587$]* & $+0.528$ [$+0.447$, $+0.605$]* & $+0.378$ [$+0.282$, $+0.472$]* & $+0.350$ [$+0.247$, $+0.453$]* \\
-Elastic-MatterSim & 0.537 & 0.263 & $+0.335$ [$+0.258$, $+0.413$]* & $+0.338$ [$+0.253$, $+0.425$]* & $+0.220$ [$+0.134$, $+0.307$]* & $+0.609$ [$+0.526$, $+0.687$]* & $+0.612$ [$+0.527$, $+0.689$]* & $+0.494$ [$+0.405$, $+0.578$]* & $+0.274$ [$+0.159$, $+0.390$]* \\
+COFs & 0.812 & \begin{tabular}[t]{@{}c@{}}$+0.112$*\\ {[$+0.081$, $+0.143$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.125$*\\ {[$+0.096$, $+0.155$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.091$*\\ {[$+0.060$, $+0.122$]}\end{tabular} \\
+FreeSolv & 0.736 & \begin{tabular}[t]{@{}c@{}}$+0.198$*\\ {[$+0.126$, $+0.278$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.196$*\\ {[$+0.123$, $+0.275$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.202$*\\ {[$+0.130$, $+0.281$]}\end{tabular} \\
+Polarizability & 0.900 & \begin{tabular}[t]{@{}c@{}}$+0.063$*\\ {[$+0.032$, $+0.098$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.061$*\\ {[$+0.029$, $+0.097$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.054$*\\ {[$+0.016$, $+0.092$]}\end{tabular} \\
+HOPV15 & 0.349 & \begin{tabular}[t]{@{}c@{}}$+0.027$\\ {[$-0.100$, $+0.152$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.253$*\\ {[$-0.344$, $-0.172$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.031$\\ {[$-0.168$, $+0.107$]}\end{tabular} \\
+Matbench-gap & 0.135 & \begin{tabular}[t]{@{}c@{}}$+0.274$*\\ {[$+0.175$, $+0.370$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.197$*\\ {[$+0.100$, $+0.294$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.110$\\ {[$+0.023$, $+0.201$]}\end{tabular} \\
+ExptGap-PBE & 0.253 & \begin{tabular}[t]{@{}c@{}}$+0.153$*\\ {[$+0.084$, $+0.219$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.067$\\ {[$-0.028$, $+0.167$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.080$\\ {[$+0.012$, $+0.147$]}\end{tabular} \\
+Elastic-CHGNet & 0.434 & \begin{tabular}[t]{@{}c@{}}$+0.187$*\\ {[$+0.070$, $+0.310$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.214$*\\ {[$+0.092$, $+0.330$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.058$\\ {[$-0.066$, $+0.183$]}\end{tabular} \\
+Elastic-SevenNet & 0.540 & \begin{tabular}[t]{@{}c@{}}$+0.151$*\\ {[$+0.045$, $+0.255$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.178$*\\ {[$+0.075$, $+0.277$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.028$\\ {[$-0.063$, $+0.119$]}\end{tabular} \\
+Elastic-MatterSim & 0.537 & \begin{tabular}[t]{@{}c@{}}$+0.335$*\\ {[$+0.258$, $+0.413$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.338$*\\ {[$+0.253$, $+0.425$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.220$*\\ {[$+0.134$, $+0.307$]}\end{tabular} \\
+\bottomrule
+\end{tabular}}
+
+\vspace{1.2em}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lccccc}
+\toprule
+Pool & \begin{tabular}[b]{@{}c@{}}Random HF\\sampling (mean)\end{tabular} & \begin{tabular}[b]{@{}c@{}}NN-BLR $-$\\random HF\end{tabular} & \begin{tabular}[b]{@{}c@{}}MFGP (unit cube) $-$\\random HF\end{tabular} & \begin{tabular}[b]{@{}c@{}}MFGP (std.) $-$\\random HF\end{tabular} & \begin{tabular}[b]{@{}c@{}}HF-only GP $-$\\random HF\end{tabular} \\
+\midrule
+Branin-Fav & 0.408 & \begin{tabular}[t]{@{}c@{}}$+0.178$*\\ {[$+0.048$, $+0.304$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.462$*\\ {[$+0.373$, $+0.547$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.504$*\\ {[$+0.421$, $+0.584$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.391$*\\ {[$+0.309$, $+0.470$]}\end{tabular} \\
+Branin-Unfav & 0.364 & \begin{tabular}[t]{@{}c@{}}$-0.016$\\ {[$-0.142$, $+0.113$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.435$*\\ {[$+0.350$, $+0.516$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.392$*\\ {[$+0.297$, $+0.480$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.486$*\\ {[$+0.416$, $+0.555$]}\end{tabular} \\
+Park-Fav & 0.393 & \begin{tabular}[t]{@{}c@{}}$+0.344$*\\ {[$+0.250$, $+0.434$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.325$*\\ {[$+0.215$, $+0.434$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.222$*\\ {[$+0.131$, $+0.311$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.518$*\\ {[$+0.432$, $+0.599$]}\end{tabular} \\
+Park-Unfav & 0.453 & \begin{tabular}[t]{@{}c@{}}$+0.402$*\\ {[$+0.300$, $+0.503$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.325$*\\ {[$+0.226$, $+0.423$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.321$*\\ {[$+0.224$, $+0.414$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.453$*\\ {[$+0.359$, $+0.544$]}\end{tabular} \\
+\midrule
+COFs & 0.467 & \begin{tabular}[t]{@{}c@{}}$+0.456$*\\ {[$+0.368$, $+0.546$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.470$*\\ {[$+0.380$, $+0.562$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.435$*\\ {[$+0.346$, $+0.526$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.345$*\\ {[$+0.244$, $+0.449$]}\end{tabular} \\
+FreeSolv & 0.328 & \begin{tabular}[t]{@{}c@{}}$+0.606$*\\ {[$+0.501$, $+0.703$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.603$*\\ {[$+0.501$, $+0.700$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.609$*\\ {[$+0.506$, $+0.706$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.407$*\\ {[$+0.308$, $+0.506$]}\end{tabular} \\
+Polarizability & 0.542 & \begin{tabular}[t]{@{}c@{}}$+0.421$*\\ {[$+0.299$, $+0.543$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.419$*\\ {[$+0.297$, $+0.539$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.412$*\\ {[$+0.293$, $+0.533$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.358$*\\ {[$+0.249$, $+0.469$]}\end{tabular} \\
+HOPV15 & 0.379 & \begin{tabular}[t]{@{}c@{}}$-0.003$\\ {[$-0.111$, $+0.100$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.283$*\\ {[$-0.361$, $-0.210$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.061$\\ {[$-0.204$, $+0.084$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.030$\\ {[$-0.146$, $+0.094$]}\end{tabular} \\
+Matbench-gap & 0.304 & \begin{tabular}[t]{@{}c@{}}$+0.106$\\ {[$-0.023$, $+0.231$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.029$\\ {[$-0.080$, $+0.137$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.059$\\ {[$-0.149$, $+0.031$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.169$*\\ {[$-0.268$, $-0.069$]}\end{tabular} \\
+ExptGap-PBE & 0.241 & \begin{tabular}[t]{@{}c@{}}$+0.164$*\\ {[$+0.109$, $+0.221$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.079$\\ {[$-0.008$, $+0.170$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.092$\\ {[$+0.009$, $+0.172$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.012$\\ {[$-0.060$, $+0.086$]}\end{tabular} \\
+Elastic-CHGNet & 0.289 & \begin{tabular}[t]{@{}c@{}}$+0.333$*\\ {[$+0.211$, $+0.450$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.360$*\\ {[$+0.256$, $+0.460$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.204$*\\ {[$+0.098$, $+0.309$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.146$\\ {[$+0.034$, $+0.257$]}\end{tabular} \\
+Elastic-SevenNet & 0.191 & \begin{tabular}[t]{@{}c@{}}$+0.500$*\\ {[$+0.406$, $+0.587$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.528$*\\ {[$+0.447$, $+0.605$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.378$*\\ {[$+0.282$, $+0.472$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.350$*\\ {[$+0.247$, $+0.453$]}\end{tabular} \\
+Elastic-MatterSim & 0.263 & \begin{tabular}[t]{@{}c@{}}$+0.609$*\\ {[$+0.526$, $+0.687$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.612$*\\ {[$+0.527$, $+0.689$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.494$*\\ {[$+0.405$, $+0.578$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.274$*\\ {[$+0.159$, $+0.390$]}\end{tabular} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \begin{table}[p]
-\centering\scriptsize
-\caption{Added pools and fingerprint pools, common cost window. For the fingerprint pools the HF-only GP and the MFGP use Tanimoto kernels. Random HF sampling on a fingerprint pool is the run of the descriptor pool, which has the same initial design. Sub-pool 1 lacks the best HOPV15 molecule. Differences are means over 40 paired seeds with bootstrap 95\% confidence intervals, which are not adjusted for multiple comparisons; an asterisk marks a Holm-adjusted Wilcoxon $p < 0.05$ within the pool family, so an interval can exclude zero without an asterisk.}\label{tab:s_added}
-\resizebox{\textwidth}{!}{\begin{tabular}{lcccccccc}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Attainment on the added pools, the HOPV15 sub-pools and the fingerprint pools over the common cost window. The added descriptor pools use the MFGP with unit-cube inputs and the unit-cube HF-only GP. The fingerprint pools use the autoregressive Tanimoto MFGP and the Tanimoto HF-only GP. Random HF sampling on a fingerprint pool reuses the runs of the descriptor pool, which share its initial design. Sub-pool 1 lacks the best HOPV15 molecule. The upper block gives means and the lower block paired differences. Differences are means over 40 paired seeds, with unadjusted bootstrap 95\% confidence intervals in brackets. An asterisk marks a Holm-adjusted two-sided Wilcoxon $p < 0.05$ within the pool family, so an interval can exclude zero without an asterisk.}\label{tab:s_added}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lcccc}
 \toprule
-Pool & NN-BLR & MFGP & HF-only GP & Random HF & NN-BLR $-$ HF-only GP & MFGP $-$ HF-only GP & NN-BLR $-$ random & MFGP $-$ random \\
+Pool & NN-BLR & MFGP & HF-only GP & \begin{tabular}[b]{@{}c@{}}Random HF\\sampling\end{tabular} \\
 \midrule
-JARVIS-gap & 0.208 & 0.167 & 0.386 & 0.246 & $-0.178$ [$-0.253$, $-0.104$]* & $-0.219$ [$-0.311$, $-0.127$]* & $-0.037$ [$-0.110$, $+0.037$] & $-0.078$ [$-0.157$, $-0.002$] \\
-HOPV15, optimum removed & 0.095 & 0.075 & 0.382 & 0.347 & $-0.287$ [$-0.386$, $-0.196$]* & $-0.307$ [$-0.404$, $-0.220$]* & $-0.252$ [$-0.330$, $-0.173$]* & $-0.272$ [$-0.342$, $-0.205$]* \\
-Matbench-gap, near-optima removed & 0.365 & 0.271 & 0.169 & 0.290 & $+0.196$ [$+0.096$, $+0.290$]* & $+0.103$ [$-0.005$, $+0.204$] & $+0.075$ [$-0.022$, $+0.169$] & $-0.018$ [$-0.127$, $+0.087$] \\
-HOPV15, 80\% sub-pool 1 & 0.070 & 0.025 & 0.301 & 0.252 & $-0.231$ [$-0.306$, $-0.153$]* & $-0.276$ [$-0.337$, $-0.218$]* & $-0.183$ [$-0.264$, $-0.101$]* & $-0.227$ [$-0.296$, $-0.166$]* \\
-HOPV15, 80\% sub-pool 2 & 0.360 & 0.057 & 0.224 & 0.228 & $+0.137$ [$+0.034$, $+0.241$] & $-0.167$ [$-0.228$, $-0.100$]* & $+0.132$ [$+0.018$, $+0.245$] & $-0.171$ [$-0.251$, $-0.093$]* \\
-HOPV15, 80\% sub-pool 3 & 0.321 & 0.189 & 0.340 & 0.252 & $-0.018$ [$-0.105$, $+0.065$] & $-0.151$ [$-0.236$, $-0.061$]* & $+0.069$ [$-0.029$, $+0.166$] & $-0.064$ [$-0.175$, $+0.053$] \\
-HOPV15, 80\% sub-pool 4 & 0.320 & 0.198 & 0.252 & 0.268 & $+0.068$ [$-0.032$, $+0.166$] & $-0.054$ [$-0.126$, $+0.017$] & $+0.052$ [$-0.053$, $+0.156$] & $-0.070$ [$-0.149$, $+0.002$] \\
-HOPV15, 80\% sub-pool 5 & 0.329 & 0.355 & 0.226 & 0.260 & $+0.103$ [$-0.002$, $+0.208$] & $+0.129$ [$+0.050$, $+0.207$]* & $+0.069$ [$-0.043$, $+0.175$] & $+0.096$ [$-0.002$, $+0.194$] \\
+JARVIS-gap & 0.208 & 0.167 & 0.386 & 0.246 \\
+HOPV15, optimum removed & 0.095 & 0.075 & 0.382 & 0.347 \\
+Matbench-gap, two optima removed & 0.365 & 0.271 & 0.169 & 0.290 \\
+HOPV15, 80\% sub-pool 1 & 0.070 & 0.025 & 0.301 & 0.252 \\
+HOPV15, 80\% sub-pool 2 & 0.360 & 0.057 & 0.224 & 0.228 \\
+HOPV15, 80\% sub-pool 3 & 0.321 & 0.189 & 0.340 & 0.252 \\
+HOPV15, 80\% sub-pool 4 & 0.320 & 0.198 & 0.252 & 0.268 \\
+HOPV15, 80\% sub-pool 5 & 0.329 & 0.355 & 0.226 & 0.260 \\
 \midrule
-FreeSolv, fingerprints & 0.936 & 0.922 & 0.463 & 0.328 & $+0.472$ [$+0.401$, $+0.537$]* & $+0.459$ [$+0.390$, $+0.524$]* & $+0.607$ [$+0.507$, $+0.706$]* & $+0.594$ [$+0.494$, $+0.690$]* \\
-Polarizability, fingerprints & 0.954 & 0.925 & 0.614 & 0.542 & $+0.340$ [$+0.227$, $+0.458$]* & $+0.311$ [$+0.206$, $+0.418$]* & $+0.413$ [$+0.291$, $+0.533$]* & $+0.383$ [$+0.270$, $+0.498$]* \\
-HOPV15, fingerprints & 0.150 & 0.145 & 0.711 & 0.379 & $-0.560$ [$-0.629$, $-0.486$]* & $-0.565$ [$-0.642$, $-0.482$]* & $-0.228$ [$-0.322$, $-0.140$]* & $-0.233$ [$-0.331$, $-0.140$]* \\
+FreeSolv, fingerprints & 0.936 & 0.922 & 0.463 & 0.328 \\
+Polarizability, fingerprints & 0.954 & 0.925 & 0.614 & 0.542 \\
+HOPV15, fingerprints & 0.150 & 0.145 & 0.711 & 0.379 \\
+\bottomrule
+\end{tabular}}
+
+\vspace{1.2em}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lcccc}
+\toprule
+Pool & \begin{tabular}[b]{@{}c@{}}NN-BLR $-$\\HF-only GP\end{tabular} & \begin{tabular}[b]{@{}c@{}}MFGP $-$\\HF-only GP\end{tabular} & \begin{tabular}[b]{@{}c@{}}NN-BLR $-$\\random HF\end{tabular} & \begin{tabular}[b]{@{}c@{}}MFGP $-$\\random HF\end{tabular} \\
+\midrule
+JARVIS-gap & \begin{tabular}[t]{@{}c@{}}$-0.178$*\\ {[$-0.253$, $-0.104$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.219$*\\ {[$-0.311$, $-0.127$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.037$\\ {[$-0.110$, $+0.037$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.078$\\ {[$-0.157$, $-0.002$]}\end{tabular} \\
+HOPV15, optimum removed & \begin{tabular}[t]{@{}c@{}}$-0.287$*\\ {[$-0.386$, $-0.196$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.307$*\\ {[$-0.404$, $-0.220$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.252$*\\ {[$-0.330$, $-0.173$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.272$*\\ {[$-0.342$, $-0.205$]}\end{tabular} \\
+Matbench-gap, two optima removed & \begin{tabular}[t]{@{}c@{}}$+0.196$*\\ {[$+0.096$, $+0.290$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.103$\\ {[$-0.005$, $+0.204$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.075$\\ {[$-0.022$, $+0.169$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.018$\\ {[$-0.127$, $+0.087$]}\end{tabular} \\
+HOPV15, 80\% sub-pool 1 & \begin{tabular}[t]{@{}c@{}}$-0.231$*\\ {[$-0.306$, $-0.153$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.276$*\\ {[$-0.337$, $-0.218$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.183$*\\ {[$-0.264$, $-0.101$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.227$*\\ {[$-0.296$, $-0.166$]}\end{tabular} \\
+HOPV15, 80\% sub-pool 2 & \begin{tabular}[t]{@{}c@{}}$+0.137$\\ {[$+0.034$, $+0.241$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.167$*\\ {[$-0.228$, $-0.100$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.132$\\ {[$+0.018$, $+0.245$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.171$*\\ {[$-0.251$, $-0.093$]}\end{tabular} \\
+HOPV15, 80\% sub-pool 3 & \begin{tabular}[t]{@{}c@{}}$-0.018$\\ {[$-0.105$, $+0.065$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.151$*\\ {[$-0.236$, $-0.061$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.069$\\ {[$-0.029$, $+0.166$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.064$\\ {[$-0.175$, $+0.053$]}\end{tabular} \\
+HOPV15, 80\% sub-pool 4 & \begin{tabular}[t]{@{}c@{}}$+0.068$\\ {[$-0.032$, $+0.166$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.054$\\ {[$-0.126$, $+0.017$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.052$\\ {[$-0.053$, $+0.156$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.070$\\ {[$-0.149$, $+0.002$]}\end{tabular} \\
+HOPV15, 80\% sub-pool 5 & \begin{tabular}[t]{@{}c@{}}$+0.103$\\ {[$-0.002$, $+0.208$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.129$*\\ {[$+0.050$, $+0.207$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.069$\\ {[$-0.043$, $+0.175$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.096$\\ {[$-0.002$, $+0.194$]}\end{tabular} \\
+\midrule
+FreeSolv, fingerprints & \begin{tabular}[t]{@{}c@{}}$+0.472$*\\ {[$+0.401$, $+0.537$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.459$*\\ {[$+0.390$, $+0.524$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.607$*\\ {[$+0.507$, $+0.706$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.594$*\\ {[$+0.494$, $+0.690$]}\end{tabular} \\
+Polarizability, fingerprints & \begin{tabular}[t]{@{}c@{}}$+0.340$*\\ {[$+0.227$, $+0.458$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.311$*\\ {[$+0.206$, $+0.418$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.413$*\\ {[$+0.291$, $+0.533$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.383$*\\ {[$+0.270$, $+0.498$]}\end{tabular} \\
+HOPV15, fingerprints & \begin{tabular}[t]{@{}c@{}}$-0.560$*\\ {[$-0.629$, $-0.486$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.565$*\\ {[$-0.642$, $-0.482$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.228$*\\ {[$-0.322$, $-0.140$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.233$*\\ {[$-0.331$, $-0.140$]}\end{tabular} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \begin{table}[p]
-\centering\scriptsize
-\caption{Mean attainment of every surrogate and control over the common cost window (40 seeds). KOH-AR1, Kennedy--O'Hagan autoregressive GP with a learned scale; GP-SV, sparse variational GP; GP-DKL, deep-kernel GP; NARGP, nonlinear autoregressive GP; NN + 2-parameter and NN + residual GP, NN-BLR with its correction replaced. All GPs except the first use unit-cube inputs.}\label{tab:s_all}
-\resizebox{\textwidth}{!}{\begin{tabular}{lcccccccccccc}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Mean attainment of the twelve configurations evaluated on the thirteen main pools, over the common cost window, with 40 seeds per configuration and pool. MFGP (std.) and MFGP (unit cube) denote the MFGP with standardized and with unit-cube inputs. MFGP, scaled prior, MFGP with unit-cube inputs and a dimension-scaled lengthscale prior; KOH-AR1, Kennedy--O'Hagan autoregressive GP with a learned scale; GP-SV, sparse variational GP; GP-DKL, deep-kernel GP; NARGP, nonlinear autoregressive GP; NN, the neural network of NN-BLR with a two-parameter linear correction or a GP residual correction in place of the Bayesian linear regression. All GPs except MFGP (std.) use unit-cube inputs.}\label{tab:s_all}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lccccccc}
 \toprule
-Pool & MFGP (standardized) & MFGP (unit cube) & MFGP, scaled prior & KOH-AR1 & GP-SV & GP-DKL & NARGP & NN-BLR & NN + 2-parameter & NN + residual GP & HF-only GP & Random HF \\
+Pool & \begin{tabular}[b]{@{}c@{}}MFGP\\(std.)\end{tabular} & \begin{tabular}[b]{@{}c@{}}MFGP\\(unit cube)\end{tabular} & \begin{tabular}[b]{@{}c@{}}MFGP,\\scaled prior\end{tabular} & KOH-AR1 & GP-SV & GP-DKL & NARGP \\
 \midrule
-Branin-Fav & 0.912 & 0.869 & 0.810 & 0.949 & 0.847 & 0.920 & 0.759 & 0.586 & 0.384 & 0.718 & 0.798 & 0.408 \\
-Branin-Unfav & 0.756 & 0.798 & 0.788 & 0.778 & 0.646 & 0.689 & 0.621 & 0.348 & 0.541 & 0.611 & 0.850 & 0.364 \\
-Park-Fav & 0.615 & 0.719 & 0.798 & 0.815 & 0.869 & 0.868 & 0.507 & 0.737 & 0.795 & 0.826 & 0.911 & 0.393 \\
-Park-Unfav & 0.774 & 0.778 & 0.807 & 0.852 & 0.884 & 0.821 & 0.566 & 0.855 & 0.833 & 0.826 & 0.906 & 0.453 \\
+Branin-Fav & 0.912 & 0.869 & 0.810 & 0.949 & 0.847 & 0.920 & 0.759 \\
+Branin-Unfav & 0.756 & 0.798 & 0.788 & 0.778 & 0.646 & 0.689 & 0.621 \\
+Park-Fav & 0.615 & 0.719 & 0.798 & 0.815 & 0.869 & 0.868 & 0.507 \\
+Park-Unfav & 0.774 & 0.778 & 0.807 & 0.852 & 0.884 & 0.821 & 0.566 \\
 \midrule
-COFs & 0.902 & 0.937 & 0.897 & 0.896 & 0.919 & 0.894 & 0.529 & 0.923 & 0.921 & 0.925 & 0.812 & 0.467 \\
-FreeSolv & 0.938 & 0.931 & 0.888 & 0.925 & 0.921 & 0.913 & 0.337 & 0.934 & 0.932 & 0.906 & 0.736 & 0.328 \\
-Polarizability & 0.954 & 0.960 & 0.963 & 0.952 & 0.951 & 0.942 & 0.605 & 0.963 & 0.963 & 0.963 & 0.900 & 0.542 \\
-HOPV15 & 0.317 & 0.096 & 0.128 & 0.119 & 0.189 & 0.155 & 0.216 & 0.376 & 0.337 & 0.333 & 0.349 & 0.379 \\
-Matbench-gap & 0.245 & 0.333 & 0.379 & 0.279 & 0.288 & 0.287 & 0.103 & 0.409 & 0.445 & 0.357 & 0.135 & 0.304 \\
-ExptGap-PBE & 0.333 & 0.320 & 0.354 & 0.367 & 0.410 & 0.250 & 0.199 & 0.406 & 0.362 & 0.369 & 0.253 & 0.241 \\
-Elastic-CHGNet & 0.493 & 0.649 & 0.661 & 0.616 & 0.569 & 0.492 & 0.219 & 0.622 & 0.498 & 0.634 & 0.434 & 0.289 \\
-Elastic-SevenNet & 0.568 & 0.719 & 0.731 & 0.742 & 0.693 & 0.533 & 0.237 & 0.691 & 0.684 & 0.688 & 0.540 & 0.191 \\
-Elastic-MatterSim & 0.757 & 0.875 & 0.856 & 0.862 & 0.852 & 0.804 & 0.108 & 0.872 & 0.883 & 0.873 & 0.537 & 0.263 \\
+COFs & 0.902 & 0.937 & 0.897 & 0.896 & 0.919 & 0.894 & 0.529 \\
+FreeSolv & 0.938 & 0.931 & 0.888 & 0.925 & 0.921 & 0.913 & 0.337 \\
+Polarizability & 0.954 & 0.960 & 0.963 & 0.952 & 0.951 & 0.942 & 0.605 \\
+HOPV15 & 0.317 & 0.096 & 0.128 & 0.119 & 0.189 & 0.155 & 0.216 \\
+Matbench-gap & 0.245 & 0.333 & 0.379 & 0.279 & 0.288 & 0.287 & 0.103 \\
+ExptGap-PBE & 0.333 & 0.320 & 0.354 & 0.367 & 0.410 & 0.250 & 0.199 \\
+Elastic-CHGNet & 0.493 & 0.649 & 0.661 & 0.616 & 0.569 & 0.492 & 0.219 \\
+Elastic-SevenNet & 0.568 & 0.719 & 0.731 & 0.742 & 0.693 & 0.533 & 0.237 \\
+Elastic-MatterSim & 0.757 & 0.875 & 0.856 & 0.862 & 0.852 & 0.804 & 0.108 \\
 \midrule
-Mean, nine pools & 0.612 & 0.647 & 0.651 & 0.640 & 0.644 & 0.586 & 0.284 & 0.688 & 0.669 & 0.672 & 0.522 & 0.334 \\
+Mean, nine pools & 0.612 & 0.647 & 0.651 & 0.640 & 0.644 & 0.586 & 0.284 \\
+\bottomrule
+\end{tabular}}
+
+\vspace{1.2em}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lccccc}
+\toprule
+Pool & NN-BLR & \begin{tabular}[b]{@{}c@{}}NN, two-\\parameter\\correction\end{tabular} & \begin{tabular}[b]{@{}c@{}}NN, GP\\residual\\correction\end{tabular} & \begin{tabular}[b]{@{}c@{}}HF-only\\GP\end{tabular} & \begin{tabular}[b]{@{}c@{}}Random HF\\sampling\end{tabular} \\
+\midrule
+Branin-Fav & 0.586 & 0.384 & 0.718 & 0.798 & 0.408 \\
+Branin-Unfav & 0.348 & 0.541 & 0.611 & 0.850 & 0.364 \\
+Park-Fav & 0.737 & 0.795 & 0.826 & 0.911 & 0.393 \\
+Park-Unfav & 0.855 & 0.833 & 0.826 & 0.906 & 0.453 \\
+\midrule
+COFs & 0.923 & 0.921 & 0.925 & 0.812 & 0.467 \\
+FreeSolv & 0.934 & 0.932 & 0.906 & 0.736 & 0.328 \\
+Polarizability & 0.963 & 0.963 & 0.963 & 0.900 & 0.542 \\
+HOPV15 & 0.376 & 0.337 & 0.333 & 0.349 & 0.379 \\
+Matbench-gap & 0.409 & 0.445 & 0.357 & 0.135 & 0.304 \\
+ExptGap-PBE & 0.406 & 0.362 & 0.369 & 0.253 & 0.241 \\
+Elastic-CHGNet & 0.622 & 0.498 & 0.634 & 0.434 & 0.289 \\
+Elastic-SevenNet & 0.691 & 0.684 & 0.688 & 0.540 & 0.191 \\
+Elastic-MatterSim & 0.872 & 0.883 & 0.873 & 0.537 & 0.263 \\
+\midrule
+Mean, nine pools & 0.688 & 0.669 & 0.672 & 0.522 & 0.334 \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \begin{table}[p]
-\centering\footnotesize
-\caption{Simpler corrections of the neural surrogate. Paired differences in attainment between NN-BLR with its Bayesian linear correction replaced and NN-BLR, common cost window. Differences are means over 40 paired seeds with bootstrap 95\% confidence intervals, which are not adjusted for multiple comparisons; an asterisk marks a Holm-adjusted Wilcoxon $p < 0.05$ within the pool family, so an interval can exclude zero without an asterisk.}\label{tab:s_neural}
-\resizebox{\textwidth}{!}{\begin{tabular}{lcc}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Paired attainment differences between the alternative neural corrections and NN-BLR over the common cost window. NN denotes the neural network of NN-BLR, with a two-parameter linear correction or a GP residual correction in place of the Bayesian linear regression. Differences are means over 40 paired seeds, with unadjusted bootstrap 95\% confidence intervals in brackets. An asterisk marks a Holm-adjusted two-sided Wilcoxon $p < 0.05$ within the pool family, so an interval can exclude zero without an asterisk.}\label{tab:s_neural}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lcc}
 \toprule
-Pool & NN + 2-parameter $-$ NN-BLR & NN + residual GP $-$ NN-BLR \\
+Pool & \begin{tabular}[b]{@{}c@{}}NN, two-parameter correction\\$-$ NN-BLR\end{tabular} & \begin{tabular}[b]{@{}c@{}}NN, GP residual correction\\$-$ NN-BLR\end{tabular} \\
 \midrule
-Branin-Fav & $-0.202$ [$-0.271$, $-0.133$]* & $+0.132$ [$+0.064$, $+0.202$]* \\
-Branin-Unfav & $+0.193$ [$+0.083$, $+0.305$]* & $+0.263$ [$+0.163$, $+0.357$]* \\
-Park-Fav & $+0.058$ [$+0.010$, $+0.107$]* & $+0.088$ [$+0.048$, $+0.127$]* \\
-Park-Unfav & $-0.022$ [$-0.057$, $+0.012$] & $-0.029$ [$-0.072$, $+0.013$] \\
+Branin-Fav & \begin{tabular}[t]{@{}c@{}}$-0.202$*\\ {[$-0.271$, $-0.133$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.132$*\\ {[$+0.064$, $+0.202$]}\end{tabular} \\
+Branin-Unfav & \begin{tabular}[t]{@{}c@{}}$+0.193$*\\ {[$+0.083$, $+0.305$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.263$*\\ {[$+0.163$, $+0.357$]}\end{tabular} \\
+Park-Fav & \begin{tabular}[t]{@{}c@{}}$+0.058$*\\ {[$+0.010$, $+0.107$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.088$*\\ {[$+0.048$, $+0.127$]}\end{tabular} \\
+Park-Unfav & \begin{tabular}[t]{@{}c@{}}$-0.022$\\ {[$-0.057$, $+0.012$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.029$\\ {[$-0.072$, $+0.013$]}\end{tabular} \\
 \midrule
-COFs & $-0.002$ [$-0.006$, $+0.001$] & $+0.001$ [$-0.003$, $+0.005$] \\
-FreeSolv & $-0.002$ [$-0.011$, $+0.006$] & $-0.028$ [$-0.060$, $-0.004$] \\
-Polarizability & $+0.000$ [$+0.000$, $+0.000$] & $+0.000$ [$+0.000$, $+0.000$] \\
-HOPV15 & $-0.039$ [$-0.147$, $+0.073$] & $-0.042$ [$-0.160$, $+0.072$] \\
-Matbench-gap & $+0.035$ [$-0.077$, $+0.149$] & $-0.052$ [$-0.144$, $+0.037$] \\
-ExptGap-PBE & $-0.043$ [$-0.111$, $+0.028$] & $-0.036$ [$-0.111$, $+0.039$] \\
-Elastic-CHGNet & $-0.124$ [$-0.221$, $-0.030$] & $+0.012$ [$-0.093$, $+0.113$] \\
-Elastic-SevenNet & $-0.007$ [$-0.070$, $+0.057$] & $-0.003$ [$-0.088$, $+0.077$] \\
-Elastic-MatterSim & $+0.011$ [$-0.008$, $+0.031$] & $+0.000$ [$-0.027$, $+0.029$] \\
+COFs & \begin{tabular}[t]{@{}c@{}}$-0.002$\\ {[$-0.006$, $+0.001$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.001$\\ {[$-0.003$, $+0.005$]}\end{tabular} \\
+FreeSolv & \begin{tabular}[t]{@{}c@{}}$-0.002$\\ {[$-0.011$, $+0.006$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.028$\\ {[$-0.060$, $-0.004$]}\end{tabular} \\
+Polarizability & \begin{tabular}[t]{@{}c@{}}$0.000$\\ {[$0.000$, $0.000$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.000$\\ {[$0.000$, $0.000$]}\end{tabular} \\
+HOPV15 & \begin{tabular}[t]{@{}c@{}}$-0.039$\\ {[$-0.147$, $+0.073$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.042$\\ {[$-0.160$, $+0.072$]}\end{tabular} \\
+Matbench-gap & \begin{tabular}[t]{@{}c@{}}$+0.035$\\ {[$-0.077$, $+0.149$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.052$\\ {[$-0.144$, $+0.037$]}\end{tabular} \\
+ExptGap-PBE & \begin{tabular}[t]{@{}c@{}}$-0.043$\\ {[$-0.111$, $+0.028$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.036$\\ {[$-0.111$, $+0.039$]}\end{tabular} \\
+Elastic-CHGNet & \begin{tabular}[t]{@{}c@{}}$-0.124$\\ {[$-0.221$, $-0.030$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.012$\\ {[$-0.093$, $+0.113$]}\end{tabular} \\
+Elastic-SevenNet & \begin{tabular}[t]{@{}c@{}}$-0.007$\\ {[$-0.070$, $+0.057$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.003$\\ {[$-0.088$, $+0.077$]}\end{tabular} \\
+Elastic-MatterSim & \begin{tabular}[t]{@{}c@{}}$+0.011$\\ {[$-0.008$, $+0.031$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.000$\\ {[$-0.027$, $+0.029$]}\end{tabular} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \begin{table}[p]
-\centering\footnotesize
-\caption{Early-budget comparison on the molecular and materials pools. Paired differences in the best regret found by 15 cost units, in the unit of each objective; negative values favour the first-named method. Differences are means over 40 paired seeds with bootstrap 95\% confidence intervals, which are not adjusted for multiple comparisons; an asterisk marks a Holm-adjusted Wilcoxon $p < 0.05$ within the pool family, so an interval can exclude zero without an asterisk.}\label{tab:s_early}
-\resizebox{\textwidth}{!}{\begin{tabular}{lccc}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Paired differences in simple regret at 15 cost units on the molecular and materials pools, in the units shown. Negative values indicate lower regret for the first-named protocol. Differences are means over 40 paired seeds, with unadjusted bootstrap 95\% confidence intervals in brackets. An asterisk marks a Holm-adjusted two-sided Wilcoxon $p < 0.05$ within the pool family, so an interval can exclude zero without an asterisk.}\label{tab:s_early}
+\adjustbox{max width=\textwidth}{\begin{tabular}{llccc}
 \toprule
-Pool & NN-BLR $-$ MFGP (unit cube) & NN-BLR $-$ HF-only GP & MFGP (unit cube) $-$ HF-only GP \\
+Pool & Regret unit & \begin{tabular}[b]{@{}c@{}}NN-BLR $-$\\MFGP (unit cube)\end{tabular} & \begin{tabular}[b]{@{}c@{}}NN-BLR $-$\\HF-only GP\end{tabular} & \begin{tabular}[b]{@{}c@{}}MFGP (unit cube) $-$\\HF-only GP\end{tabular} \\
 \midrule
-COFs & $+0.00$ [$+0.00$, $+0.00$] & $-2.00$ [$-2.46$, $-1.55$]* & $-2.00$ [$-2.46$, $-1.55$]* \\
-FreeSolv & $-0.06$ [$-0.11$, $-0.01$] & $-0.64$ [$-1.06$, $-0.29$]* & $-0.58$ [$-1.00$, $-0.23$]* \\
-Polarizability & $+0.00$ [$+0.00$, $+0.00$] & $-0.03$ [$-0.06$, $-0.02$]* & $-0.03$ [$-0.06$, $-0.02$]* \\
-HOPV15 & $-0.76$ [$-1.32$, $-0.23$] & $+0.36$ [$-0.34$, $+1.02$] & $+1.12$ [$+0.77$, $+1.47$]* \\
-Matbench-gap & $+0.01$ [$-0.12$, $+0.15$] & $-0.55$ [$-0.73$, $-0.37$]* & $-0.55$ [$-0.73$, $-0.38$]* \\
-ExptGap-PBE & $-0.02$ [$-0.13$, $+0.10$] & $-0.28$ [$-0.45$, $-0.12$]* & $-0.26$ [$-0.42$, $-0.10$]* \\
-Elastic-CHGNet & $+4.25$ [$-18.30$, $+27.58$] & $-50.70$ [$-75.95$, $-25.25$]* & $-54.95$ [$-81.20$, $-28.07$]* \\
-Elastic-SevenNet & $+4.97$ [$-13.67$, $+24.83$] & $-56.20$ [$-80.60$, $-29.60$]* & $-61.17$ [$-85.27$, $-35.57$]* \\
-Elastic-MatterSim & $+3.90$ [$-4.10$, $+13.20$] & $-87.70$ [$-107.70$, $-67.17$]* & $-91.60$ [$-110.78$, $-72.10$]* \\
+COFs & dimensionless & \begin{tabular}[t]{@{}c@{}}$0.00$\\ {[$0.00$, $0.00$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-2.00$*\\ {[$-2.46$, $-1.55$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-2.00$*\\ {[$-2.46$, $-1.55$]}\end{tabular} \\
+FreeSolv & kcal\,mol$^{-1}$ & \begin{tabular}[t]{@{}c@{}}$-0.06$\\ {[$-0.11$, $-0.01$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.64$*\\ {[$-1.06$, $-0.29$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.58$*\\ {[$-1.00$, $-0.23$]}\end{tabular} \\
+Polarizability & normalized & \begin{tabular}[t]{@{}c@{}}$0.00$\\ {[$0.00$, $0.00$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.03$*\\ {[$-0.06$, $-0.02$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.03$*\\ {[$-0.06$, $-0.02$]}\end{tabular} \\
+HOPV15 & PCE percentage points & \begin{tabular}[t]{@{}c@{}}$-0.76$\\ {[$-1.32$, $-0.23$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.36$\\ {[$-0.34$, $+1.02$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+1.12$*\\ {[$+0.77$, $+1.47$]}\end{tabular} \\
+Matbench-gap & eV & \begin{tabular}[t]{@{}c@{}}$+0.01$\\ {[$-0.12$, $+0.15$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.55$*\\ {[$-0.73$, $-0.37$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.55$*\\ {[$-0.73$, $-0.38$]}\end{tabular} \\
+ExptGap-PBE & eV & \begin{tabular}[t]{@{}c@{}}$-0.02$\\ {[$-0.13$, $+0.10$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.28$*\\ {[$-0.45$, $-0.12$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.26$*\\ {[$-0.42$, $-0.10$]}\end{tabular} \\
+Elastic-CHGNet & GPa & \begin{tabular}[t]{@{}c@{}}$+4.25$\\ {[$-18.30$, $+27.58$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-50.70$*\\ {[$-75.95$, $-25.25$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-54.95$*\\ {[$-81.20$, $-28.07$]}\end{tabular} \\
+Elastic-SevenNet & GPa & \begin{tabular}[t]{@{}c@{}}$+4.97$\\ {[$-13.67$, $+24.83$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-56.20$*\\ {[$-80.60$, $-29.60$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-61.17$*\\ {[$-85.27$, $-35.57$]}\end{tabular} \\
+Elastic-MatterSim & GPa & \begin{tabular}[t]{@{}c@{}}$+3.90$\\ {[$-4.10$, $+13.20$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-87.70$*\\ {[$-107.70$, $-67.17$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-91.60$*\\ {[$-110.78$, $-72.10$]}\end{tabular} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \begin{table}[p]
-\centering\footnotesize
-\caption{Final regret on HOPV15 with and without its best molecule. Mean $\pm$ standard error over 40 seeds of the regret at the end of the budget, in percentage points of power conversion efficiency. Regret is measured from the best molecule of each pool.}\label{tab:s_final}
-\resizebox{\textwidth}{!}{\begin{tabular}{lcccc}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Final simple regret on HOPV15 with and without its best molecule, at the scoring horizon of 30 cost units. Values are means $\pm$ one standard error over 40 seeds, in percentage points of power conversion efficiency. Regret is measured from the best molecule of each pool.}\label{tab:s_final}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lcccc}
 \toprule
-Pool & NN-BLR & MFGP (unit cube) & HF-only GP & Random HF \\
+Pool & NN-BLR & \begin{tabular}[b]{@{}c@{}}MFGP\\(unit cube)\end{tabular} & HF-only GP & \begin{tabular}[b]{@{}c@{}}Random HF\\sampling\end{tabular} \\
 \midrule
 HOPV15 & 1.27 $\pm$ 0.27 & 3.21 $\pm$ 0.22 & 2.23 $\pm$ 0.08 & 2.03 $\pm$ 0.14 \\
 HOPV15, optimum removed & 1.89 $\pm$ 0.11 & 2.04 $\pm$ 0.10 & 0.61 $\pm$ 0.08 & 0.77 $\pm$ 0.08 \\
@@ -194,49 +260,50 @@ HOPV15, optimum removed & 1.89 $\pm$ 0.11 & 2.04 $\pm$ 0.10 & 0.61 $\pm$ 0.08 & 
 \end{table}
 
 \begin{table}[p]
-\centering\footnotesize
-\caption{Effect of the LF acquisition policy. Paired difference in attainment between expected improvement and greedy selection of LF queries for the same surrogate, with bootstrap 95\% confidence intervals over 40 seeds (39 for the MFGP on FreeSolv), each run scored over its own window.}\label{tab:s_acq}
-\resizebox{\textwidth}{!}{\begin{tabular}{lcc}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Effect of the LF acquisition rule. Paired attainment difference for expected improvement minus selection by the lowest predicted HF mean, within the same surrogate configuration. Each run was scored over its own window, from its own initial cost to the scoring horizon. Bootstrap 95\% confidence intervals use 40 paired seeds, except for the MFGP with unit-cube inputs on FreeSolv, which used 39.}\label{tab:s_acq}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lcc}
 \toprule
-Pool & MFGP (unit cube) & NN-BLR \\
+Pool & \begin{tabular}[b]{@{}c@{}}MFGP\\(unit cube)\end{tabular} & NN-BLR \\
 \midrule
-Branin-Fav & $-0.007$ [$-0.015$, $+0.000$] & $-0.019$ [$-0.079$, $+0.042$] \\
-Branin-Unfav & $-0.007$ [$-0.041$, $+0.028$] & $-0.018$ [$-0.066$, $+0.033$] \\
-Park-Fav & $+0.017$ [$-0.004$, $+0.043$] & $+0.002$ [$-0.003$, $+0.008$] \\
-Park-Unfav & $+0.003$ [$-0.022$, $+0.027$] & $-0.001$ [$-0.007$, $+0.004$] \\
-COFs & $+0.007$ [$+0.003$, $+0.013$] & $-0.002$ [$-0.005$, $+0.000$] \\
-FreeSolv & $+0.001$ [$-0.002$, $+0.006$] & $-0.001$ [$-0.003$, $+0.000$] \\
-Polarizability & $+0.003$ [$+0.000$, $+0.008$] & $+0.000$ [$+0.000$, $+0.000$] \\
-HOPV15 & $-0.050$ [$-0.111$, $+0.004$] & $-0.020$ [$-0.127$, $+0.082$] \\
-Matbench-gap & $+0.100$ [$-0.003$, $+0.199$] & $-0.009$ [$-0.091$, $+0.070$] \\
-ExptGap-PBE & $+0.037$ [$-0.026$, $+0.107$] & $-0.045$ [$-0.106$, $+0.013$] \\
-Elastic-CHGNet & $+0.105$ [$+0.055$, $+0.161$] & $-0.022$ [$-0.091$, $+0.048$] \\
-Elastic-SevenNet & $+0.068$ [$+0.005$, $+0.135$] & $+0.014$ [$-0.036$, $+0.065$] \\
-Elastic-MatterSim & $+0.013$ [$-0.001$, $+0.028$] & $+0.011$ [$-0.001$, $+0.025$] \\
+Branin-Fav & \begin{tabular}[t]{@{}c@{}}$-0.007$\\ {[$-0.015$, $0.000$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.019$\\ {[$-0.079$, $+0.042$]}\end{tabular} \\
+Branin-Unfav & \begin{tabular}[t]{@{}c@{}}$-0.007$\\ {[$-0.041$, $+0.028$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.018$\\ {[$-0.066$, $+0.033$]}\end{tabular} \\
+Park-Fav & \begin{tabular}[t]{@{}c@{}}$+0.017$\\ {[$-0.004$, $+0.043$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.002$\\ {[$-0.003$, $+0.008$]}\end{tabular} \\
+Park-Unfav & \begin{tabular}[t]{@{}c@{}}$+0.003$\\ {[$-0.022$, $+0.027$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.001$\\ {[$-0.007$, $+0.004$]}\end{tabular} \\
+COFs & \begin{tabular}[t]{@{}c@{}}$+0.007$\\ {[$+0.003$, $+0.013$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.002$\\ {[$-0.005$, $0.000$]}\end{tabular} \\
+FreeSolv & \begin{tabular}[t]{@{}c@{}}$+0.001$\\ {[$-0.002$, $+0.006$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.001$\\ {[$-0.003$, $0.000$]}\end{tabular} \\
+Polarizability & \begin{tabular}[t]{@{}c@{}}$+0.003$\\ {[$0.000$, $+0.008$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$0.000$\\ {[$0.000$, $0.000$]}\end{tabular} \\
+HOPV15 & \begin{tabular}[t]{@{}c@{}}$-0.050$\\ {[$-0.111$, $+0.004$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.020$\\ {[$-0.127$, $+0.082$]}\end{tabular} \\
+Matbench-gap & \begin{tabular}[t]{@{}c@{}}$+0.100$\\ {[$-0.003$, $+0.199$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.009$\\ {[$-0.091$, $+0.070$]}\end{tabular} \\
+ExptGap-PBE & \begin{tabular}[t]{@{}c@{}}$+0.037$\\ {[$-0.026$, $+0.107$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.045$\\ {[$-0.106$, $+0.013$]}\end{tabular} \\
+Elastic-CHGNet & \begin{tabular}[t]{@{}c@{}}$+0.105$\\ {[$+0.055$, $+0.161$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.022$\\ {[$-0.091$, $+0.048$]}\end{tabular} \\
+Elastic-SevenNet & \begin{tabular}[t]{@{}c@{}}$+0.068$\\ {[$+0.005$, $+0.135$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.014$\\ {[$-0.036$, $+0.065$]}\end{tabular} \\
+Elastic-MatterSim & \begin{tabular}[t]{@{}c@{}}$+0.013$\\ {[$-0.001$, $+0.028$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.011$\\ {[$-0.001$, $+0.025$]}\end{tabular} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \begin{table}[p]
-\centering\footnotesize
-\caption{Sensitivity to the cost window. The comparisons of Supplementary Tables~\ref{tab:s_config} and~\ref{tab:s_hfonly} with each run scored over its own window, which starts at its own initial cost. Differences are means over 40 paired seeds with bootstrap 95\% confidence intervals, which are not adjusted for multiple comparisons; an asterisk marks a Holm-adjusted Wilcoxon $p < 0.05$ within the pool family, so an interval can exclude zero without an asterisk.}\label{tab:s_window}
-\resizebox{\textwidth}{!}{\begin{tabular}{lcccc}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Sensitivity to the cost window. Four attainment contrasts from Supplementary Tables~\ref{tab:s_config} and~\ref{tab:s_hfonly}, recomputed with each run scored from its own initial cost to the scoring horizon. A dagger marks the two contrasts whose significance differs from that over the common window; over all 236 paired attainment comparisons in the result files, no other significance changed. MFGP (std.) and MFGP (unit cube) denote the MFGP with standardized and with unit-cube inputs. Differences are means over 40 paired seeds, with unadjusted bootstrap 95\% confidence intervals in brackets. An asterisk marks a Holm-adjusted two-sided Wilcoxon $p < 0.05$ within the pool family, so an interval can exclude zero without an asterisk.}\label{tab:s_window}
+\adjustbox{max width=\textwidth}{\begin{tabular}{lcccc}
 \toprule
-Pool & NN-BLR $-$ MFGP (unit cube) & NN-BLR $-$ HF-only GP & MFGP (unit cube) $-$ HF-only GP & MFGP (std.) $-$ HF-only GP \\
+Pool & \begin{tabular}[b]{@{}c@{}}NN-BLR $-$\\MFGP (unit cube)\end{tabular} & \begin{tabular}[b]{@{}c@{}}NN-BLR $-$\\HF-only GP\end{tabular} & \begin{tabular}[b]{@{}c@{}}MFGP (unit cube) $-$\\HF-only GP\end{tabular} & \begin{tabular}[b]{@{}c@{}}MFGP (std.) $-$\\HF-only GP\end{tabular} \\
 \midrule
-Branin-Fav & $-0.283$ [$-0.358$, $-0.210$]* & $-0.173$ [$-0.254$, $-0.092$]* & $+0.111$ [$+0.089$, $+0.133$]* & $+0.153$ [$+0.126$, $+0.180$]* \\
-Branin-Unfav & $-0.451$ [$-0.543$, $-0.354$]* & $-0.459$ [$-0.553$, $-0.363$]* & $-0.008$ [$-0.056$, $+0.036$] & $-0.051$ [$-0.103$, $-0.003$] \\
-Park-Fav & $+0.018$ [$-0.030$, $+0.065$] & $-0.127$ [$-0.170$, $-0.083$]* & $-0.146$ [$-0.198$, $-0.091$]* & $-0.249$ [$-0.280$, $-0.213$]* \\
-Park-Unfav & $+0.077$ [$+0.035$, $+0.121$]* & $-0.014$ [$-0.056$, $+0.026$] & $-0.091$ [$-0.131$, $-0.049$]* & $-0.095$ [$-0.139$, $-0.051$]* \\
-COFs & $-0.014$ [$-0.019$, $-0.008$]* & $+0.135$ [$+0.107$, $+0.164$]* & $+0.148$ [$+0.121$, $+0.176$]* & $+0.114$ [$+0.086$, $+0.143$]* \\
-FreeSolv & $+0.002$ [$-0.004$, $+0.009$] & $+0.243$ [$+0.171$, $+0.322$]* & $+0.240$ [$+0.169$, $+0.318$]* & $+0.247$ [$+0.175$, $+0.323$]* \\
-Polarizability & $+0.002$ [$+0.000$, $+0.006$] & $+0.084$ [$+0.049$, $+0.122$]* & $+0.082$ [$+0.047$, $+0.120$]* & $+0.075$ [$+0.035$, $+0.116$]* \\
-HOPV15 & $+0.280$ [$+0.181$, $+0.381$]* & $+0.041$ [$-0.081$, $+0.163$] & $-0.238$ [$-0.326$, $-0.160$]* & $-0.017$ [$-0.151$, $+0.119$] \\
-Matbench-gap & $+0.077$ [$-0.039$, $+0.191$] & $+0.278$ [$+0.184$, $+0.371$]* & $+0.202$ [$+0.106$, $+0.296$]* & $+0.114$ [$+0.029$, $+0.203$]* \\
-ExptGap-PBE & $+0.086$ [$-0.000$, $+0.168$] & $+0.158$ [$+0.091$, $+0.223$]* & $+0.072$ [$-0.021$, $+0.171$] & $+0.085$ [$+0.019$, $+0.153$] \\
-Elastic-CHGNet & $-0.027$ [$-0.124$, $+0.073$] & $+0.202$ [$+0.085$, $+0.322$]* & $+0.229$ [$+0.108$, $+0.344$]* & $+0.073$ [$-0.048$, $+0.196$] \\
-Elastic-SevenNet & $-0.028$ [$-0.109$, $+0.053$] & $+0.170$ [$+0.064$, $+0.272$]* & $+0.198$ [$+0.096$, $+0.297$]* & $+0.047$ [$-0.043$, $+0.138$] \\
-Elastic-MatterSim & $-0.003$ [$-0.028$, $+0.021$] & $+0.353$ [$+0.281$, $+0.429$]* & $+0.356$ [$+0.273$, $+0.440$]* & $+0.239$ [$+0.154$, $+0.325$]* \\
+Branin-Fav & \begin{tabular}[t]{@{}c@{}}$-0.283$*\\ {[$-0.358$, $-0.210$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.173$*\\ {[$-0.254$, $-0.092$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.111$*\\ {[$+0.089$, $+0.133$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.153$*\\ {[$+0.126$, $+0.180$]}\end{tabular} \\
+Branin-Unfav & \begin{tabular}[t]{@{}c@{}}$-0.451$*\\ {[$-0.543$, $-0.354$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.459$*\\ {[$-0.553$, $-0.363$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.008$\\ {[$-0.056$, $+0.036$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.051$$^{\dagger}$\\ {[$-0.103$, $-0.003$]}\end{tabular} \\
+Park-Fav & \begin{tabular}[t]{@{}c@{}}$+0.018$\\ {[$-0.030$, $+0.065$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.127$*\\ {[$-0.170$, $-0.083$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.146$*\\ {[$-0.198$, $-0.091$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.249$*\\ {[$-0.280$, $-0.213$]}\end{tabular} \\
+Park-Unfav & \begin{tabular}[t]{@{}c@{}}$+0.077$*\\ {[$+0.035$, $+0.121$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.014$\\ {[$-0.056$, $+0.026$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.091$*\\ {[$-0.131$, $-0.049$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.095$*\\ {[$-0.139$, $-0.051$]}\end{tabular} \\
+\midrule
+COFs & \begin{tabular}[t]{@{}c@{}}$-0.014$*\\ {[$-0.019$, $-0.008$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.135$*\\ {[$+0.107$, $+0.164$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.148$*\\ {[$+0.121$, $+0.176$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.114$*\\ {[$+0.086$, $+0.143$]}\end{tabular} \\
+FreeSolv & \begin{tabular}[t]{@{}c@{}}$+0.002$\\ {[$-0.004$, $+0.009$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.243$*\\ {[$+0.171$, $+0.322$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.240$*\\ {[$+0.169$, $+0.318$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.247$*\\ {[$+0.175$, $+0.323$]}\end{tabular} \\
+Polarizability & \begin{tabular}[t]{@{}c@{}}$+0.002$\\ {[$0.000$, $+0.006$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.084$*\\ {[$+0.049$, $+0.122$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.082$*\\ {[$+0.047$, $+0.120$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.075$*\\ {[$+0.035$, $+0.116$]}\end{tabular} \\
+HOPV15 & \begin{tabular}[t]{@{}c@{}}$+0.280$*\\ {[$+0.181$, $+0.381$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.041$\\ {[$-0.081$, $+0.163$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.238$*\\ {[$-0.326$, $-0.160$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.017$\\ {[$-0.151$, $+0.119$]}\end{tabular} \\
+Matbench-gap & \begin{tabular}[t]{@{}c@{}}$+0.077$\\ {[$-0.039$, $+0.191$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.278$*\\ {[$+0.184$, $+0.371$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.202$*\\ {[$+0.106$, $+0.296$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.114$*$^{\dagger}$\\ {[$+0.029$, $+0.203$]}\end{tabular} \\
+ExptGap-PBE & \begin{tabular}[t]{@{}c@{}}$+0.086$\\ {[$0.000$, $+0.168$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.158$*\\ {[$+0.091$, $+0.223$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.072$\\ {[$-0.021$, $+0.171$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.085$\\ {[$+0.019$, $+0.153$]}\end{tabular} \\
+Elastic-CHGNet & \begin{tabular}[t]{@{}c@{}}$-0.027$\\ {[$-0.124$, $+0.073$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.202$*\\ {[$+0.085$, $+0.322$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.229$*\\ {[$+0.108$, $+0.344$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.073$\\ {[$-0.048$, $+0.196$]}\end{tabular} \\
+Elastic-SevenNet & \begin{tabular}[t]{@{}c@{}}$-0.028$\\ {[$-0.109$, $+0.053$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.170$*\\ {[$+0.064$, $+0.272$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.198$*\\ {[$+0.096$, $+0.297$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.047$\\ {[$-0.043$, $+0.138$]}\end{tabular} \\
+Elastic-MatterSim & \begin{tabular}[t]{@{}c@{}}$-0.003$\\ {[$-0.028$, $+0.021$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.353$*\\ {[$+0.281$, $+0.429$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.356$*\\ {[$+0.273$, $+0.440$]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.239$*\\ {[$+0.154$, $+0.325$]}\end{tabular} \\
 \bottomrule
 \end{tabular}}
 \end{table}
