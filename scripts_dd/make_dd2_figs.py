@@ -94,6 +94,7 @@ Sd = pd.read_csv(OUT / 'dd2_seed.csv')
 for j, p in enumerate(pools):
     for k, (a, n, col) in enumerate(arms):
         v = Sd[(Sd.pool == p) & (Sd.arm == a)].att_common; ax.bar(j + (k - 1) * 0.26, v.mean(), width=0.24, color=col, yerr=v.std(ddof=1) / np.sqrt(len(v)), error_kw=dict(lw=0.6, ecolor=C['mute']), label=n if j == 0 else None)
-ax.set_xticks(range(3)); ax.set_xticklabels(['FreeSolv', 'Polarizability', 'HOPV15']); ax.set_ylim(0, 1.0); ax.set_ylabel('Attainment'); ax.set_title('Fingerprint inputs', loc='left', pad=16)
-ax.legend(frameon=False, loc='lower left', bbox_to_anchor=(-0.02, 0.99), ncol=3, fontsize=6.0, handlelength=1.0, columnspacing=0.8, borderaxespad=0.1); ax.grid(axis='y', color=C['grid'], lw=0.5); ax.set_axisbelow(True); ax.tick_params(axis='x', length=0); letter(ax, 'd', x=-0.16, y=1.1)
+    v = Sd[(Sd.pool == p) & (Sd.arm == 'RandomHF')].att_common.mean(); ax.plot([j - 0.42, j + 0.42], [v, v], color=C['rnd'], lw=1.2, ls=(0, (3, 2)), label='Random HF' if j == 0 else None)
+ax.set_xticks(range(3)); ax.set_xticklabels(['FreeSolv', 'Polarizability', 'HOPV15']); ax.set_ylim(0, 1.0); ax.set_ylabel('Attainment'); ax.set_title('Fingerprint inputs', loc='left', pad=24)
+ax.legend(frameon=False, loc='lower left', bbox_to_anchor=(-0.02, 0.99), ncol=2, fontsize=6.0, handlelength=1.2, columnspacing=0.8, borderaxespad=0.1); ax.grid(axis='y', color=C['grid'], lw=0.5); ax.set_axisbelow(True); ax.tick_params(axis='x', length=0); letter(ax, 'd', x=-0.16, y=1.16)
 save(fig, 'fig2_hf_only')

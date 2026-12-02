@@ -52,6 +52,10 @@ def series(p):
             t = pd.read_csv(f); lab = 'TLb' if a == 'TLb-ref' else a
             if lab == 'TLb' and p in D['pools']: continue
             out.setdefault(lab, {})[int(t.seed.iloc[0])] = (list(zip(t.budget.values, t.regret.values)), float(t.budget.values[-1]))
+    if p in FPI:   # random HF sampling does not use the representation and the fingerprint pools reuse the descriptor initial design: same runs
+        base = p[:-4]
+        for f in glob.glob(str(HERE / 'results' / 'RandomHF' / f'traj_{base}_s*.csv')):
+            t = pd.read_csv(f); out.setdefault('RandomHF', {})[int(t.seed.iloc[0])] = (list(zip(t.budget.values, t.regret.values)), float(t.budget.values[-1]))
     return out
 
 rows = []
@@ -89,7 +93,7 @@ def paired(col, a, b, pools):
 
 CMP = [('TLb', 'GPb-UC'), ('TLb', 'GPb-paper'), ('GPb-UC', 'GPb-paper'), ('TLb', 'SFGP-UC'), ('GPb-UC', 'SFGP-UC'), ('GPb-paper', 'SFGP-UC'),
        ('TLb', 'RandomHF'), ('GPb-UC', 'RandomHF'), ('GPb-paper', 'RandomHF'), ('SFGP-UC', 'RandomHF'),
-       ('TLb', 'SFGP-Tani'), ('Tani-AR1', 'SFGP-Tani'), ('Tani-ICM', 'SFGP-Tani'), ('RG-tani', 'SFGP-Tani'), ('TL-scalar', 'TLb'), ('RG-x', 'TLb')]
+       ('TLb', 'SFGP-Tani'), ('Tani-AR1', 'SFGP-Tani'), ('Tani-AR1', 'RandomHF'), ('SFGP-Tani', 'RandomHF'), ('Tani-ICM', 'SFGP-Tani'), ('RG-tani', 'SFGP-Tani'), ('TL-scalar', 'TLb'), ('RG-x', 'TLb')]
 T = pd.concat([paired(col, a, b, pools) for col in ('att_common', 'att_own', 'reg15') for a, b in CMP for pools in (SYN, CHEM, ROB, FPI)], ignore_index=True)
 T.to_csv(OUT / 'dd2_paired.csv', index=False)
 pd.set_option('display.width', 250); pd.set_option('display.max_rows', 400)

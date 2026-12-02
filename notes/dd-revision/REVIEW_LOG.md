@@ -1,0 +1,29 @@
+# Review log for main_DD.tex
+
+## Round 1 (2026-12-02): three independent reviews, 23 items
+
+Accepted and applied
+- HOPV15 advantage is new after rescaling, not "remaining"; none of the three original advantages persisted (2 reviewers).
+- Claim 2 counted against both controls: 7 (NN-BLR) and 6 (MFGP, unit cube) of 9 pools; abstract rewritten (2 reviewers).
+- Synthetic functions: 3 of 4 changed significantly; dimension effect no longer claimed.
+- Kernel paragraph: states what the diagnostic measures, why the standardized MFGP still beats random, and what it does not explain (Polarizability, synthetic).
+- Matbench-gap removed as a pool where LF data helped; ExptGap-PBE used instead; JARVIS-gap loss stated as against the HF-only GP only.
+- Attainment threshold rule, tie rule, top-ten sets with ties, LF rank of the optimum and objectives added (Methods, Table 1).
+- Protocol-level wording for MF vs HF-only; HF-only GP acquisition and prior disclosed as limits.
+- Second loss regime (accurate proxy, LF spending not repaid; Park functions).
+- Fingerprint HOPV15: one-molecule caveat, random control added to Fig. 2d and Supplementary Table 4.
+- Terminal regret on HOPV15 with and without the best molecule.
+- "Correctly scaled" and "performed alike" removed; NARGP below random stated; n = 39 noted.
+- Novelty statement credits Sabanza-Gil et al.; concentration of gains in the elastic-modulus pools stated.
+- Paired table for the two simpler neural corrections (new Supplementary Table); unadjusted CI vs Holm explained.
+- Methods: LF acquisition target, NN and BLR settings, priors, provenance of runs, diagnostic definitions.
+- Own-window sensitivity: 2 of 236 comparisons (count corrected).
+
+Not applied
+- Band-gap target transformation as the cause of JARVIS-gap misranking: not tested, would be speculation.
+- HF candidate overlap among the three elastic pools: not computed; the shared HF source is stated.
+- Full configurations of the six extra surrogates: to be added to the SI before submission.
+- Frozen archive with DOI: needs the author's account.
+
+Open (needs agreement of all three reviewers before running)
+- HF-only GP with a dimension-scaled lengthscale prior on the nine molecular and materials pools.
