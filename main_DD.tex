@@ -26,12 +26,12 @@
 \begin{abstract}
 Multi-fidelity Bayesian optimization (MFBO) combines cheap low-fidelity (LF) evaluations with scarce high-fidelity (HF) measurements, and benchmark studies guide which surrogate model a laboratory adopts.
 Such comparisons depend on how the Gaussian-process (GP) baseline is configured and on whether search with HF data alone is included as a control.
-We examined both choices on thirteen candidate pools, nine of them molecular or materials datasets, with forty paired seeds, shared initial HF candidates, a common budget and one fidelity schedule for all multi-fidelity methods.
+We examined both choices on thirteen candidate pools, nine of them molecular or materials datasets, with forty paired seeds, shared initial HF candidates and a common budget.
 Rescaling the inputs of one standard multi-fidelity GP from standardized descriptors to the unit cube, which its default priors assume, changed its attainment by between $-0.22$ and $+0.16$ on the molecular and materials pools.
 A neural surrogate was significantly better than this GP on three of the nine pools with standardized inputs.
 With unit-cube inputs none of the three remained significant, one reversed in favour of the GP, and one new advantage appeared on a pool where the rescaled GP fell below random sampling.
 Over the same cost window, the neural surrogate and the rescaled GP significantly exceeded both tested controls, an HF-only GP and random HF sampling, on seven and six of the nine pools, respectively.
-Both scored below the HF-only GP on an added band-gap pool and on a photovoltaic pool after removal of its best molecule, although a zero overlap between the ten best candidates of the two fidelities did not by itself predict a loss.
+Both scored below the HF-only GP on an added band-gap pool and on a photovoltaic pool after removal of its best molecule.
 We recommend that MFBO benchmarks state the input scaling of every GP and report HF-only and random controls over the same cost window.
 \end{abstract}
 
