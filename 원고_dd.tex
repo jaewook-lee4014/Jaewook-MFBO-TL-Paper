@@ -1,0 +1,78 @@
+% Digital Discovery manuscript outline. Each \topic is the opening sentence of one planned paragraph.
+% Repo entry point: this file. The Overleaf ZIP also includes an ASCII main.tex entry point.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=24mm]{geometry}
+\usepackage{graphicx,xcolor}
+\definecolor{ink}{HTML}{182E43}
+\definecolor{muted}{HTML}{425B6E}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.48em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\papertitle}[1]{{\small\sffamily\color{muted}Digital Discovery\hfill Manuscript outline\par}\medskip{\LARGE\bfseries\color{ink}#1\par}}
+\newcommand{\authors}[1]{{\small #1\par}}
+\newcommand{\topic}[1]{#1\par}
+\newcommand{\paperfigure}[2]{\par\medskip\begin{minipage}{\linewidth}\centering
+  \includegraphics[width=.98\linewidth,height=.40\textheight,keepaspectratio]{#1}\par\smallskip
+  \refstepcounter{figure}{\small\raggedright\textbf{Figure \thefigure.} #2\par}\end{minipage}\par}
+\begin{document}
+\papertitle{Do surrogate rankings transfer across molecular and materials libraries in multi-fidelity Bayesian optimisation?}
+\authors{Jaewook Lee, Ethan Errington, Christian D. Lorenz and Miao Guo}
+
+\section*{Abstract}
+\topic{A discovery team choosing a surrogate for a new candidate library needs to know whether performance on previous libraries predicts the return on its evaluation budget.}
+\topic{We compared neural and Gaussian process surrogates against high-fidelity-only search at equal cost, then tested their ranking across seven libraries with controlled gaps in low-fidelity coverage.}
+\topic{On the recorded fidelity pairs, both multi-fidelity approaches improved on high-fidelity-only search in most libraries, while changing the input scale of the Gaussian process altered which surrogate ranked first.}
+\topic{Under gaps in structural coverage, the neural surrogate had lower mean regret across the four original libraries, but the Gaussian process had lower mean regret across the three additional libraries.}
+
+\section{Introduction}
+\topic{Low-fidelity calculations can stretch a screening budget when their cost and their ability to identify promising molecules or materials justify the high-fidelity evaluations they displace [1].}
+\topic{A discovery team must decide both whether purchasing low-fidelity evaluations improves on high-fidelity-only search and whether a surrogate that led on one library merits use on the next.}
+\topic{We address those decisions by varying the Gaussian process input scale, benchmarking against search at high fidelity alone, and testing the resulting surrogate comparison under gaps in structural coverage.}
+
+\clearpage
+\section{Results}
+\subsection{Input scaling changes the neural versus Gaussian process comparison}
+\topic{With standardised inputs, the neural surrogate had significantly higher attainment than the multi-fidelity Gaussian process (MFGP) on COFs, Matbench-gap and Elastic-MatterSim, but none of these three advantages remained significant after unit-cube scaling.}
+\topic{Rescaling the same GP raised attainment by 0.156 on Elastic-CHGNet and lowered it by 0.222 on HOPV15, where the neural surrogate then led the rescaled GP by 0.280.}
+% Numerical source for Figs 1 and 2: results_dd/dd2_paired.csv, metric att_common, matched n=40.
+\paperfigure{outline_dd_figures/scaling.pdf}{Effect of GP input scaling on six recorded-fidelity benchmarks. Higher attainment means that search reached top-ranked candidates earlier and spent more of the budget window there. Panel a shows the change within the GP and panel b compares the neural surrogate (NN-BLR) with each GP configuration. The three elastic-modulus benchmarks share a high-fidelity target. Points are paired means over 40 seeds, bars are 95\% paired bootstrap intervals and filled markers indicate Holm-adjusted significance at 0.05 within each contrast and pool family.}
+\topic{The HOPV15 result motivates an equal-cost control because a large margin over another multi-fidelity model can arise even when high-fidelity-only search performs just as well.}
+
+\clearpage
+\subsection{The return on buying low-fidelity evaluations depends on the library}
+\topic{Across nine molecular and materials benchmarks, the neural and unit-cube MFGP protocols exceeded the high-fidelity-only GP in attainment on eight and seven benchmarks, respectively.}
+\topic{On HOPV15 the neural surrogate's advantage over the rescaled MFGP gave it no detectable gain over high-fidelity-only GP search, and on the additional JARVIS-gap benchmark both multi-fidelity protocols performed worse than that control.}
+\paperfigure{outline_dd_figures/hf_control.pdf}{Paired attainment differences from the high-fidelity-only GP at matched cost. Positive values favour the multi-fidelity protocol. JARVIS-gap, labelled JARVIS-MBJ in Figure 3, was evaluated as a follow-up and belongs to a separate testing family. Bars and marker fills follow Figure 1.}
+\topic{Random high-fidelity sampling provided a second check on Matbench-gap, where both multi-fidelity protocols exceeded the high-fidelity-only GP but neither significantly exceeded random sampling.}
+
+\clearpage
+\subsection{The neural gain under gaps in structural coverage changes across libraries}
+\topic{After replacing the low-fidelity values in two structural groups with random-forest predictions, the neural model had lower integrated log regret than the unit-cube MFGP on Polarizability, FreeSolv and COFs, while Elastic-MatterSim favoured the GP.}
+\topic{Repeating the protocol on three additional libraries reversed the mean paired difference from $-0.046$ to $+0.045$, with HOPV15 favouring the GP and the intervals on Matbench-Gap and JARVIS-MBJ spanning zero.}
+% Figure 3 uses the seven-library archive for all estimates and bootstrap intervals:
+% experiments/censor_20261203/out/conf_primary_with_elastic.json, panels and pools,
+% TLcv-hf-EI|GPb-UC, mixed. A seed is assigned to one of the six masks.
+\paperfigure{outline_dd_figures/structural.pdf}{Normalised log-regret area under the curve for the neural model minus that for the MFGP. Negative differences favour the neural model. The 40 fresh paired seeds per library were distributed across six structural masks. Means give equal weight to masks and then to libraries. Bars show 95\% seed-bootstrap intervals conditional on the libraries shown.}
+\topic{On the four original libraries the mean neural advantage was close to zero under random masking ($+0.001$), and excluding Elastic-MatterSim after inspection increased the magnitude of the structural-mask estimate to $-0.065$.}
+\topic{On the four original libraries the neural models with adaptive and fixed training durations differed by $-0.001$ (95\% interval $-0.014$ to $+0.012$), leaving the contribution of high-fidelity selection of training duration unresolved.}
+
+\clearpage
+\section{Discussion}
+\topic{The HOPV15 results illustrate why winning a surrogate comparison gives limited guidance on whether to spend the next unit of budget at low fidelity.}
+\topic{In a separate FreeSolv diagnostic, withholding one structural group from training a low-fidelity emulator moved the high-fidelity optimum from fourth to 605th of 640 candidates in the low-fidelity ranking, even though the library-wide Spearman correlation remained 0.81.}
+\topic{The uncertainty intervals describe variation across search runs on these libraries, while the reversal on additional libraries limits how confidently a screening team can transfer the ranking to a new chemical space.}
+
+\section{Methods}
+\topic{For recorded fidelity pairs, we matched the initial high-fidelity candidates and cost window across protocols and averaged the fractions of that window in which the best candidate found belonged to the top 5, 2, 1 and 0.5\% of the library.}
+\topic{For the structural test, we formed four Ward clusters in each library, trained a random forest outside each held-out pair, and used its predictions only in that pair while keeping every candidate available for high-fidelity evaluation.}
+\topic{At a budget of 30 high-fidelity cost units, we compared a neural surrogate with a Bayesian linear head and high-fidelity selection of its low-fidelity training duration against a unit-cube MFGP using cost-integrated normalised log regret.}
+\topic{For this comparison, we assigned each fresh seed to one of the six cluster pairs and estimated uncertainty from 4,000 bootstrap resamples of paired seeds within those groups.}
+
+\section{Conclusion}
+\topic{A multi-fidelity benchmark can guide a new screening campaign more reliably when it reports the gain over high-fidelity-only search, the sensitivity to GP configuration and the ranking on additional libraries.}
+
+\section*{Reference}
+\topic{[1] V. Sabanza-Gil et al., Best practices for multi-fidelity Bayesian optimization in materials and molecular research, \textit{Nature Computational Science} 5, 572--581 (2025).}
+\end{document}
