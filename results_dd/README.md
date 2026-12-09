@@ -1,0 +1,20 @@
+# Digital Discovery figure data
+
+From the repository root, run the following commands with NumPy, pandas, SciPy and Matplotlib installed. The plotting script writes the five manuscript PDFs to `outline_dd_figures/`. The sensitivity script prints the paired metric, rank and discovery checks. Neither command requires the experiment checkout.
+
+```sh
+python scripts_dd/make_outline_5figs.py
+python scripts_dd/analyze_dd_sensitivity.py
+```
+
+| File | Contents and provenance |
+| --- | --- |
+| `benchmark_objectives.npz` | One two-column array per task, in original candidate order. Columns are recorded low- and high-fidelity objectives on the minimisation scale. `freesolv_h01_lf` and `freesolv_h01_mask` are the actual low-fidelity vector and mask from the confirmation experiment, with Ward groups 0 and 1 withheld. |
+| `dd2_pools.csv`, `dd2_seed.csv`, `dd2_paired.csv` | Benchmark metadata, original per-seed attainment and paired contrasts. The overlap count includes all ties at tenth place. For the recorded neural comparison the original arm is `TLb`, the multi-fidelity GP is `GPb-UC` and the single-fidelity GP is `SFGP-UC`. |
+| `recorded_log_regret.csv.gz`, `recorded_task_checks.csv` | Alternative scoring of the same 1,200 ten-task trajectories, their final regret at cost 30, and ten-task summary. Primary neural paths come from the archived recorded searches. Each path reproduces the original attainment score on seeds 42 through 81. |
+| `confirmation_scores.csv.gz` | Integrated normalised log-regret area and final regret at cost 30 for each of seven multi-fidelity model variants, seven tasks, 40 seeds and two conditions. The source is the confirmation search archive. `clean` uses recorded values and `mixed` replaces both named groups. `TLcv-f{steps}-EI` identifies a fixed-length network, `TLb-EI` the earlier implementation with EI, and `AR1` the autoregressive GP. |
+| `candidate_mask_ranks.csv` | Rank of the reference optimum for the recorded and replacement low-fidelity vectors, best replacement rank among tied high-fidelity optima, mask size and squared correlation for each of 42 realised mask and task combinations. Rank counts candidates with a strictly better objective. |
+| `structural_hf_only_runs.csv`, `structural_hf_only_trajectories.csv.gz`, `structural_hf_only_contrasts.csv` | The 280 paired confirmation controls, including their starting candidates, queried candidates, cumulative costs, regret histories and contrasts. |
+| `outline_coverage_effects.csv`, `outline_training_effects.csv`, `outline_500_runs.csv`, `outline_fingerprint_diagnostics.csv` | Inputs for the coverage, pre-training and fingerprint comparisons in Figures 3 through 5. |
+
+The three supporting tables are distributed as [source](../tables_dd/dd_support.tex) and [PDF](../tables_dd/dd_support.pdf). The historical extraction scripts read the original search archive. The files above support figure regeneration and analysis of the saved scores. The full experiment runners and all raw multi-fidelity query logs are outside this snapshot.

@@ -1,0 +1,69 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=23mm]{geometry}
+\usepackage{booktabs,tabularx,array,xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{amsmath}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\renewcommand{\arraystretch}{1.27}
+\definecolor{topicblue}{HTML}{205C98}
+\newcommand{\lead}[1]{\textcolor{topicblue}{#1}}
+\newcommand{\subh}[1]{\medskip{\large\bfseries #1}\par}
+\begin{document}
+{\small Digital Discovery \hfill Supporting Information}\par
+{\Large\bfseries Low-fidelity ranking and surrogate performance in Bayesian optimisation of molecules and materials}\par
+Jaewook Lee, Ethan Errington, Christian D. Lorenz and Miao Guo\par
+\subh{Table S1. Benchmark objectives and evaluation counts}
+\lead{Each multi-fidelity search started with two high-fidelity observations and spent at most 30 high-fidelity cost units in the scoring window.} Counts include the initial evaluations. The matched high-fidelity-only GP and random sampling each made 30 high-fidelity measurements.\par
+{\small\setlength{\tabcolsep}{5pt}\begin{tabularx}{\linewidth}{@{}lXrrrrr@{}}\toprule
+Task & High-fidelity objective & Candidates & $\rho$ & Initial LF & Total LF & Total HF \\ \midrule
+COFs & Max selectivity & 608 & 0.065 & 23 & 230 & 15 \\
+FreeSolv & Max $\Delta G_{\rm hyd}$ & 640 & 0.1 & 25 & 155 & 14 \\
+Polarizability & Max polarizability & 1,134 & 0.167 & 8 & 83 & 16 \\
+HOPV15 & Max efficiency & 240 & 0.1 & 15 & 150 & 15 \\
+Matbench-Gap & Min $|E_g-1.4|$ & 3,347 & 0.05 & 20 & 300 & 15 \\
+ExptGap-PBE & Min $|E_g-1.4|$ & 3,508 & 0.05 & 20 & 300 & 15 \\
+JARVIS-MBJ & Min $|E_g-1.4|$ & 3,672 & 0.05 & 20 & 300 & 15 \\
+Elastic-CHGNet & Max shear modulus & 10,819 & 0.05 & 20 & 300 & 15 \\
+Elastic-SevenNet & Max shear modulus & 10,460 & 0.05 & 20 & 300 & 15 \\
+Elastic-MatterSim & Max shear modulus & 10,946 & 0.05 & 20 & 300 & 15 \\
+\bottomrule\end{tabularx}}
+\lead{The low-fidelity sources and cost ratios have different origins.} COFs pairs Henry's-law selectivity with grand canonical Monte Carlo selectivity. FreeSolv pairs simulation and experimental hydration free energy. Polarizability pairs Hartree--Fock calculations with experimental measurements. These three cost ratios follow Sabanza-Gil et al. The other seven ratios are assigned. HOPV15 uses Scharber efficiency from donor electronic properties against measured efficiency. Matbench-Gap and ExptGap-PBE pair PBE with experimental band gaps. JARVIS-MBJ pairs optB88-vdW with TBmBJ. In each band-gap task the target is 1.4 eV. The three elastic tasks pair the indicated potential with a shared DFT shear-modulus compilation. Their candidate pools differ because each requires an available prediction.\\
+\lead{The FreeSolv replay maximises experimental hydration free energy.} Minimising the stored negative free energy targets the least favourable hydration, with an optimum of $+3.43$ kcal mol$^{-1}$. The source benchmark searches the other end of the same measurements. The PCA composition descriptors in the elastic tasks assign identical inputs to some distinct polymorphs. Elastic-SevenNet's maximum is 383 GPa, compared with 523 GPa in the other two pools. On Polarizability the initial two high-fidelity observations already included the optimum for 15 of 40 recorded seeds and 10 of 40 confirmation seeds.
+\newpage
+\subh{Table S2. Agreement near the top and sensitivity to the reference search}
+\lead{The leading candidates agreed on six tasks, and the same two multi-fidelity protocols beat both reference searches on all six.} Overlap includes ties at the tenth best objective. Local $r_s$ is Spearman correlation within the best decile of the recorded low-fidelity objective, including ties. The two attainment differences below are relative to random high-fidelity sampling (positive favours multi-fidelity). The two regret differences are relative to the high-fidelity-only GP (negative favours multi-fidelity). Each entry uses the original 40 paired seeds and acquisition policies.\par
+{\small\setlength{\tabcolsep}{4pt}\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}\toprule
+& & & \multicolumn{2}{c}{Attainment vs random} & \multicolumn{2}{c}{Log-regret area vs GP} \\
+Task & Overlap & Local $r_s$ & NN-BLR & MFGP & NN-BLR & MFGP \\ \midrule
+COFs & 8 & 0.90 & +0.456 & +0.470 & -0.348 & -0.382 \\
+FreeSolv & 7 & 0.73 & +0.606 & +0.603 & -0.225 & -0.183 \\
+Polarizability & 10 & 0.98 & +0.421 & +0.419 & -0.148 & -0.136 \\
+HOPV15 & 0 & -0.08 & -0.003 & -0.283 & -0.186 & +0.046 \\
+Matbench-Gap & 0 & 0.05 & +0.106 & +0.029 & -0.265 & -0.231 \\
+ExptGap-PBE & 0 & 0.10 & +0.164 & +0.079 & -0.145 & -0.118 \\
+JARVIS-MBJ & 0 & 0.01 & -0.037 & -0.078 & +0.114 & +0.118 \\
+Elastic-CHGNet & 4 & 0.19 & +0.333 & +0.360 & -0.032 & -0.028 \\
+Elastic-SevenNet & 3 & 0.37 & +0.500 & +0.528 & -0.046 & -0.044 \\
+Elastic-MatterSim & 8 & 0.68 & +0.609 & +0.612 & -0.048 & -0.047 \\
+\bottomrule\end{tabularx}}
+\lead{The raw paired scores distinguish small model differences from uncertain ones.} On COFs, FreeSolv, Polarizability and Elastic-MatterSim, both bounds of the unadjusted 95\% paired interval for NN-BLR minus MFGP attainment lie between $-0.03$ and $+0.03$. This is a descriptive bound. Wilcoxon tests in the primary comparison use Holm adjustment across the nine primary tasks separately for each contrast. The fingerprint family has three tasks. The robustness family comprises JARVIS-MBJ, two optimum-removal checks and five HOPV15 subsets. The synthetic family in the archived analysis is separate from the molecular and materials results.
+\lead{The two neural cohorts differ in the strength of low-fidelity fitting.} Networks were retrained on the observed data at each step. The archived attainment cohort gave a coefficient of 0.5 to the low-fidelity squared error and detached the feature extractor from the auxiliary high-fidelity loss. The fixed-length confirmation cohort gave the low-fidelity error coefficient 1. Both used Adam, learning rate $10^{-3}$ and weight decay $10^{-4}$. At low-fidelity queries the confirmation protocols computed expected improvement using the high-fidelity incumbent with $\xi=0.01$. GP predictions used latent uncertainty and NN-BLR included the predictive noise term. The autoregressive GP used log-normal priors separate from the BoTorch baseline priors. The runs used PyTorch 2.4.1, BoTorch 0.10.0, GPyTorch 1.11, scikit-learn 1.6.1 and RDKit 2024.03.5.\par
+\newpage
+\subh{Table S3. Search outcomes when the reference optimum's group was withheld}
+\lead{Finding an exact optimum and attaining low regret give complementary views of the same 40-seed confirmation experiment.} We report counts among seeds assigned to the three masks that withheld the reference optimum. For Matbench-Gap an exact hit is any of its 14 tied optima. The regret contrasts are means of within-seed differences, with equal weights for the three masks. Positive regret differences favour high-fidelity-only search.\par
+{\small\setlength{\tabcolsep}{4pt}\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}\toprule
+& \multicolumn{3}{c}{Optimum found by cost 30} & \multicolumn{2}{c}{Log-regret area vs HF-only} \\
+Task & NN-BLR (300) & MFGP & HF-only & NN-BLR (300) & MFGP \\ \midrule
+COFs & 0/19 & 0/19 & 9/19 & +0.213 & +0.331 \\
+FreeSolv & 0/21 & 0/21 & 14/21 & +0.087 & +0.087 \\
+Polarizability & 19/20 & 19/20 & 20/20 & -0.032 & +0.037 \\
+HOPV15 & 3/20 & 7/20 & 0/20 & +0.035 & -0.086 \\
+Matbench-Gap & 12/20 & 4/20 & 1/20 & -0.358 & -0.136 \\
+JARVIS-MBJ & 0/19 & 0/19 & 0/19 & +0.177 & +0.153 \\
+Elastic-MatterSim & 0/19 & 0/19 & 0/19 & -0.044 & -0.046 \\
+\bottomrule\end{tabularx}}
+\lead{Each reference-optimum subgroup contains three fixed group pairs and six or seven search seeds per pair.} A single random forest was fitted per task and pair. The bootstrap intervals describe search-seed variability conditional on these masks, fitted forests and tasks. The training-length contrasts and discovery counts are descriptive, and their intervals are unadjusted.\par
+\lead{The archived inputs allow the five manuscript figures to be regenerated from a clean checkout.} The benchmark objectives, the two-group FreeSolv inputs used in Figure 2, per-seed scores, mask ranks, and the plotting and sensitivity scripts are on the \href{https://github.com/jaewook-lee4014/Jaewook-MFBO-TL-Paper/tree/dd-benchmark}{manuscript branch}. The data notes in \texttt{results\_dd/README.md} identify the files and regeneration commands.
+\end{document}

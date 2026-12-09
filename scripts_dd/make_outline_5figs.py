@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Generate the 5 manuscript-outline figures for Digital Discovery directly from verified results."""
 import csv
-import os
-import sys
 import warnings
 from pathlib import Path
 
@@ -13,7 +11,6 @@ from matplotlib.lines import Line2D
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
-from sklearn.ensemble import RandomForestRegressor
 
 warnings.filterwarnings('ignore')
 
@@ -21,7 +18,6 @@ REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / 'outline_dd_figures'
 OUT.mkdir(exist_ok=True)
 DD = REPO / 'results_dd'
-CENS = Path(os.environ.get('MFBO_EXPERIMENT_ROOT', '/mnt/data/jaewook_mfbo/MFBO-TL-Paper')) / 'experiments/censor_20261203'
 
 # Unified publication palette
 TEAL = '#087D76'       # NN-BLR (300 steps)
@@ -64,7 +60,11 @@ def make_fig1():
     pools_meta = {r['pool']: r for r in csv.DictReader(open(DD / 'dd2_pools.csv'))}
     paired = {}
     for r in csv.DictReader(open(DD / 'dd2_paired.csv')):
-        if r['metric'] == 'att_common' and r['b'] == 'SFGP-UC' and r['a'] in ('TLb', 'GPb-UC'):
+        if r['metric'] != 'att_common':
+            continue
+        if r['a'] == 'SFGP-UC' and r['b'] == 'RandomHF':
+            paired[(r['pool'], 'RandomHF')] = (-float(r['diff']), -float(r['hi']), -float(r['lo']))
+        if r['b'] == 'SFGP-UC' and r['a'] in ('TLb', 'GPb-UC'):
             paired[(r['pool'], r['a'])] = (float(r['diff']), float(r['lo']), float(r['hi']))
 
     POOLS = [
@@ -91,21 +91,19 @@ def make_fig1():
         'JARVIS-MBJ': (0.780, -0.205, 'right', 'center'),
         'Matbench-Gap': (0.478, 0.275, 'left', 'center'),
         'ExptGap-PBE': (0.432, 0.060, 'left', 'center'),
-        'Elastic-SevenNet': (0.432, 0.175, 'left', 'center'),
+        'Elastic-SevenNet': (0.435, 0.190, 'left', 'bottom'),
         'Elastic-CHGNet': (0.270, 0.220, 'right', 'bottom'),
         'HOPV15': (0.045, -0.252, 'left', 'center'),
     }
 
     for p in POOLS:
         r2 = float(pools_meta[p]['r2'])
-        opt_rank = int(pools_meta[p]['best_lf_rank_among_hf_optima'])
-        n_pool = int(pools_meta[p]['n'])
-        top1pct = (opt_rank / n_pool) <= 0.01  # optimum inside top 1% of LF
+        overlap = int(pools_meta[p]['top10_overlap_ties'])
         d_nn = paired[(p, 'TLb')][0]
         d_gp = paired[(p, 'GPb-UC')][0]
 
         ax1.plot([r2, r2], [d_gp, d_nn], color='#B5C2C9', linewidth=1.0, zorder=2)
-        if top1pct:
+        if overlap:
             ax1.scatter(r2, d_nn, marker='o', s=42, color=TEAL, edgecolor='white', linewidth=0.5, zorder=4)
             ax1.scatter(r2, d_gp, marker='^', s=46, color=RUST, edgecolor='white', linewidth=0.5, zorder=4)
         else:
@@ -116,10 +114,6 @@ def make_fig1():
         short_lbl = p
         if p == 'JARVIS-MBJ':
             short_lbl = 'JARVIS-MBJ\n(LF rank 1,481)'
-        elif p == 'Elastic-CHGNet':
-            short_lbl = 'Elastic-CHGNet\n(LF rank 8)'
-        elif p == 'Elastic-SevenNet':
-            short_lbl = 'Elastic-SevenNet\n(LF rank 4)'
         elif p == 'HOPV15':
             short_lbl = 'HOPV15\n($R^2=0.02$)'
         ax1.text(lx, ly, short_lbl, fontsize=7.3, color=INK, ha=ha, va=va, linespacing=1.12)
@@ -133,46 +127,53 @@ def make_fig1():
 
     # Legend cleanly above panel a (no overlap with HOPV15!)
     h_a = [
-        Line2D([0], [0], marker='o', color='none', markerfacecolor=INK, markeredgecolor=INK, markersize=5.0, label='Opt in LF top 1%'),
-        Line2D([0], [0], marker='o', color='none', markerfacecolor='white', markeredgecolor=INK, markeredgewidth=1.3, markersize=5.0, label='LF rank > 1%'),
+        Line2D([0], [0], marker='o', color='none', markerfacecolor=INK, markeredgecolor=INK, markersize=5.0, label='Top-ten sets overlap'),
+        Line2D([0], [0], marker='o', color='none', markerfacecolor='white', markeredgecolor=INK, markeredgewidth=1.3, markersize=5.0, label='No top-ten overlap'),
     ]
     ax1.legend(handles=h_a, loc='lower left', bbox_to_anchor=(-0.02, 1.005), ncol=2, frameon=False,
                fontsize=7.8, handletextpad=0.3, columnspacing=1.0, labelcolor=INK)
 
     # --- Panel b: 10-benchmark forest plot ---
     y = np.arange(len(POOLS))
-    off = 0.15
+    off = 0.24
     for idx, p in enumerate(POOLS):
         d_nn, lo_nn, hi_nn = paired[(p, 'TLb')]
         d_gp, lo_gp, hi_gp = paired[(p, 'GPb-UC')]
         ax2.errorbar(d_nn, idx - off, xerr=[[d_nn - lo_nn], [hi_nn - d_nn]],
                      fmt='o', color=TEAL, ecolor=TEAL, elinewidth=1.2, capsize=2.5, capthick=1.0, markersize=5.2, zorder=3)
-        ax2.errorbar(d_gp, idx + off, xerr=[[d_gp - lo_gp], [hi_gp - d_gp]],
+        ax2.errorbar(d_gp, idx, xerr=[[d_gp - lo_gp], [hi_gp - d_gp]],
                      fmt='^', color=RUST, ecolor=RUST, elinewidth=1.2, capsize=2.5, capthick=1.0, markersize=5.4, zorder=3)
+
+        delta, low, high = paired[(p, 'RandomHF')]
+        ax2.errorbar(delta, idx + off, xerr=[[delta - low], [high - delta]],
+                     fmt='s', color=SLATE_B, markerfacecolor='white', ecolor=SLATE_B,
+                     elinewidth=1.0, capsize=2, markersize=4.1, zorder=3)
 
     ax2.axvline(0.0, color=ZERO, linewidth=1.15, zorder=2)
     ax2.xaxis.grid(True, color=GRID, linewidth=0.75, zorder=1)
     ax2.set_axisbelow(True)
     ax2.set_yticks(y)
-    cost_labels = [f"{name}  ({float(pools_meta[name]['rho']):g})" for name in POOLS]
+    cost_labels = [f"{name}  ({float(pools_meta[name]['rho']):g}, {int(pools_meta[name]['top10_overlap_ties'])})" for name in POOLS]
     ax2.set_yticklabels(cost_labels, fontsize=8.4, color=INK)
     ax2.invert_yaxis()
     ax2.set_ylim(len(POOLS) - 0.35, -0.65)
-    ax2.set_xlim(-0.36, 0.45)
-    ax2.set_xticks([-0.3, -0.2, -0.1, 0.0, 0.1, 0.2, 0.3, 0.4])
+    ax2.set_xlim(-0.58, 0.46)
+    ax2.set_xticks([-0.5, -0.3, -0.1, 0, 0.1, 0.3])
     ax2.tick_params(axis='x', labelsize=8.0, colors=TICK, length=0, pad=5)
     ax2.tick_params(axis='y', length=0, pad=5)
-    ax2.set_xlabel('Paired difference in mean attainment (MF minus HF-only GP)', fontsize=8.8, color=INK, labelpad=6)
+    ax2.set_xlabel('Paired attainment difference from HF-only GP', fontsize=8.8, color=INK, labelpad=6)
     for s in ('top', 'right', 'left'):
         ax2.spines[s].set_visible(False)
     ax2.spines['bottom'].set_color(SPINE)
-    ax2.set_title('b   Paired gain by benchmark (LF/HF cost ratio)', loc='left', fontsize=9.8, fontweight='bold', color=INK, pad=26)
+    ax2.set_title('b   Search outcomes by task (cost ratio, top-ten overlap)', loc='left', fontsize=9.8, fontweight='bold', color=INK, pad=26)
 
     h_b = [
         Line2D([0], [0], marker='o', color='none', markerfacecolor=TEAL, markeredgecolor=TEAL, markersize=5.5, label='NN-BLR'),
         Line2D([0], [0], marker='^', color='none', markerfacecolor=RUST, markeredgecolor=RUST, markersize=5.8, label='MFGP'),
     ]
-    ax2.legend(handles=h_b, loc='lower left', bbox_to_anchor=(0.0, 1.005), ncol=2, frameon=False,
+    h_b.append(Line2D([0], [0], marker='s', color='none', markerfacecolor='white',
+                      markeredgecolor=SLATE_B, markersize=4.8, label='Random HF'))
+    ax2.legend(handles=h_b, loc='lower left', bbox_to_anchor=(0.0, 1.005), ncol=3, frameon=False,
                fontsize=8.2, handletextpad=0.35, columnspacing=1.2, labelcolor=INK)
 
     fig.subplots_adjust(left=0.075, right=0.985, top=0.84, bottom=0.14, wspace=0.48)
@@ -184,17 +185,18 @@ def make_fig1():
 # =============================================================================
 # Figure 2: [NEW PROPOSAL] Why high global correlation fails near the optimum
 #           (a) JARVIS-MBJ recorded DFT ($R^2=0.86$, opt LF rank 1,481/3,672)
-#           (b) FreeSolv structural-holdout RF emulator (Spearman 0.81, held R2 0.20, opt 4->605)
+#           (b) FreeSolv structural-holdout RF emulator (actual two-group mask h01)
 # =============================================================================
 def make_fig2():
-    sys.path.insert(0, str(CENS))
-    import run_cens as RC
+    with np.load(DD / 'benchmark_objectives.npz') as candidates:
+        yl_j, yh_j = candidates['JARVIS-MBJ'].T
+        yl_f, yh_f = candidates['FreeSolv'].T
+        m_held = candidates['freesolv_h01_mask']
+        pred = candidates['freesolv_h01_lf']
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 4.0))
 
     # --- Panel a: JARVIS-MBJ ---
-    bj, _ = RC.make_bench('JARVIS-MBJ')
-    yl_j, yh_j = np.asarray(bj.y_lf, float), np.asarray(bj.y_hf, float)
     io_j = int(yh_j.argmin())
     r2_j = np.corrcoef(yl_j, yh_j)[0, 1] ** 2
     rank_j = int((yl_j < yl_j[io_j]).sum()) + 1
@@ -226,45 +228,38 @@ def make_fig2():
     ax1.legend(loc='upper right', frameon=True, facecolor='white', edgecolor=GRID, fontsize=7.6, labelcolor=INK)
 
     # --- Panel b: FreeSolv structural holdout (group containing optimum withheld) ---
-    bf, _ = RC.make_bench('FreeSolv')
-    Xf, yl_f, yh_f = np.asarray(bf.X, float), np.asarray(bf.y_lf, float), np.asarray(bf.y_hf, float)
-    lab_f = np.load(CENS / 'lfcache_ward/FreeSolv.npz')['lab']
     io_f = int(yh_f.argmin())
-    m_held = (lab_f == int(lab_f[io_f]))
-    rf = RandomForestRegressor(300, random_state=0, n_jobs=16, oob_score=True).fit(Xf[~m_held], yl_f[~m_held])
-    pred = np.empty_like(yl_f)
-    pred[m_held] = rf.predict(Xf[m_held])
-    pred[~m_held] = rf.oob_prediction_
-    # Convert back to physical hydration free energy (+Delta G_hyd = -y) so higher = better (intuitive!)
-    # Wait: keep minimized objective y = -Delta G_hyd OR physical Delta G_hyd (kcal/mol); physical is super readable!
+    # Objectives equal minus the physical hydration free energy.
     hf_dg = -yh_f
     lf_dg = -pred
     sp_all = spearmanr(pred, yh_f).statistic
+    r2_recorded = np.corrcoef(yl_f[m_held], yh_f[m_held])[0, 1] ** 2
+    recorded_rank = 1 + np.sum(yl_f < yl_f[io_f])
     r2_held = np.corrcoef(pred[m_held], yh_f[m_held])[0, 1] ** 2
     new_rank = int((pred < pred[io_f]).sum()) + 1
 
     style_ax(ax2, 'both')
-    ax2.scatter(lf_dg[~m_held], hf_dg[~m_held], s=14, color='#7D94A2', alpha=0.45, edgecolor='none', label=f'Kept groups (OOB, $n={(~m_held).sum()}$)', zorder=2)
-    ax2.scatter(lf_dg[m_held], hf_dg[m_held], s=20, color=RUST, alpha=0.68, edgecolor='white', linewidth=0.3, label=f'Held-out group ($n={m_held.sum()}$, $R^2={r2_held:.2f}$)', zorder=3)
+    ax2.scatter(lf_dg[~m_held], hf_dg[~m_held], s=14, color='#7D94A2', alpha=0.45, edgecolor='none', label=f'Retained (recorded, $n={(~m_held).sum()}$)', zorder=2)
+    ax2.scatter(lf_dg[m_held], hf_dg[m_held], s=20, color=RUST, alpha=0.68, edgecolor='white', linewidth=0.3, label=f'Withheld (predicted, $n={m_held.sum()}$, $R^2={r2_held:.2f}$)', zorder=3)
     ax2.scatter(lf_dg[io_f], hf_dg[io_f], marker='*', s=150, color='#9E1F14', edgecolor='white', linewidth=0.6, zorder=5, label='HF optimum')
     lo_v, hi_v = min(lf_dg.min(), hf_dg.min()) - 1, max(lf_dg.max(), hf_dg.max()) + 1
     ax2.plot([lo_v, hi_v], [lo_v, hi_v], color=SPINE, linestyle=':', linewidth=1.0, zorder=1)
     ax2.set_xlim(-27.0, 5.2)
     ax2.set_ylim(-27.0, 5.5)
     ax2.annotate(
-        f'HF optimum (+3.43 kcal mol$^{{-1}}$)\nLF rank 4 $\\rightarrow$ {new_rank} / {len(yh_f)}',
+        f'HF optimum ({hf_dg[io_f]:+.2f} kcal mol$^{{-1}}$)\nLF rank {recorded_rank} $\\rightarrow$ {new_rank} / {len(yh_f)}',
         xy=(lf_dg[io_f], hf_dg[io_f]), xytext=(-25.5, -7.2),
         fontsize=7.7, color='#9E1F14', fontweight='bold',
         arrowprops=dict(arrowstyle='->', color='#9E1F14', lw=1.15, connectionstyle='arc3,rad=-0.18'),
         bbox=dict(boxstyle='round,pad=0.3', facecolor='white', edgecolor='#9E1F14', alpha=0.95, lw=0.8),
         zorder=6,
     )
-    ax2.text(0.04, 0.94, f'All {len(yh_f)} molecules\nSpearman $\\rho_s = {sp_all:.2f}$\nHeld-out $R^2$: $0.79 \\rightarrow {r2_held:.2f}$',
+    ax2.text(0.04, 0.94, f'All {len(yh_f)} molecules\nSpearman $\\rho_s = {sp_all:.2f}$\nHeld-out $R^2$: ${r2_recorded:.2f} \\rightarrow {r2_held:.2f}$',
              transform=ax2.transAxes, fontsize=7.9, color=INK, va='top',
              bbox=dict(boxstyle='round,pad=0.3', facecolor='white', edgecolor=GRID, alpha=0.9))
-    ax2.set_xlabel('Emulator low-fidelity $\\Delta G_{\\mathrm{hyd}}$ (kcal mol$^{-1}$)', fontsize=8.4, color=INK, labelpad=6)
+    ax2.set_xlabel('Low-fidelity $\\Delta G_{\\mathrm{hyd}}$ (kcal mol$^{-1}$)', fontsize=8.4, color=INK, labelpad=6)
     ax2.set_ylabel('Experimental high-fidelity $\\Delta G_{\\mathrm{hyd}}$ (kcal mol$^{-1}$)', fontsize=8.4, color=INK, labelpad=6)
-    ax2.set_title('b   FreeSolv: extrapolated structural holdout', loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=10)
+    ax2.set_title('b   FreeSolv: two groups withheld', loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=10)
     ax2.tick_params(labelsize=8.0, colors=TICK, length=0, pad=5)
     ax2.legend(loc='lower right', frameon=True, facecolor='white', edgecolor=GRID, fontsize=7.2, labelcolor=INK)
 
@@ -383,7 +378,11 @@ def make_fig5():
     seed_df = pd.read_csv(DD / 'dd2_seed.csv')
     paired = {}
     for r in csv.DictReader(open(DD / 'dd2_paired.csv')):
-        if r['metric'] == 'att_common' and r['b'] == 'SFGP-UC' and r['a'] in ('TLb', 'GPb-UC'):
+        if r['metric'] != 'att_common':
+            continue
+        if r['a'] == 'SFGP-UC' and r['b'] == 'RandomHF':
+            paired[(r['pool'], 'RandomHF')] = (-float(r['diff']), -float(r['hi']), -float(r['lo']))
+        if r['b'] == 'SFGP-UC' and r['a'] in ('TLb', 'GPb-UC'):
             paired[(r['pool'], r['a'])] = (float(r['diff']), float(r['lo']), float(r['hi']))
 
     fig = plt.figure(figsize=(10.2, 5.5))
