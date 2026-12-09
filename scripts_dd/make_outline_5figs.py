@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Generate the 5 manuscript-outline figures for Digital Discovery directly from verified results."""
 import csv
-import json
 import sys
 import warnings
 from pathlib import Path
@@ -75,7 +74,7 @@ def make_fig1():
         'Matbench-Gap', 'Polarizability',
     ]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 4.3), gridspec_kw={'width_ratios': [1.02, 1.15]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.35), gridspec_kw={'width_ratios': [1.02, 1.15]})
 
     # --- Panel a: Global R2 vs MFBO gain over HF-only GP ---
     style_ax(ax1, 'both')
@@ -156,7 +155,8 @@ def make_fig1():
     ax2.xaxis.grid(True, color=GRID, linewidth=0.75, zorder=1)
     ax2.set_axisbelow(True)
     ax2.set_yticks(y)
-    ax2.set_yticklabels(POOLS, fontsize=8.4, color=INK)
+    cost_labels = [f"{name}  ({float(pools_meta[name]['rho']):g})" for name in POOLS]
+    ax2.set_yticklabels(cost_labels, fontsize=8.4, color=INK)
     ax2.invert_yaxis()
     ax2.set_ylim(len(POOLS) - 0.35, -0.65)
     ax2.set_xlim(-0.36, 0.45)
@@ -167,7 +167,7 @@ def make_fig1():
     for s in ('top', 'right', 'left'):
         ax2.spines[s].set_visible(False)
     ax2.spines['bottom'].set_color(SPINE)
-    ax2.set_title('b   Paired gain across ten benchmarks', loc='left', fontsize=9.8, fontweight='bold', color=INK, pad=26)
+    ax2.set_title('b   Paired gain by benchmark (LF/HF cost ratio)', loc='left', fontsize=9.8, fontweight='bold', color=INK, pad=26)
 
     h_b = [
         Line2D([0], [0], marker='o', color='none', markerfacecolor=TEAL, markeredgecolor=TEAL, markersize=5.5, label='NN-BLR'),
@@ -176,7 +176,7 @@ def make_fig1():
     ax2.legend(handles=h_b, loc='lower left', bbox_to_anchor=(0.0, 1.005), ncol=2, frameon=False,
                fontsize=8.2, handletextpad=0.35, columnspacing=1.2, labelcolor=INK)
 
-    fig.subplots_adjust(left=0.075, right=0.985, top=0.84, bottom=0.14, wspace=0.36)
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.84, bottom=0.14, wspace=0.48)
     fig.savefig(OUT / 'fig1_regime_hf.pdf')
     plt.close(fig)
     print('Saved fig1_regime_hf.pdf')
@@ -273,159 +273,93 @@ def make_fig2():
 
 
 # =============================================================================
-# Figure 3: [UPDATED EXISTING] Structural holdout across 7 libraries with
-#           fixed 30 / 100 / 300-step NN-BLR vs MFGP (and KOH-AR1 reference)
+# Figure 3: within-model effect of replacing recorded low-fidelity values.
 # =============================================================================
 def make_fig3():
-    D = json.load(open(CENS / 'out/conf_epochs_7pools.json'))
-    POOLS = ['COFs', 'Polarizability', 'FreeSolv', 'Matbench-Gap', 'Elastic-MatterSim', 'JARVIS-MBJ', 'HOPV15']
-    rows = POOLS + ['Seven-library mean']
-    y_pos = np.array([0, 1, 2, 3, 4, 5, 6, 7.6])
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.8, 4.7), sharey=True)
-    arms_spec = [
-        ('TLcv-f30-EI', 'NN-BLR (30 steps)', OCHRE, 'D', -0.22),
-        ('TLcv-f100-EI', 'NN-BLR (100 steps)', SLATE_B, 's', 0.0),
-        ('TLcv-f300-EI', 'NN-BLR (300 steps)', TEAL, 'o', +0.22),
-    ]
-
-    for ax, cond, title in [
-        (ax1, 'clean', 'a   Recorded low-fidelity values'),
-        (ax2, 'mixed', 'b   Structural gaps in low-fidelity coverage'),
-    ]:
-        ax.axvline(0.0, color=ZERO, linewidth=1.15, zorder=2)
-        ax.axhline(6.8, color=SPINE, linewidth=0.8, zorder=2)
-        ax.xaxis.grid(True, color=GRID, linewidth=0.75, zorder=1)
-        ax.set_axisbelow(True)
-
-        for arm, lbl, col, mk, off in arms_spec:
-            for i, p in enumerate(POOLS):
-                est, lo, hi = D['pools'][p][arm][cond]
-                ax.errorbar(est, y_pos[i] + off, xerr=[[est - lo], [hi - est]],
-                            fmt=mk, color=col, ecolor=col, elinewidth=1.15, capsize=2.2, capthick=0.95,
-                            markersize=4.7, zorder=3)
-            # Seven-library mean
-            est, lo, hi = D['overall'][arm][cond]
-            ax.errorbar(est, y_pos[-1] + off, xerr=[[est - lo], [hi - est]],
-                        fmt=mk, color=col, ecolor=col, elinewidth=1.45, capsize=2.6, capthick=1.1,
-                        markersize=5.6, zorder=4)
-
-        for s in ('top', 'right', 'left'):
-            ax.spines[s].set_visible(False)
-        ax.spines['bottom'].set_color(SPINE)
-        ax.tick_params(axis='x', labelsize=8.0, colors=TICK, length=0, pad=5)
-        ax.tick_params(axis='y', length=0, pad=6)
-        ax.set_title(title, loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=12)
-
-    ax1.set_xlim(-0.34, 0.46)
-    ax2.set_xlim(-0.20, 0.33)
-    ax1.set_yticks(y_pos)
-    ax1.set_yticklabels(rows, fontsize=8.6, color=INK)
-    ax1.get_yticklabels()[-1].set_fontweight('bold')
-    ax1.invert_yaxis()
-    ax1.set_ylim(8.25, -0.65)
-
-    handles = [
-        Line2D([0], [0], marker=mk, color=col, linewidth=1.2, markersize=5.2, label=lbl)
-        for _, lbl, col, mk, _ in arms_spec
-    ]
-    fig.legend(handles=handles, loc='upper center', bbox_to_anchor=(0.56, 0.99), ncol=3,
-               frameon=False, fontsize=8.6, handletextpad=0.45, columnspacing=1.5, labelcolor=INK)
-    fig.text(0.56, 0.055, 'Difference in normalised log-regret AUC (NN-BLR minus MFGP)',
-             ha='center', fontsize=8.8, color=INK)
-    fig.text(0.56, 0.015, '← Lower regret for NN-BLR          Lower regret for MFGP →',
-             ha='center', fontsize=8.0, color=ZERO)
-
-    fig.subplots_adjust(left=0.17, right=0.98, top=0.84, bottom=0.15, wspace=0.12)
+    effects = pd.read_csv(DD / 'outline_coverage_effects.csv')
+    tasks = ['COFs', 'Polarizability', 'FreeSolv', 'Matbench-Gap', 'Elastic-MatterSim', 'JARVIS-MBJ', 'HOPV15']
+    positions = np.arange(len(tasks))
+    models = [('MFGP', RUST, '^', -0.14), ('NN-BLR (300 steps)', TEAL, 'o', 0.14)]
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.1), sharex=True, sharey=True)
+    for ax, group, title in zip(axes, ['retained', 'withheld'],
+                               ['a   Optimum group retained', 'b   Optimum group withheld']):
+        style_ax(ax)
+        ax.axvline(0, color=ZERO, linewidth=1.2)
+        subset = effects[effects.optimum_group == group]
+        for model, colour, marker, offset in models:
+            rows = subset[subset.model == model].set_index('task').loc[tasks]
+            value = rows.holdout_minus_recorded.to_numpy()
+            ax.errorbar(value, positions + offset, xerr=[value - rows.ci_lo, rows.ci_hi - value],
+                        fmt=marker, color=colour, markersize=5.3, capsize=2.4,
+                        linewidth=1.3, label=model, zorder=3)
+        ax.set_title(title, loc='left', fontsize=10.5, color=INK, fontweight='bold')
+        ax.set_xticks([-0.4, -0.2, 0, 0.2, 0.4, 0.6])
+    axes[0].set_yticks(positions, tasks, fontsize=9)
+    axes[0].set_ylim(len(tasks) - 0.5, -0.55)
+    axes[0].set_xlim(-0.49, 0.76)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc='upper center', ncol=2,
+               frameon=False, bbox_to_anchor=(0.56, 1.0), fontsize=9)
+    fig.text(0.56, 0.035, 'Holdout minus recorded normalised log-regret AUC (positive values indicate worse search)',
+             ha='center', fontsize=9, color=INK)
+    fig.subplots_adjust(left=0.16, right=0.98, top=0.82, bottom=0.15, wspace=0.12)
     fig.savefig(OUT / 'fig3_structural_epochs.pdf')
     plt.close(fig)
-    print('Saved fig3_structural_epochs.pdf')
 
 
 # =============================================================================
-# Figure 4: [NEW PROPOSAL] Optimum-region collapse (opt HELD vs KEPT) &
-#           training-length LF-trust trade-off (30 -> 100 -> 300 steps)
+# Figure 4: paired training-length comparison and optimum-group interaction.
 # =============================================================================
 def make_fig4():
-    D = json.load(open(CENS / 'out/conf_epochs_7pools.json'))
-    POOLS = ['COFs', 'Polarizability', 'Matbench-Gap', 'FreeSolv', 'Elastic-MatterSim', 'JARVIS-MBJ', 'HOPV15']
+    effects = pd.read_csv(DD / 'outline_training_effects.csv')
+    tasks = ['COFs', 'Polarizability', 'FreeSolv', 'Matbench-Gap', 'Elastic-MatterSim',
+             'JARVIS-MBJ', 'HOPV15', 'Seven-task mean']
+    positions = np.array([0, 1, 2, 3, 4, 5, 6, 7.5])
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.9),
+                                    gridspec_kw={'width_ratios': [1.0, 1.08]})
+    style_ax(ax1)
+    ax1.axvline(0, color=ZERO, linewidth=1.1)
+    ax1.axhline(6.75, color=SPINE, linewidth=0.9)
+    direct = effects[effects.reference == '300 steps']
+    for condition, label, colour, marker, offset in [
+        ('clean', 'Recorded data', SLATE_B, 's', -0.15),
+        ('mixed', 'Structural holdout', TEAL, 'o', 0.15),
+    ]:
+        data = direct[direct.condition == condition].set_index('task').loc[tasks]
+        value = data.difference.to_numpy()
+        ax1.errorbar(value, positions + offset, xerr=[value - data.ci_lo, data.ci_hi - value],
+                     fmt=marker, color=colour, capsize=2.5, linewidth=1.25, markersize=5, label=label)
+    ax1.set_yticks(positions, tasks, fontsize=8.6)
+    ax1.set_ylim(8.1, -0.6)
+    ax1.set_xlabel('500 minus 300 steps (log-regret AUC)', fontsize=9)
+    ax1.set_title('a   Effect of extending neural training', loc='left', fontsize=10,
+                  color=INK, fontweight='bold', pad=63)
+    ax1.legend(loc='lower left', bbox_to_anchor=(0, 1.015), ncol=2, fontsize=7.9,
+               handlelength=1.3, frameon=False)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.8, 4.65), gridspec_kw={'width_ratios': [1.15, 1.0]})
-
-    # --- Panel a: opt HELD vs opt KEPT for 300-step NN-BLR minus MFGP ---
-    y = np.arange(len(POOLS))
-    off = 0.16
-    ax1.axvline(0.0, color=ZERO, linewidth=1.15, zorder=2)
-    ax1.xaxis.grid(True, color=GRID, linewidth=0.75, zorder=1)
-    ax1.set_axisbelow(True)
-
-    for i, p in enumerate(POOLS):
-        eh, loh, hih, _ = D['opt'][p]['TLcv-f300-EI']['held']
-        ek, lok, hik, _ = D['opt'][p]['TLcv-f300-EI']['kept']
-        ax1.errorbar(eh, i - off, xerr=[[eh - loh], [hih - eh]],
-                     fmt='o', color=TEAL, ecolor=TEAL, elinewidth=1.3, capsize=2.5, capthick=1.0, markersize=5.4, zorder=4)
-        ax1.errorbar(ek, i + off, xerr=[[ek - lok], [hik - ek]],
-                     fmt='o', markerfacecolor='white', markeredgecolor=SLATE_B, markeredgewidth=1.4,
-                     ecolor=SLATE_B, elinewidth=1.15, capsize=2.4, capthick=0.95, markersize=5.4, zorder=3)
-
-    ax1.set_yticks(y)
-    ax1.set_yticklabels(POOLS, fontsize=8.5, color=INK)
-    ax1.invert_yaxis()
-    ax1.set_ylim(len(POOLS) - 0.35, -0.65)
-    ax1.set_xlim(-0.42, 0.28)
-    ax1.set_xlabel('300-step NN-BLR minus MFGP (log-regret AUC)', fontsize=8.5, color=INK, labelpad=6)
-    for s in ('top', 'right', 'left'):
-        ax1.spines[s].set_visible(False)
-    ax1.spines['bottom'].set_color(SPINE)
-    ax1.tick_params(axis='x', labelsize=8.0, colors=TICK, length=0, pad=5)
-    ax1.tick_params(axis='y', length=0, pad=6)
-    ax1.set_title('a   Optimum group withheld vs kept', loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=22)
-
-    h1 = [
-        Line2D([0], [0], marker='o', color=TEAL, markersize=5.4, label='Optimum group withheld'),
-        Line2D([0], [0], marker='o', markerfacecolor='white', markeredgecolor=SLATE_B, markeredgewidth=1.4, color=SLATE_B, markersize=5.4, label='Optimum group kept'),
-    ]
-    ax1.legend(handles=h1, loc='lower left', bbox_to_anchor=(-0.02, 1.005), ncol=2, frameon=False,
-               fontsize=7.8, handletextpad=0.35, columnspacing=1.0, labelcolor=INK)
-
-    # --- Panel b: LF-trust training-length trade-off (30 -> 100 -> 300 steps) ---
     style_ax(ax2, 'both')
-    ax2.axhline(0.0, color=ZERO, linewidth=1.15, zorder=2)
-    xs = np.array([0, 1, 2])
-    arms = ['TLcv-f30-EI', 'TLcv-f100-EI', 'TLcv-f300-EI']
-
-    curves = [
-        ('COFs', 'held', 'COFs (opt withheld)', TEAL, 'o', '-'),
-        ('COFs', 'kept', 'COFs (opt kept)', TEAL, 'o', '--'),
-        ('Polarizability', 'held', 'Polarizability (opt withheld)', SLATE_B, 's', '-'),
-        ('Matbench-Gap', 'held', 'Matbench-Gap (opt withheld)', OCHRE, 'D', '-'),
-        ('HOPV15', 'held', 'HOPV15 (opt withheld)', RUST, '^', '-'),
-    ]
-    for p, mode, lbl, col, mk, ls in curves:
-        ys = [D['opt'][p][a][mode][0] for a in arms]
-        los = [D['opt'][p][a][mode][0] - D['opt'][p][a][mode][1] for a in arms]
-        his = [D['opt'][p][a][mode][2] - D['opt'][p][a][mode][0] for a in arms]
-        mfc = 'white' if mode == 'kept' else col
-        ax2.errorbar(xs, ys, yerr=[los, his], fmt=mk + ls, color=col, markerfacecolor=mfc,
-                     markeredgecolor=col, markeredgewidth=1.3, ecolor=col, elinewidth=1.0,
-                     capsize=2.4, linewidth=1.5, markersize=5.2, label=lbl, zorder=4)
-
-    ax2.set_xticks(xs)
-    ax2.set_xticklabels(['30 steps', '100 steps', '300 steps'], fontsize=8.4, color=INK)
-    ax2.set_xlim(-0.22, 2.25)
-    ax2.set_ylim(-0.42, 0.44)
-    ax2.set_xlabel('Fixed low-fidelity neural training length', fontsize=8.5, color=INK, labelpad=6)
-    ax2.set_ylabel('NN-BLR minus MFGP (log-regret AUC)', fontsize=8.5, color=INK, labelpad=5)
-    ax2.tick_params(labelsize=8.0, colors=TICK, length=0, pad=5)
-    ax2.set_title('b   LF-trust training-length trade-off', loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=54)
-    ax2.legend(loc='lower left', bbox_to_anchor=(-0.04, 1.01), ncol=2, frameon=False,
-               fontsize=7.3, handletextpad=0.35, columnspacing=0.85, labelcolor=INK)
-
-    ax1.set_title('a   Optimum group withheld vs kept', loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=54)
-    fig.subplots_adjust(left=0.145, right=0.985, top=0.76, bottom=0.14, wspace=0.28)
+    ax2.axhline(0, color=ZERO, linewidth=1.1)
+    curves = [('COFs', 'withheld', TEAL, 'o', '-'), ('COFs', 'retained', TEAL, 'o', '--'),
+              ('Polarizability', 'withheld', SLATE_B, 's', '-'),
+              ('Matbench-Gap', 'withheld', OCHRE, 'D', '-'), ('HOPV15', 'withheld', RUST, '^', '-')]
+    subgroup = effects[(effects.condition == 'mixed') & (effects.reference == 'MFGP')]
+    steps = [30, 100, 300, 500]
+    for task, group, colour, marker, line in curves:
+        data = subgroup[(subgroup.task == task) & (subgroup.optimum_group == group)].set_index('steps').loc[steps]
+        value = data.difference.to_numpy()
+        ax2.errorbar(steps, value, yerr=[value - data.ci_lo, data.ci_hi - value],
+                     fmt=marker + line, color=colour, markerfacecolor='white' if group == 'retained' else colour,
+                     markersize=4.8, capsize=2, linewidth=1.3, elinewidth=0.9, label=f'{task}, {group}')
+    ax2.set_xticks(steps)
+    ax2.set_xlim(3, 527)
+    ax2.set_xlabel('Fixed low-fidelity training steps', fontsize=9)
+    ax2.set_ylabel('NN-BLR minus MFGP (log-regret AUC)', fontsize=8.8)
+    ax2.set_title('b   Training length and optimum-group coverage', loc='left',
+                  fontsize=10, color=INK, fontweight='bold', pad=63)
+    ax2.legend(loc='lower left', bbox_to_anchor=(-0.025, 1.015), ncol=2, frameon=False,
+               fontsize=7.7, handlelength=1.6, columnspacing=0.9, handletextpad=0.45)
+    fig.subplots_adjust(left=0.145, right=0.98, top=0.76, bottom=0.13, wspace=0.25)
     fig.savefig(OUT / 'fig4_opt_holdout_tradeoff.pdf')
     plt.close(fig)
-    print('Saved fig4_opt_holdout_tradeoff.pdf')
 
 
 # =============================================================================
@@ -439,7 +373,11 @@ def make_fig5():
         if r['metric'] == 'att_common' and r['b'] == 'SFGP-UC' and r['a'] in ('TLb', 'GPb-UC'):
             paired[(r['pool'], r['a'])] = (float(r['diff']), float(r['lo']), float(r['hi']))
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.8, 4.0), gridspec_kw={'width_ratios': [1.05, 1.15]})
+    fig = plt.figure(figsize=(10.2, 5.5))
+    grid = fig.add_gridspec(2, 2, width_ratios=[1.0, 1.05], height_ratios=[1.15, 0.9])
+    ax1 = fig.add_subplot(grid[0, 0])
+    ax_signal = fig.add_subplot(grid[1, 0])
+    ax2 = fig.add_subplot(grid[:, 1])
 
     # --- Panel a: Morgan fingerprints (FreeSolv, Polarizability, HOPV15) ---
     style_ax(ax1, 'y')
@@ -475,7 +413,25 @@ def make_fig5():
     ax1.set_title('a   Morgan fingerprints with Tanimoto GP', loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=12)
     ax1.legend(loc='upper right', ncol=2, frameon=True, facecolor='white', edgecolor=GRID, fontsize=7.1, columnspacing=0.9, labelcolor=INK)
 
-    # --- Panel b: HOPV15 optimum-removal & 80% sub-pools ---
+    # Panel b compares two retrospective measures of information about HF ranks.
+    diagnostic = pd.read_csv(DD / 'outline_fingerprint_diagnostics.csv').set_index('task')
+    diagnostic = diagnostic.loc[[name for _, name in fp_pools]]
+    style_ax(ax_signal, 'y')
+    for offset, column, label, colour in [
+        (-0.17, 'spearman_lf_hf', 'Recorded LF', OCHRE),
+        (0.17, 'spearman_neighbour_hf', 'Nearest neighbour HF', TEAL),
+    ]:
+        ax_signal.bar(x + offset, diagnostic[column], width=0.32, color=colour, label=label)
+    ax_signal.set_xticks(x, diagnostic.index, fontsize=8.6)
+    ax_signal.set_ylim(0, 1.16)
+    ax_signal.set_yticks([0, 0.5, 1])
+    ax_signal.set_ylabel('Spearman correlation with HF', fontsize=8.5)
+    ax_signal.set_title('b   Information about HF ranks', loc='left', fontsize=9.6,
+                        fontweight='bold', color=INK, pad=9)
+    ax_signal.legend(loc='upper right', bbox_to_anchor=(1.03, 1.28), ncol=2, frameon=False,
+                     fontsize=7.3, handlelength=1.0, columnspacing=0.8)
+
+    # Panel c: HOPV15 optimum-removal and 80% subsets.
     h_rows = [
         ('HOPV15', 'HOPV15 (full, N=240)'),
         ('HOPV15-far', 'Optimum removed (N=239)'),
@@ -511,7 +467,7 @@ def make_fig5():
     ax2.spines['bottom'].set_color(SPINE)
     ax2.tick_params(axis='x', labelsize=8.0, colors=TICK, length=0, pad=5)
     ax2.tick_params(axis='y', length=0, pad=6)
-    ax2.set_title('b   HOPV15 single-molecule sensitivity', loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=12)
+    ax2.set_title('c   HOPV15 single-molecule sensitivity', loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=12)
 
     h2 = [
         Line2D([0], [0], marker='o', color='none', markerfacecolor=TEAL, markeredgecolor=TEAL, markersize=5.4, label='NN-BLR'),
@@ -519,7 +475,7 @@ def make_fig5():
     ]
     ax2.legend(handles=h2, loc='lower left', frameon=True, facecolor='white', edgecolor=GRID, fontsize=7.5, labelcolor=INK)
 
-    fig.subplots_adjust(left=0.075, right=0.985, top=0.88, bottom=0.15, wspace=0.50)
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.91, bottom=0.10, wspace=0.63, hspace=0.65)
     fig.savefig(OUT / 'fig5_robustness.pdf')
     plt.close(fig)
     print('Saved fig5_robustness.pdf')
