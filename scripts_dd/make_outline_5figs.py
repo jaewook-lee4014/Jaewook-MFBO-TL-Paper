@@ -72,6 +72,7 @@ def make_fig1():
         'ExptGap-PBE', 'FreeSolv', 'HOPV15', 'JARVIS-MBJ',
         'Matbench-Gap', 'Polarizability',
     ]
+    POOLS.sort(key=lambda name: (-int(pools_meta[name]['top10_overlap_ties']), name))
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.35), gridspec_kw={'width_ratios': [1.02, 1.15]})
 
@@ -396,7 +397,7 @@ def make_fig5():
     fp_pools = [('FreeSolv-FPi', 'FreeSolv'), ('Polarizability-FPi', 'Polarizability'), ('HOPV15-FPi', 'HOPV15')]
     fp_arms = [
         ('TLb', 'NN-BLR', TEAL),
-        ('Tani-AR1', 'Tanimoto MFGP', RUST),
+        ('Tani-AR1', 'Autoregressive Tanimoto GP', RUST),
         ('SFGP-Tani', 'HF-only Tanimoto GP', SLATE_B),
     ]
     x = np.arange(len(fp_pools))
