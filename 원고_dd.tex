@@ -12,52 +12,49 @@
 \newcommand{\authors}[1]{{\small #1\par}}
 \newcommand{\topic}[1]{#1\par}
 \newcommand{\paperfigure}[2]{\par\medskip\begin{minipage}{\linewidth}\centering
-  \includegraphics[width=.98\linewidth,height=.38\textheight,keepaspectratio]{#1}\par\smallskip
+  \includegraphics[width=.98\linewidth,height=.36\textheight,keepaspectratio]{#1}\par\smallskip
   \refstepcounter{figure}{\small\raggedright\textbf{Figure \thefigure.} #2\par}\end{minipage}\par}
 \begin{document}
 \papertitle{Surrogate rankings and the value of low-fidelity data in Bayesian optimisation of molecules and materials}
 \authors{Jaewook Lee, Ethan Errington, Christian D. Lorenz and Miao Guo}
 
 \section*{Abstract}
-\topic{In molecular and materials screening, inexpensive calculations can guide the choice of candidates for high-fidelity evaluation.}
-\topic{A higher ranking for one multi-fidelity surrogate leaves open whether low-fidelity evaluations improve discovery at a given cost.}
-\topic{We compared a neural surrogate and a multi-fidelity Gaussian process (MFGP) against high-fidelity-only search across ten benchmarks, and tested how their ranking responded to gaps in low-fidelity structural coverage across seven libraries.}
-\topic{With recorded low-fidelity values, both surrogates outperformed high-fidelity-only Gaussian process search on most benchmarks and differed significantly from each other on only two of nine primary libraries: covalent organic frameworks (favouring the MFGP) and HOPV15 (favouring the neural surrogate, though its gain over high-fidelity-only search included zero).}
-\topic{For covalent organic frameworks, the Gaussian process achieved lower regret with recorded low-fidelity selectivities, whereas the neural surrogate achieved lower regret when an emulator predicted selectivity for two held-out structural groups.}
-\topic{Under the same structural holdout design, HOPV15 and Elastic-MatterSim favoured the Gaussian process, so the preferred surrogate depended on the library even at a fixed budget.}
+\topic{In molecular and materials screening, current guidelines recommend multi-fidelity Bayesian optimisation (MFBO) over single-fidelity search when low-fidelity evaluations are inexpensive and globally correlated with the high-fidelity target ($R^2 > 0.8$).}
+\topic{We tested whether this global-correlation rule holds across ten molecular and materials benchmarks, whether neural and multi-fidelity Gaussian process (MFGP) surrogates differ on recorded fidelities, and how their relative performance changes under structural gaps in low-fidelity coverage across seven libraries.}
+\topic{Both surrogates outperformed high-fidelity-only Gaussian process search on all four low-cost libraries with $R^2 \ge 0.80$ and accurate top-candidate rankings, while differing by at most 0.014 in attainment.}
+\topic{However, global $R^2$ was neither sufficient nor necessary: both multi-fidelity protocols lost on JARVIS-MBJ ($R^2 = 0.86$), where the optimum ranked 1,481st of 3,672 at low fidelity, yet beat high-fidelity-only search on Elastic-CHGNet ($R^2 = 0.29$) and Elastic-SevenNet ($R^2 = 0.41$), where low-fidelity rankings placed the optimum in the top eight.}
+\topic{When an emulator extrapolated low-fidelity predictions across two held-out structural groups, the surrogate ranking reversed on covalent organic frameworks (COFs) in favour of the neural surrogate, which degraded less than the MFGP when the optimum's structural group was withheld on COFs and Polarizability.}
+\topic{Across all seven libraries under structural holdout, however, HOPV15 and Elastic-MatterSim still favoured the MFGP, showing that optimum-region fidelity governs MFBO gains and that surrogate resilience under structural gaps remains library-dependent.}
 
 \section{Introduction}
-\topic{Screening molecules and materials often pairs an inexpensive estimate of a target property with a more costly measurement or calculation.}
-\topic{The benefit of allocating part of the budget to the cheaper evaluation depends on its cost and on how well it identifies promising candidates~\cite{sabanza2025best}.}
-\topic{Two surrogates can differ in their ability to use the same low-fidelity values, particularly if those values are predictions for an entire family of structures.}
-\topic{We ask when multi-fidelity search with neural or Gaussian process surrogates improves on high-fidelity-only search at equal cost, and how their relative ranking responds to gaps in low-fidelity structural coverage.}
+\topic{Screening molecules and materials often pairs an inexpensive low-fidelity estimate of a target property with a costly high-fidelity measurement or calculation.}
+\topic{Sabanza-Gil et al.~\cite{sabanza2025best} established practical guidelines for multi-fidelity Bayesian optimisation (MFBO), recommending MFBO over single-fidelity search when the low-fidelity source is substantially cheaper ($\rho \le 0.2$) and achieves high global correlation ($R^2 > 0.8$).}
+\topic{Because discovery depends on locating the top-ranked candidates rather than fitting the bulk of a library, global correlation alone may fail to capture whether low-fidelity rankings remain accurate near the optimum, especially when an emulator must extrapolate across unrepresented structural families.}
+\topic{We test two hypotheses grounded in these guidelines---that high global correlation at low cost yields an MFBO advantage over high-fidelity-only search (H1) and that neural and MFGP surrogates perform comparably on informative recorded fidelities (H2)---and ask whether meaningful differences between neural and GP-based surrogates emerge within individual libraries under structural gaps in low-fidelity coverage, particularly when correlation collapses in the optimum region.}
 
 \clearpage
 \section{Results}
-\subsection{Multi-fidelity search improves high-fidelity rank attainment on most benchmarks}
-\topic{At matched cost, paired intervals favoured the neural surrogate with a Bayesian linear regression head (NN-BLR) over the high-fidelity-only Gaussian process on eight of ten benchmarks and the MFGP on seven (Figure~1).}
-\topic{Between the two multi-fidelity surrogates across the nine primary benchmarks, Holm-adjusted differences in attainment were significant only on covalent organic frameworks (COFs), where the MFGP led by 0.014, and on the Harvard organic photovoltaic dataset (HOPV15)~\cite{lopez2016harvard}, where NN-BLR led by 0.280.}
-\topic{On HOPV15, that margin reflected a drop in MFGP attainment to 0.096 (below random high-fidelity sampling at 0.379), while the 95\% interval for NN-BLR's gain over high-fidelity-only Gaussian process search extended from $-0.100$ to $+0.152$.}
-\topic{On JARVIS-MBJ~\cite{choudhary2020joint}, both multi-fidelity protocols underperformed the high-fidelity-only Gaussian process, as the low-fidelity band gaps ranked the material closest to the 1.4~eV high-fidelity target at position 1,481 among 3,672 candidates.}
+\subsection{Global correlation is neither sufficient nor necessary for MFBO gains, and surrogates rarely differ on recorded fidelities}
+\topic{Consistent with Sabanza-Gil et al.~\cite{sabanza2025best} (H1), both the neural surrogate with a Bayesian linear regression head (NN-BLR) and the MFGP exceeded high-fidelity-only Gaussian process search at matched cost on all four libraries combining low cost with $R^2 \ge 0.80$ and accurate top rankings: Polarizability ($R^2 = 0.99$), COFs ($R^2 = 0.96$), FreeSolv ($R^2 = 0.87$) and Elastic-MatterSim ($R^2 = 0.80$; Figure~1).}
+\topic{However, global $R^2$ was neither sufficient nor necessary: on JARVIS-MBJ~\cite{choudhary2020joint} ($R^2 = 0.86$, $\rho = 0.05$), both multi-fidelity protocols underperformed the high-fidelity-only GP because low-fidelity band gaps ranked the 1.4~eV optimum 1,481st of 3,672 candidates, whereas on Elastic-CHGNet ($R^2 = 0.29$) and Elastic-SevenNet ($R^2 = 0.41$) both exceeded the high-fidelity-only GP and random sampling because the low-fidelity potentials ranked the optimum within the top eight of over 10,000 candidates.}
+\topic{Supporting H2 on recorded fidelities, Holm-adjusted attainment differences between NN-BLR and the MFGP were unresolved on seven of nine primary benchmarks (at most 0.003 on Polarizability, FreeSolv and Elastic-MatterSim), reaching significance only on COFs (MFGP higher by 0.014) and on HOPV15 ($R^2 = 0.02$)~\cite{lopez2016harvard}, where NN-BLR led by 0.280 because MFGP attainment dropped to 0.096 (below random sampling at 0.379) while NN-BLR's gain over the high-fidelity-only GP spanned zero ($-0.100$ to $+0.152$).}
 \paperfigure{outline_dd_figures/hf_control.pdf}{Attainment relative to high-fidelity-only Gaussian process search on ten molecular and materials benchmarks. Attainment measures the fraction of the evaluation window spent at or above a target high-fidelity rank, averaged over four ranks. The symbols distinguish the neural surrogate with a Bayesian linear regression head (NN-BLR) and the multi-fidelity Gaussian process (MFGP) protocols. Positive differences favour the multi-fidelity protocol. Points are means over 40 paired runs per benchmark, and bars show unadjusted 95\% paired bootstrap intervals. The three Elastic benchmarks use different low-fidelity estimates of shear modulus.}
-\topic{On Matbench-Gap, both multi-fidelity protocols exceeded the high-fidelity-only Gaussian process, but their differences from random high-fidelity sampling had intervals spanning zero.}
+\topic{Across all ten benchmarks, paired intervals favoured NN-BLR over the high-fidelity-only GP on eight and the MFGP on seven, although on Matbench-Gap ($R^2 = 0.46$) neither protocol significantly exceeded random high-fidelity sampling.}
 
 \clearpage
-\subsection{Gaps in low-fidelity coverage reverse the surrogate ranking on covalent organic frameworks}
-\topic{For xenon/krypton selectivity in COFs~\cite{gantzler2023multifidelity}, the neural minus MFGP difference in integrated log regret was $+0.158$ with recorded low-fidelity values and $-0.072$ under structural holdout (Figure~2).}
-\topic{Under structural holdout, the neural surrogate also had lower regret on FreeSolv and Polarizability, while the MFGP had lower regret on HOPV15 and Elastic-MatterSim.}
-\topic{The intervals on Matbench-Gap and JARVIS-MBJ included zero, as did the interval for the seven-library mean difference of $-0.007$.}
+\subsection{Structural coverage gaps separate surrogates within libraries, with library-dependent resilience when the optimum region collapses}
+\topic{For xenon/krypton selectivity in COFs~\cite{gantzler2023multifidelity}, replacing low-fidelity values in two of four structural groups with random-forest emulator predictions reversed the neural minus MFGP difference in integrated log regret from $+0.158$ (MFGP favoured on recorded values) to $-0.072$ (neural surrogate favoured under structural holdout; Figure~2).}
+\topic{Splitting structural-holdout runs by whether the optimum's structural group was withheld showed that the neural surrogate degraded less than the MFGP when optimum-region predictions collapsed on COFs ($-0.290$ withheld versus $+0.147$ kept) and Polarizability ($-0.129$ versus $0.000$), with fixed 300-step NN-BLR showing the same pattern on COFs ($-0.163$), Polarizability ($-0.121$) and Matbench-Gap ($-0.180$).}
+\topic{That resilience did not generalise across all libraries: under structural holdout, FreeSolv and Polarizability favoured the neural surrogate overall (though FreeSolv showed no neural lead when the optimum group was withheld, $+0.003$), whereas HOPV15 and Elastic-MatterSim favoured the MFGP, leaving Matbench-Gap, JARVIS-MBJ and the seven-library mean ($-0.007$) unresolved.}
 \paperfigure{outline_dd_figures/structural.pdf}{Neural minus MFGP differences in cost-integrated normalised log regret for seven libraries. Panel a uses recorded low-fidelity values and panel b uses predicted values in two of four structural groups. Negative differences favour the neural surrogate. Each library contributes 40 paired runs distributed across six group pairs. Bars show 95\% paired bootstrap intervals with resampling within group pairs. The mean weights group pairs equally within each library and weights libraries equally.}
-\topic{Under structural holdout, selecting neural training duration from high-fidelity observations gave no resolved gain over fixed-duration training across the seven libraries (mean difference $+0.011$, 95\% interval $-0.005$ to $+0.026$).}
-\topic{For FreeSolv hydration free energies~\cite{mobley2014freesolv}, withholding one structural group from a library-wide emulator moved the high-fidelity optimum from fourth to 605th of 640 in the low-fidelity ranking.}
-\topic{The emulator retained a Spearman correlation of 0.81 with the high-fidelity values across FreeSolv molecules.}
+\topic{For FreeSolv hydration free energies~\cite{mobley2014freesolv}, withholding the structural group containing the optimum from a library-wide emulator retained a Spearman correlation of 0.81 across all 640 molecules (including held-out predictions), yet collapsed $R^2$ inside the held-out group from 0.79 to 0.20 and moved the high-fidelity optimum from fourth to 605th of 640.}
 
 \clearpage
 \section{Discussion}
-\topic{On HOPV15, the neural surrogate's lead over the MFGP gives little guidance on whether the budget is better spent on multi-fidelity or high-fidelity-only search.}
-\topic{For framework selectivity, the preferred surrogate depends on whether the low-fidelity values for a structural family are Henry's-law estimates or predictions from an emulator trained on other families.}
-\topic{The FreeSolv example illustrates why a library-wide correlation can conceal a large ranking error for the molecule of greatest interest.}
-\topic{The uncertainty intervals describe repeated searches within these libraries, so their scope is limited to the structures and fidelity pairs represented here.}
+\topic{Our findings refine the global-correlation rule of Sabanza-Gil et al.~\cite{sabanza2025best}: global $R^2$ remains useful when low-fidelity accuracy is uniform, but optimum-region ranking fidelity is equally decisive for beating single-fidelity search.}
+\topic{The JARVIS-MBJ and FreeSolv cases show from two angles---recorded physical calculations and extrapolated emulators---how a high library-wide correlation can coexist with severe misranking of the best candidate.}
+\topic{On informative recorded fidelities, choosing between NN-BLR and an MFGP rarely changes search performance; meaningful differences arise under local extrapolation failures, where neural representations degrade less than the MFGP in some high-correlation libraries (COFs, Polarizability) but not universally.}
+\topic{The uncertainty intervals describe repeated searches within these libraries, so their scope is limited to the chemical spaces, fidelity pairs and fixed evaluation schedules represented here.}
 
 \section{Methods}
 \topic{For the attainment comparisons we matched the initial high-fidelity candidates and the cost window across protocols, with a high-fidelity evaluation assigned unit cost.}
@@ -67,17 +64,17 @@
 \topic{The attainment comparisons used fixed low-fidelity neural training and model-specific acquisition rules, so the high-fidelity-only controls compare complete search protocols.}
 \topic{For the coverage comparison, we partitioned each library into four Ward clusters and predicted the low-fidelity values in each held-out pair with a random forest fitted on the other two clusters.}
 \topic{We retained the recorded low-fidelity values outside the held-out pair and kept every candidate eligible for high-fidelity evaluation.}
-\topic{In both coverage conditions, high-fidelity observations determined the neural training duration, and each surrogate selected low-fidelity queries by expected improvement and high-fidelity queries by the posterior mean.}
+\topic{In both coverage conditions, each surrogate selected low-fidelity queries by expected improvement and high-fidelity queries by the posterior mean, and fixed low-fidelity neural training budgets (30, 100 and 300 steps) are evaluated alongside the baseline configuration.}
 \topic{We integrated the log-transformed gap between the best value found and the library optimum over the evaluation budget, with the median library regret setting the scale.}
 \topic{For each library, we assigned 40 paired runs across the six cluster pairs and resampled the runs within pairs 4,000 times to estimate uncertainty.}
 
 \section{Conclusion}
-\topic{For these molecular and materials libraries, the choice of surrogate depends on the coverage of low-fidelity data, while the case for purchasing those data depends on the gain over high-fidelity-only search at matched cost.}
+\topic{Evaluating MFBO against single-fidelity search requires checking ranking accuracy in the optimum region alongside global correlation, and while neural and GP surrogates perform comparably on well-covered low-fidelity data, their relative resilience under structural coverage gaps depends on the library.}
 
 \begin{thebibliography}{9}\small
 \bibitem{sabanza2025best} V. Sabanza-Gil et al., Best practices for multi-fidelity Bayesian optimization in materials and molecular research, \textit{Nature Computational Science} 5, 572--581 (2025).
-\bibitem{lopez2016harvard} S. A. Lopez et al., The Harvard organic photovoltaic dataset, \textit{Scientific Data} 3, 160086 (2016).
 \bibitem{choudhary2020joint} K. Choudhary et al., The joint automated repository for various integrated simulations (JARVIS) for data-driven materials design, \textit{npj Computational Materials} 6, 173 (2020).
+\bibitem{lopez2016harvard} S. A. Lopez et al., The Harvard organic photovoltaic dataset, \textit{Scientific Data} 3, 160086 (2016).
 \bibitem{gantzler2023multifidelity} N. Gantzler et al., Multi-fidelity Bayesian optimization of covalent organic frameworks for xenon/krypton separations, \textit{Digital Discovery} 2, 1937--1956 (2023).
 \bibitem{mobley2014freesolv} D. L. Mobley and J. P. Guthrie, FreeSolv: a database of experimental and calculated hydration free energies, with input files, \textit{Journal of Computer-Aided Molecular Design} 28, 711--720 (2014).
 \bibitem{balandat2020botorch} M. Balandat et al., BoTorch: a framework for efficient Monte-Carlo Bayesian optimization, \textit{Advances in Neural Information Processing Systems} 33, 21524--21538 (2020).
