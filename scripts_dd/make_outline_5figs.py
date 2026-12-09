@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate the 5 manuscript-outline figures for Digital Discovery directly from verified results."""
 import csv
+import os
 import sys
 import warnings
 from pathlib import Path
@@ -16,13 +17,11 @@ from sklearn.ensemble import RandomForestRegressor
 
 warnings.filterwarnings('ignore')
 
-REPO = Path('/mnt/data/claude-9001/mfbo-dd-paper')
+REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / 'outline_dd_figures'
 OUT.mkdir(exist_ok=True)
 DD = REPO / 'results_dd'
-CENS = Path('/mnt/data/jaewook_mfbo/MFBO-TL-Paper/experiments/censor_20261203')
-sys.path.insert(0, str(CENS))
-import run_cens as RC  # noqa: E402
+CENS = Path(os.environ.get('MFBO_EXPERIMENT_ROOT', '/mnt/data/jaewook_mfbo/MFBO-TL-Paper')) / 'experiments/censor_20261203'
 
 # Unified publication palette
 TEAL = '#087D76'       # NN-BLR (300 steps)
@@ -188,6 +187,9 @@ def make_fig1():
 #           (b) FreeSolv structural-holdout RF emulator (Spearman 0.81, held R2 0.20, opt 4->605)
 # =============================================================================
 def make_fig2():
+    sys.path.insert(0, str(CENS))
+    import run_cens as RC
+
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 4.0))
 
     # --- Panel a: JARVIS-MBJ ---
@@ -273,35 +275,46 @@ def make_fig2():
 
 
 # =============================================================================
-# Figure 3: within-model effect of replacing recorded low-fidelity values.
+# Figure 3: within-model coverage penalties and the matched HF-only reference.
 # =============================================================================
 def make_fig3():
     effects = pd.read_csv(DD / 'outline_coverage_effects.csv')
+    controls = pd.read_csv(DD / 'structural_hf_only_contrasts.csv')
     tasks = ['COFs', 'Polarizability', 'FreeSolv', 'Matbench-Gap', 'Elastic-MatterSim', 'JARVIS-MBJ', 'HOPV15']
     positions = np.arange(len(tasks))
     models = [('MFGP', RUST, '^', -0.14), ('NN-BLR (300 steps)', TEAL, 'o', 0.14)]
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.1), sharex=True, sharey=True)
-    for ax, group, title in zip(axes, ['retained', 'withheld'],
-                               ['a   Optimum group retained', 'b   Optimum group withheld']):
-        style_ax(ax)
-        ax.axvline(0, color=ZERO, linewidth=1.2)
-        subset = effects[effects.optimum_group == group]
-        for model, colour, marker, offset in models:
-            rows = subset[subset.model == model].set_index('task').loc[tasks]
-            value = rows.holdout_minus_recorded.to_numpy()
-            ax.errorbar(value, positions + offset, xerr=[value - rows.ci_lo, rows.ci_hi - value],
-                        fmt=marker, color=colour, markersize=5.3, capsize=2.4,
-                        linewidth=1.3, label=model, zorder=3)
-        ax.set_title(title, loc='left', fontsize=10.5, color=INK, fontweight='bold')
-        ax.set_xticks([-0.4, -0.2, 0, 0.2, 0.4, 0.6])
-    axes[0].set_yticks(positions, tasks, fontsize=9)
-    axes[0].set_ylim(len(tasks) - 0.5, -0.55)
-    axes[0].set_xlim(-0.49, 0.76)
-    fig.legend(*axes[0].get_legend_handles_labels(), loc='upper center', ncol=2,
-               frameon=False, bbox_to_anchor=(0.56, 1.0), fontsize=9)
-    fig.text(0.56, 0.035, 'Holdout minus recorded normalised log-regret AUC (positive values indicate worse search)',
-             ha='center', fontsize=9, color=INK)
-    fig.subplots_adjust(left=0.16, right=0.98, top=0.82, bottom=0.15, wspace=0.12)
+    fig, axes = plt.subplots(2, 2, figsize=(9.3, 6.45), sharex='row', sharey=True)
+    datasets = [(effects, 'holdout_minus_recorded', 'Holdout minus recorded'),
+                (controls[controls.condition == 'holdout'], 'mf_minus_hf', 'Holdout minus HF-only GP')]
+    for row, (data, metric, xlabel) in enumerate(datasets):
+        lo = min(0, np.floor(data.ci_lo.min() * 5) / 5)
+        hi = max(0, np.ceil(data.ci_hi.max() * 5) / 5)
+        for col, group in enumerate(['retained', 'withheld']):
+            ax = axes[row, col]
+            style_ax(ax)
+            ax.axvline(0, color=ZERO, ls='-' if row == 0 else '--', linewidth=1.3)
+            subset = data[data.optimum_group == group]
+            for model, colour, marker, offset in models:
+                rows = subset[subset.model == model].set_index('task').loc[tasks]
+                value = rows[metric].to_numpy()
+                ax.errorbar(value, positions + offset, xerr=[value - rows.ci_lo, rows.ci_hi - value],
+                            fmt=marker, color=colour, markersize=5.3, capsize=2,
+                            linewidth=1.2, label=model, zorder=3)
+            letter = 'abcd'[row * 2 + col]
+            ax.set_title(f'{letter}   Optimum group {group}', loc='left', fontsize=10.5,
+                         color=INK, fontweight='bold', pad=6)
+            ax.set_xlabel(xlabel, fontsize=9, color=INK)
+            ax.set_xlim(lo - 0.025, hi + 0.025)
+            ax.set_xticks(np.arange(lo, hi + 0.02, 0.2))
+            ax.tick_params(axis='x', labelsize=8)
+    axes[0, 0].set_yticks(positions, tasks, fontsize=9)
+    axes[0, 0].set_ylim(len(tasks) - 0.5, -0.55)
+    axes[1, 0].tick_params(axis='y', labelsize=9)
+    handles, names = axes[0, 0].get_legend_handles_labels()
+    handles.append(Line2D([], [], color=ZERO, linestyle='--', lw=1.3))
+    fig.legend(handles, [*names, 'HF-only GP reference (c, d)'], loc='upper center', ncol=3,
+               frameon=False, bbox_to_anchor=(0.56, 1), fontsize=9)
+    fig.subplots_adjust(left=0.155, right=0.98, top=0.885, bottom=0.082, wspace=0.15, hspace=0.49)
     fig.savefig(OUT / 'fig3_structural_epochs.pdf')
     plt.close(fig)
 

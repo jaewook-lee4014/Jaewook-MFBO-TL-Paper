@@ -1,6 +1,7 @@
-"""Paired coverage effects for Figure 3 and fingerprint diagnostics for Figure 5."""
+"""Paired structural-coverage, neural training and molecular fingerprint analyses."""
 import csv
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -9,7 +10,7 @@ import pandas as pd
 from scipy.stats import spearmanr
 
 PAPER_RESULTS = Path(__file__).resolve().parents[1] / 'results_dd'
-EXPERIMENT = Path('/mnt/data/jaewook_mfbo/MFBO-TL-Paper')
+EXPERIMENT = Path(os.environ.get('MFBO_EXPERIMENT_ROOT', '/mnt/data/jaewook_mfbo/MFBO-TL-Paper'))
 CONFIRMATION = EXPERIMENT / 'experiments/censor_20261203'
 
 
@@ -60,6 +61,103 @@ def coverage_effects(allocation):
                                     n_seeds=sum(map(len, groups)), n_tied_optima=n_optima,
                                     holdout_minus_recorded=estimate, ci_lo=low, ci_hi=high))
     return pd.DataFrame(records)
+
+
+def common_window_area(trajectory, start, median_regret):
+    """Integrate the incumbent as a step function, retaining gains made before start."""
+    cost = trajectory.budget.to_numpy()
+    regret = trajectory.regret.to_numpy()
+    if (cost[0] > start or (np.diff(cost) < 0).any() or
+            not np.isfinite(regret).all() or (regret < 0).any()):
+        raise ValueError('Invalid regret trajectory or cost window')
+    change = (cost > start) & (cost < 30)
+    boundaries = np.r_[start, cost[change], 30.]
+    incumbent = np.minimum.accumulate(regret)
+    values = incumbent[np.searchsorted(cost, boundaries[:-1], side='right') - 1]
+    epsilon = max(0.01 * median_regret, 1e-9)
+    return np.diff(boundaries) @ np.log1p(values / epsilon) / (30 - start) / np.log1p(median_regret / epsilon)
+
+
+def hf_only_comparison(allocation):
+    """Match the five trajectories by candidate IDs and cost before scoring."""
+    confirm = pd.read_csv(CONFIRMATION / 'out/conf_epochs_7pools.csv')
+    existing = confirm.set_index(['pool', 'seed', 'arm', 'cond']).nauc_logreg
+    records, hf_paths = [], []
+    for task in sorted(confirm.pool.unique()):
+        target = benchmark_targets(task)
+        median = np.median(target - target.min())
+        held, _ = reference_group(task, allocation)
+        for seed_text, mask in sorted(allocation.items(), key=lambda item: int(item[0])):
+            seed = int(seed_text)
+            arms = [('hf_only', 'SFGP-UC', task)]
+            for model, arm in [('mfgp', 'GPb-UC'), ('nn', 'TLcv-f300-EI')]:
+                arms.extend([(model + '_recorded', arm, task), (model + '_holdout', arm, task + '@' + mask)])
+            trajectories, designs = {}, []
+            for key, arm, bench in arms:
+                directory = CONFIRMATION / 'results' / arm
+                name = f'{bench}_s{seed}.csv'
+                picks = pd.read_csv(directory / ('picks_' + name))
+                summary = pd.read_csv(directory / ('summary_' + name)).iloc[0]
+                designs.append(tuple(picks.loc[picks.fid == 'H0', 'idx']))
+                if summary.budget_used < 30 or (key == 'hf_only' and (summary.n_lf != 0 or summary.n_hf < 30)):
+                    raise ValueError(f'Incomplete run: {arm} {name}')
+                trajectories[key] = pd.read_csv(directory / ('traj_' + name))
+                if key == 'hf_only':
+                    fallbacks = int(summary.fit_failed_at)
+                    selections = picks.loc[picks.fid == 'H', ['budget', 'idx']]
+                    path = trajectories[key][['budget', 'regret']].merge(selections, on='budget', how='left',
+                                                                        validate='one_to_one')
+                    if path.idx.iloc[1:].isna().any() or path.budget.iloc[0] != 2:
+                        raise ValueError(f'Missing high-fidelity decision: {name}')
+                    path = path.assign(task=task, seed=seed, candidate=path.idx.astype('Int64'))
+                    hf_paths.append(path[['task', 'seed', 'budget', 'candidate', 'regret']])
+            if len(set(designs)) != 1 or len(designs[0]) != 2:
+                raise ValueError(f'Different initial high-fidelity candidates: {task} {seed}')
+            start = max(t.budget.iloc[0] for t in trajectories.values())
+            areas = {key: common_window_area(t, start, median) for key, t in trajectories.items()}
+            for model, arm in [('mfgp', 'GPb-UC'), ('nn', 'TLcv-f300-EI')]:
+                for condition, label in [('clean', 'recorded'), ('mixed', 'holdout')]:
+                    if not np.isclose(areas[model + '_' + label], existing.loc[(task, seed, arm, condition)],
+                                      rtol=0, atol=1e-8):
+                        raise ValueError(f'Common-window check failed: {task} {arm} {seed} {condition}')
+            records.append(dict(task=task, seed=seed, mask=mask, optimum_group='withheld' if held[mask] else 'retained',
+                                initial_hf_1=designs[0][0], initial_hf_2=designs[0][1], start_cost=start,
+                                hf_fit_fallbacks=fallbacks, **areas))
+    data = pd.DataFrame(records)
+    if len(data) != 280 or not data.groupby('task').seed.nunique().eq(40).all():
+        raise ValueError('Expected 40 unique confirmation seeds on each of seven tasks')
+    rng = np.random.default_rng(20261209)
+    contrasts = []
+    for (task, group), block in data.groupby(['task', 'optimum_group']):
+        for model, name in [('mfgp', 'MFGP'), ('nn', 'NN-BLR (300 steps)')]:
+            for condition in ['recorded', 'holdout']:
+                differences = block[model + '_' + condition] - block.hf_only
+                groups = [g.to_numpy() for _, g in differences.groupby(block['mask'])]
+                if len(groups) != 3:
+                    raise ValueError(f'Expected three structural masks: {task} {group}')
+                value, low, high = interval(groups, rng)
+                contrasts.append(dict(task=task, optimum_group=group, model=name, condition=condition,
+                                      n_seeds=block.seed.nunique(), n_task_seed_pairs=len(block),
+                                      mf_minus_hf=value, ci_lo=low, ci_hi=high))
+
+    # The same seed defines a design on each task. Resample these seeds jointly
+    # within each mask, averaging the three mask means per task and then tasks.
+    for group, block in data.groupby('optimum_group'):
+        for model, name in [('mfgp', 'MFGP'), ('nn', 'NN-BLR (300 steps)')]:
+            for condition in ['recorded', 'holdout']:
+                effects = block.assign(delta=block[model + '_' + condition] - block.hf_only)
+                draws = np.zeros(4000)
+                estimate = 0.
+                for _, same_mask in effects.groupby('mask'):
+                    by_seed = same_mask.groupby('seed').delta.sum()
+                    estimate += by_seed.mean()
+                    draws += rng.choice(by_seed, size=(len(draws), len(by_seed))).mean(axis=1)
+                weight = 3 * data.task.nunique()
+                low, high = np.quantile(draws / weight, [0.025, 0.975])
+                contrasts.append(dict(task='Seven-task mean', optimum_group=group, model=name, condition=condition,
+                                      n_seeds=block.seed.nunique(), n_task_seed_pairs=len(block), mf_minus_hf=estimate / weight,
+                                      ci_lo=low, ci_hi=high))
+    return data, pd.DataFrame(contrasts), pd.concat(hf_paths, ignore_index=True)
 
 
 def training_effects(allocation):
@@ -167,6 +265,11 @@ if __name__ == '__main__':
     sys.path.insert(0, str(CONFIRMATION))
     allocation = json.loads((CONFIRMATION / 'lfcache_conf/alloc.json').read_text())
     coverage_effects(allocation).to_csv(PAPER_RESULTS / 'outline_coverage_effects.csv', index=False)
+    hf_runs, hf_contrasts, hf_paths = hf_only_comparison(allocation)
+    hf_runs.to_csv(PAPER_RESULTS / 'structural_hf_only_runs.csv', index=False)
+    hf_contrasts.to_csv(PAPER_RESULTS / 'structural_hf_only_contrasts.csv', index=False)
+    hf_paths.to_csv(PAPER_RESULTS / 'structural_hf_only_trajectories.csv.gz', index=False,
+                    compression={'method': 'gzip', 'mtime': 0})
     fingerprint_diagnostics().to_csv(PAPER_RESULTS / 'outline_fingerprint_diagnostics.csv', index=False)
     fixed500_runs(allocation).to_csv(PAPER_RESULTS / 'outline_500_runs.csv', index=False)
     training_effects(allocation).to_csv(PAPER_RESULTS / 'outline_training_effects.csv', index=False)
