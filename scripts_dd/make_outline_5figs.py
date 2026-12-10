@@ -274,7 +274,7 @@ def make_fig2():
 
 
 # =============================================================================
-# Figure 3: within-surrogate regret change after replacement and the matched HF-only reference.
+# Figure 3: regret against the matched HF-only GP (a, b) and within-surrogate regret change after replacement (c, d).
 # =============================================================================
 def make_fig3():
     effects = pd.read_csv(DD / 'outline_coverage_effects.csv')
@@ -283,15 +283,15 @@ def make_fig3():
     positions = np.arange(len(tasks))
     models = [('MFGP', RUST, '^', -0.14), ('NN-BLR (300 steps)', TEAL, 'o', 0.14)]
     fig, axes = plt.subplots(2, 2, figsize=(9.3, 6.45), sharex='row', sharey=True)
-    datasets = [(effects, 'holdout_minus_recorded', 'Regret, replaced minus recorded'),
-                (controls[controls.condition == 'holdout'], 'mf_minus_hf', 'Regret, MFBO minus HF-only GP')]
+    datasets = [(controls[controls.condition == 'holdout'], 'mf_minus_hf', 'Regret, MFBO minus HF-only GP'),
+                (effects, 'holdout_minus_recorded', 'Regret, replaced minus recorded')]
     for row, (data, metric, xlabel) in enumerate(datasets):
         lo = min(0, np.floor(data.ci_lo.min() * 5) / 5)
         hi = max(0, np.ceil(data.ci_hi.max() * 5) / 5)
         for col, group in enumerate(['retained', 'withheld']):
             ax = axes[row, col]
             style_ax(ax)
-            ax.axvline(0, color=ZERO, ls='-' if row == 0 else '--', linewidth=1.3)
+            ax.axvline(0, color=ZERO, ls='--' if row == 0 else '-', linewidth=1.3)
             subset = data[data.optimum_group == group]
             for model, colour, marker, offset in models:
                 rows = subset[subset.model == model].set_index('task').loc[tasks]
@@ -311,7 +311,7 @@ def make_fig3():
     axes[1, 0].tick_params(axis='y', labelsize=9)
     handles, names = axes[0, 0].get_legend_handles_labels()
     handles.append(Line2D([], [], color=ZERO, linestyle='--', lw=1.3))
-    fig.legend(handles, [*names, 'HF-only GP (c, d)'], loc='upper center', ncol=3,
+    fig.legend(handles, [*names, 'HF-only GP (a, b)'], loc='upper center', ncol=3,
                frameon=False, bbox_to_anchor=(0.56, 1), fontsize=9)
     fig.subplots_adjust(left=0.155, right=0.98, top=0.885, bottom=0.082, wspace=0.15, hspace=0.49)
     fig.savefig(OUT / 'fig3_structural_epochs.pdf')

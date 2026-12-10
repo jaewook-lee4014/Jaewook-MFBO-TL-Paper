@@ -36,4 +36,7 @@ rsc.org still refused automated fetches on 2026-12-10, so the items above remain
 
 - Order changed to Introduction, Methods, Results, Discussion, Conclusions, following Borg et al., Digital Discovery 2, 327 (2023), a benchmark study in this journal with separate Discussion and Conclusions.
 - Topical subsection headings, "Fig." in text and captions, "Supplementary Information (SI)" with "Fig. S1" and "Table S1", heading "Data availability", abstract of 250 words.
-- Still to do at template conversion: reference list in RSC style from a .bib file (all authors, abbreviated journals), table of contents entry, archive DOI for data and code.
+- The benchmark table moved from the SI to the main text as Table 1 (objective, high- and low-fidelity source, size, cost ratio, evaluation counts). The SI now holds Note S1, Tables S1 and S2 and Fig. S1.
+- Fig. 3 shows the comparison with the high-fidelity-only GP in panels a and b and the regret increase in panels c and d, so the text cites the panels in order.
+- Decided on 2026-12-10: before submission, archive the data and plotting scripts at Zenodo and give the DOI in Data availability. The statement keeps the GitHub links until the DOI exists. Open before the deposit: the licence of the archive (the objective pairs derive from third-party datasets, so their licences need checking), and whether the experiment runners are included.
+- Still to do at template conversion: reference list in RSC style from a .bib file (all authors, abbreviated journals), table of contents entry.
