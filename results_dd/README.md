@@ -24,4 +24,20 @@ For Supplementary Information Fig. S1 (`outline_dd_figures/fig5_robustness.pdf`)
 
 HOPV15 uses 240 of 350 source entries. The molecular and electronic-input filters in [the loader](../reproducibility/snapshot/benchmarks/hopv15.py) reproduce every archived objective pair from [the source CSV mirror](https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/hopv.tar.gz). Of the retained rows, 194 use the optical gap and 46 use the electrochemical gap. The source study describes the original 350 compounds. [Lopez et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC5037972/)
 
+## Sources of the benchmark values
+
+`benchmark_objectives.npz` holds objective values derived from the datasets below. The licence column gives what each source showed on 2026-12-10. "Not stated" means that the record carries no licence.
+
+| Benchmark | Values taken from | Licence shown by the source |
+| --- | --- | --- |
+| COFs, FreeSolv, Polarizability | chem-MFBO, the code and data of Sabanza-Gil et al. ([archive](https://doi.org/10.5281/zenodo.15269205), [repository](https://github.com/atinary-technologies/chem-MFBO)) | Archive CC BY 4.0, repository MIT |
+| COFs, upstream | [Gantzler et al.](https://github.com/SimonEnsemble/multi-fidelity-BO-of-COFs-for-Xe-Kr-seps) | Not stated |
+| FreeSolv, upstream | [FreeSolv database](https://github.com/MobleyLab/FreeSolv) | CC BY 4.0 |
+| Polarizability, upstream | [Alexandria library](https://doi.org/10.5281/zenodo.1004711) | CC BY 4.0 |
+| HOPV15 | [HOPV15 dataset](https://doi.org/10.6084/m9.figshare.1610063) of Lopez et al., read from the CSV mirror named above | Not stated in the dataset record |
+| Matbench-Gap | matminer datasets `matbench_expt_gap` (Supporting Information of Zhuo et al.) and `matbench_mp_gap` (Materials Project) | Publisher's terms for the Supporting Information, Materials Project terms of use |
+| ExptGap-PBE | matminer datasets `expt_gap` (Supporting Information of Zhuo et al.) and `mp_nostruct_20181018` (Materials Project) | As for Matbench-Gap |
+| JARVIS-MBJ | matminer dataset `jarvis_dft_3d` (JARVIS-DFT, NIST) | NIST terms of use: work of US Government employees, not subject to copyright in the United States |
+| Elastic-CHGNet, Elastic-SevenNet, Elastic-MatterSim | High fidelity from the matminer dataset `matbench_log_gvrh` (Materials Project, de Jong et al.). Low fidelity computed for this study with CHGNet, SevenNet and MatterSim | Materials Project terms of use. Model code: CHGNet modified BSD, SevenNet MIT, MatterSim MIT |
+
 Supplementary Note S1, Tables S1–S3 and Fig. S1 are distributed as [source](../tables_dd/dd_support.tex) and [PDF](../tables_dd/dd_support.pdf). The historical extraction scripts read the original search archive. The files above support figure regeneration and analysis of the saved scores. The full experiment runners and all raw multi-fidelity query logs are outside this snapshot.
