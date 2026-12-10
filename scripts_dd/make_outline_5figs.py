@@ -31,6 +31,9 @@ SPINE = '#A5B1B7'
 GRID = '#E0E6E9'
 LIGHT = '#9AA9B2'
 
+# Display names for the two subgroups of the replacement experiment (data files keep 'withheld').
+GROUP_LABEL = {'retained': 'retained', 'withheld': 'replaced'}
+
 plt.rcParams.update({
     'font.family': 'DejaVu Sans',
     'pdf.fonttype': 42,
@@ -53,7 +56,7 @@ def style_ax(ax, grid_axis='x'):
 
 
 # =============================================================================
-# Figure 1: [EXTENDED EXISTING] (a) Global R2 vs MFBO gain regime map;
+# Figure 1: [EXTENDED EXISTING] (a) Overall R2 vs MFBO gain regime map;
 #           (b) 10-benchmark forest plot (NN-BLR & MFGP minus HF-only GP)
 # =============================================================================
 def make_fig1():
@@ -76,7 +79,7 @@ def make_fig1():
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.35), gridspec_kw={'width_ratios': [1.02, 1.15]})
 
-    # --- Panel a: Global R2 vs MFBO gain over HF-only GP ---
+    # --- Panel a: Overall R2 vs MFBO gain over HF-only GP ---
     style_ax(ax1, 'both')
     ax1.axhline(0.0, color=ZERO, linewidth=1.1, zorder=2)
     ax1.axvline(0.8, color=OCHRE, linewidth=1.15, linestyle='--', zorder=2)
@@ -121,14 +124,14 @@ def make_fig1():
 
     ax1.set_xlim(-0.04, 1.05)
     ax1.set_ylim(-0.31, 0.39)
-    ax1.set_xlabel('Global LF–HF squared correlation ($R^2$)', fontsize=8.8, color=INK, labelpad=6)
+    ax1.set_xlabel('Overall LF–HF squared correlation ($R^2$)', fontsize=8.8, color=INK, labelpad=6)
     ax1.set_ylabel('Attainment gain over HF-only GP', fontsize=8.8, color=INK, labelpad=6)
     ax1.tick_params(labelsize=8.0, colors=TICK, length=0, pad=5)
-    ax1.set_title('a   Global $R^2$ vs multi-fidelity gain', loc='left', fontsize=9.8, fontweight='bold', color=INK, pad=26)
+    ax1.set_title('a   Overall $R^2$ vs MFBO gain', loc='left', fontsize=9.8, fontweight='bold', color=INK, pad=26)
 
     # Legend cleanly above panel a (no overlap with HOPV15!)
     h_a = [
-        Line2D([0], [0], marker='o', color='none', markerfacecolor=INK, markeredgecolor=INK, markersize=5.0, label='Top-ten sets overlap'),
+        Line2D([0], [0], marker='o', color='none', markerfacecolor=INK, markeredgecolor=INK, markersize=5.0, label='Top-ten lists overlap'),
         Line2D([0], [0], marker='o', color='none', markerfacecolor='white', markeredgecolor=INK, markeredgewidth=1.3, markersize=5.0, label='No top-ten overlap'),
     ]
     ax1.legend(handles=h_a, loc='lower left', bbox_to_anchor=(-0.02, 1.005), ncol=2, frameon=False,
@@ -166,7 +169,7 @@ def make_fig1():
     for s in ('top', 'right', 'left'):
         ax2.spines[s].set_visible(False)
     ax2.spines['bottom'].set_color(SPINE)
-    ax2.set_title('b   Search outcomes by task (cost ratio, top-ten overlap)', loc='left', fontsize=9.8, fontweight='bold', color=INK, pad=26)
+    ax2.set_title('b   Outcomes by benchmark (cost ratio, top-ten overlap)', loc='left', fontsize=9.8, fontweight='bold', color=INK, pad=26)
 
     h_b = [
         Line2D([0], [0], marker='o', color='none', markerfacecolor=TEAL, markeredgecolor=TEAL, markersize=5.5, label='NN-BLR'),
@@ -184,9 +187,9 @@ def make_fig1():
 
 
 # =============================================================================
-# Figure 2: [NEW PROPOSAL] Why high global correlation fails near the optimum
-#           (a) JARVIS-MBJ recorded DFT ($R^2=0.86$, opt LF rank 1,481/3,672)
-#           (b) FreeSolv structural-holdout RF emulator (actual two-group mask h01)
+# Figure 2: [NEW PROPOSAL] Why high overall correlation fails near the optimum
+#           (a) JARVIS-MBJ recorded values ($R^2=0.86$, opt LF rank 1,481/3,672)
+#           (b) FreeSolv with two structural groups replaced by forest predictions (groups 0 and 1)
 # =============================================================================
 def make_fig2():
     with np.load(DD / 'benchmark_objectives.npz') as candidates:
@@ -224,11 +227,11 @@ def make_fig2():
              fontsize=8.1, color=INK, va='top', bbox=dict(boxstyle='round,pad=0.3', facecolor='white', edgecolor=GRID, alpha=0.92))
     ax1.set_xlabel('Low-fidelity objective $|E_g^{\\mathrm{OptB88vdW}} - 1.4\\,\\mathrm{eV}|$ (eV)', fontsize=8.4, color=INK, labelpad=6)
     ax1.set_ylabel('High-fidelity objective $|E_g^{\\mathrm{TBmBJ}} - 1.4\\,\\mathrm{eV}|$ (eV)', fontsize=8.4, color=INK, labelpad=6)
-    ax1.set_title('a   JARVIS-MBJ: recorded calculations', loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=10)
+    ax1.set_title('a   JARVIS-MBJ: recorded values', loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=10)
     ax1.tick_params(labelsize=8.0, colors=TICK, length=0, pad=5)
     ax1.legend(loc='upper right', frameon=True, facecolor='white', edgecolor=GRID, fontsize=7.6, labelcolor=INK)
 
-    # --- Panel b: FreeSolv structural holdout (group containing optimum withheld) ---
+    # --- Panel b: FreeSolv with two groups replaced (pair containing the optimum) ---
     io_f = int(yh_f.argmin())
     # Objectives equal minus the physical hydration free energy.
     hf_dg = -yh_f
@@ -241,7 +244,7 @@ def make_fig2():
 
     style_ax(ax2, 'both')
     ax2.scatter(lf_dg[~m_held], hf_dg[~m_held], s=14, color='#7D94A2', alpha=0.45, edgecolor='none', label=f'Retained (recorded, $n={(~m_held).sum()}$)', zorder=2)
-    ax2.scatter(lf_dg[m_held], hf_dg[m_held], s=20, color=RUST, alpha=0.68, edgecolor='white', linewidth=0.3, label=f'Withheld (predicted, $n={m_held.sum()}$, $R^2={r2_held:.2f}$)', zorder=3)
+    ax2.scatter(lf_dg[m_held], hf_dg[m_held], s=20, color=RUST, alpha=0.68, edgecolor='white', linewidth=0.3, label=f'Replaced (predicted, $n={m_held.sum()}$, $R^2={r2_held:.2f}$)', zorder=3)
     ax2.scatter(lf_dg[io_f], hf_dg[io_f], marker='*', s=150, color='#9E1F14', edgecolor='white', linewidth=0.6, zorder=5, label='HF optimum')
     lo_v, hi_v = min(lf_dg.min(), hf_dg.min()) - 1, max(lf_dg.max(), hf_dg.max()) + 1
     ax2.plot([lo_v, hi_v], [lo_v, hi_v], color=SPINE, linestyle=':', linewidth=1.0, zorder=1)
@@ -255,12 +258,12 @@ def make_fig2():
         bbox=dict(boxstyle='round,pad=0.3', facecolor='white', edgecolor='#9E1F14', alpha=0.95, lw=0.8),
         zorder=6,
     )
-    ax2.text(0.04, 0.94, f'All {len(yh_f)} molecules\nSpearman $\\rho_s = {sp_all:.2f}$\nHeld-out $R^2$: ${r2_recorded:.2f} \\rightarrow {r2_held:.2f}$',
+    ax2.text(0.04, 0.94, f'All {len(yh_f)} molecules\nSpearman $\\rho_s = {sp_all:.2f}$\nReplaced groups $R^2$: ${r2_recorded:.2f} \\rightarrow {r2_held:.2f}$',
              transform=ax2.transAxes, fontsize=7.9, color=INK, va='top',
              bbox=dict(boxstyle='round,pad=0.3', facecolor='white', edgecolor=GRID, alpha=0.9))
     ax2.set_xlabel('Low-fidelity $\\Delta G_{\\mathrm{hyd}}$ (kcal mol$^{-1}$)', fontsize=8.4, color=INK, labelpad=6)
     ax2.set_ylabel('Experimental high-fidelity $\\Delta G_{\\mathrm{hyd}}$ (kcal mol$^{-1}$)', fontsize=8.4, color=INK, labelpad=6)
-    ax2.set_title('b   FreeSolv: two groups withheld', loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=10)
+    ax2.set_title('b   FreeSolv: two groups replaced', loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=10)
     ax2.tick_params(labelsize=8.0, colors=TICK, length=0, pad=5)
     ax2.legend(loc='lower right', frameon=True, facecolor='white', edgecolor=GRID, fontsize=7.2, labelcolor=INK)
 
@@ -271,7 +274,7 @@ def make_fig2():
 
 
 # =============================================================================
-# Figure 3: within-model coverage penalties and the matched HF-only reference.
+# Figure 3: within-surrogate regret change after replacement and the matched HF-only reference.
 # =============================================================================
 def make_fig3():
     effects = pd.read_csv(DD / 'outline_coverage_effects.csv')
@@ -280,8 +283,8 @@ def make_fig3():
     positions = np.arange(len(tasks))
     models = [('MFGP', RUST, '^', -0.14), ('NN-BLR (300 steps)', TEAL, 'o', 0.14)]
     fig, axes = plt.subplots(2, 2, figsize=(9.3, 6.45), sharex='row', sharey=True)
-    datasets = [(effects, 'holdout_minus_recorded', 'Holdout minus recorded'),
-                (controls[controls.condition == 'holdout'], 'mf_minus_hf', 'Holdout minus HF-only GP')]
+    datasets = [(effects, 'holdout_minus_recorded', 'Regret, replaced minus recorded'),
+                (controls[controls.condition == 'holdout'], 'mf_minus_hf', 'Regret, MFBO minus HF-only GP')]
     for row, (data, metric, xlabel) in enumerate(datasets):
         lo = min(0, np.floor(data.ci_lo.min() * 5) / 5)
         hi = max(0, np.ceil(data.ci_hi.max() * 5) / 5)
@@ -297,7 +300,7 @@ def make_fig3():
                             fmt=marker, color=colour, markersize=5.3, capsize=2,
                             linewidth=1.2, label=model, zorder=3)
             letter = 'abcd'[row * 2 + col]
-            ax.set_title(f'{letter}   Optimum group {group}', loc='left', fontsize=10.5,
+            ax.set_title(f"{letter}   Optimum's group {GROUP_LABEL[group]}", loc='left', fontsize=10.5,
                          color=INK, fontweight='bold', pad=6)
             ax.set_xlabel(xlabel, fontsize=9, color=INK)
             ax.set_xlim(lo - 0.025, hi + 0.025)
@@ -308,7 +311,7 @@ def make_fig3():
     axes[1, 0].tick_params(axis='y', labelsize=9)
     handles, names = axes[0, 0].get_legend_handles_labels()
     handles.append(Line2D([], [], color=ZERO, linestyle='--', lw=1.3))
-    fig.legend(handles, [*names, 'HF-only GP reference (c, d)'], loc='upper center', ncol=3,
+    fig.legend(handles, [*names, 'HF-only GP (c, d)'], loc='upper center', ncol=3,
                frameon=False, bbox_to_anchor=(0.56, 1), fontsize=9)
     fig.subplots_adjust(left=0.155, right=0.98, top=0.885, bottom=0.082, wspace=0.15, hspace=0.49)
     fig.savefig(OUT / 'fig3_structural_epochs.pdf')
@@ -316,7 +319,7 @@ def make_fig3():
 
 
 # =============================================================================
-# Figure 4: paired training-length comparison and optimum-group interaction.
+# Figure 4: paired training-length comparison and its interaction with the optimum's group.
 # =============================================================================
 def make_fig4():
     effects = pd.read_csv(DD / 'outline_training_effects.csv')
@@ -330,16 +333,16 @@ def make_fig4():
     ax1.axhline(6.75, color=SPINE, linewidth=0.9)
     direct = effects[effects.reference == '300 steps']
     for condition, label, colour, marker, offset in [
-        ('clean', 'Recorded data', SLATE_B, 's', -0.15),
-        ('mixed', 'Structural holdout', TEAL, 'o', 0.15),
+        ('clean', 'Recorded values', SLATE_B, 's', -0.15),
+        ('mixed', 'Two groups replaced', TEAL, 'o', 0.15),
     ]:
         data = direct[direct.condition == condition].set_index('task').loc[tasks]
         value = data.difference.to_numpy()
         ax1.errorbar(value, positions + offset, xerr=[value - data.ci_lo, data.ci_hi - value],
                      fmt=marker, color=colour, capsize=2.5, linewidth=1.25, markersize=5, label=label)
-    ax1.set_yticks(positions, tasks, fontsize=8.6)
+    ax1.set_yticks(positions, [*tasks[:-1], 'Seven-benchmark mean'], fontsize=8.6)
     ax1.set_ylim(8.1, -0.6)
-    ax1.set_xlabel('500 minus 300 steps (log-regret AUC)', fontsize=9)
+    ax1.set_xlabel('Regret, 500 minus 300 steps', fontsize=9)
     ax1.set_title('a   Effect of extending neural training', loc='left', fontsize=10,
                   color=INK, fontweight='bold', pad=63)
     ax1.legend(loc='lower left', bbox_to_anchor=(0, 1.015), ncol=2, fontsize=7.9,
@@ -357,12 +360,12 @@ def make_fig4():
         value = data.difference.to_numpy()
         ax2.errorbar(steps, value, yerr=[value - data.ci_lo, data.ci_hi - value],
                      fmt=marker + line, color=colour, markerfacecolor='white' if group == 'retained' else colour,
-                     markersize=4.8, capsize=2, linewidth=1.3, elinewidth=0.9, label=f'{task}, {group}')
+                     markersize=4.8, capsize=2, linewidth=1.3, elinewidth=0.9, label=f'{task}, {GROUP_LABEL[group]}')
     ax2.set_xticks(steps)
     ax2.set_xlim(3, 527)
-    ax2.set_xlabel('Fixed low-fidelity training steps', fontsize=9)
-    ax2.set_ylabel('NN-BLR minus MFGP (log-regret AUC)', fontsize=8.8)
-    ax2.set_title('b   Training length and optimum-group coverage', loc='left',
+    ax2.set_xlabel('Neural training steps', fontsize=9)
+    ax2.set_ylabel('Regret, NN-BLR minus MFGP', fontsize=8.8)
+    ax2.set_title("b   Training length and the optimum's group", loc='left',
                   fontsize=10, color=INK, fontweight='bold', pad=63)
     ax2.legend(loc='lower left', bbox_to_anchor=(-0.025, 1.015), ncol=2, frameon=False,
                fontsize=7.7, handlelength=1.6, columnspacing=0.9, handletextpad=0.45)
@@ -448,11 +451,11 @@ def make_fig5():
     h_rows = [
         ('HOPV15', 'HOPV15 (full, N=240)'),
         ('HOPV15-far', 'Optimum removed (N=239)'),
-        ('HOPV15-sub80-1', '80% sub-pool 1 (lacks opt)'),
-        ('HOPV15-sub80-2', '80% sub-pool 2 (has opt)'),
-        ('HOPV15-sub80-3', '80% sub-pool 3 (has opt)'),
-        ('HOPV15-sub80-4', '80% sub-pool 4 (has opt)'),
-        ('HOPV15-sub80-5', '80% sub-pool 5 (has opt)'),
+        ('HOPV15-sub80-1', '80% subset 1 (lacks opt)'),
+        ('HOPV15-sub80-2', '80% subset 2 (has opt)'),
+        ('HOPV15-sub80-3', '80% subset 3 (has opt)'),
+        ('HOPV15-sub80-4', '80% subset 4 (has opt)'),
+        ('HOPV15-sub80-5', '80% subset 5 (has opt)'),
     ]
     y = np.arange(len(h_rows))
     off = 0.16
@@ -474,7 +477,7 @@ def make_fig5():
     ax2.invert_yaxis()
     ax2.set_ylim(len(h_rows) - 0.35, -0.65)
     ax2.set_xlim(-0.44, 0.28)
-    ax2.set_xlabel('Attainment difference (MF minus HF-only GP)', fontsize=8.5, color=INK, labelpad=6)
+    ax2.set_xlabel('Attainment difference (MFBO minus HF-only GP)', fontsize=8.5, color=INK, labelpad=6)
     for s in ('top', 'right', 'left'):
         ax2.spines[s].set_visible(False)
     ax2.spines['bottom'].set_color(SPINE)

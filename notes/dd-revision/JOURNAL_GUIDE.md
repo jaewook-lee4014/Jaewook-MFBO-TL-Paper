@@ -18,3 +18,22 @@ rsc.org pages returned HTTP 403 to automated fetches. Items marked [S] are searc
 ## Review and submission
 - Transparent peer review is an RSC-wide opt-in option [S]; Digital Discovery's anonymity model not confirmed.
 - Cover letter: state the importance; preferred and non-preferred referees go in the submission system; disclose the earlier rejection and why the paper fits Digital Discovery [S].
+
+## Format of published articles (checked 2026-12-10)
+
+rsc.org still refused automated fetches on 2026-12-10, so the items above remain unconfirmed. The counts below come from the full-text XML of 145 Digital Discovery research articles (2022 to 2026) in PubMed Central. They describe what the journal prints, not what the author guide requires.
+
+- Section order: a separate Methods-type section comes before Results in 81 articles, after Results in 23 and is absent in 32. The most common order is Introduction, Methods, Results (often "Results and discussion"), Conclusions. A Conclusions section is present in 92%.
+- Subsection headings are topical noun phrases (median four words). Sentence-style headings appear in 8%.
+- Abstract: one paragraph, median 174 words. Fifteen of 145 exceed 250 words. No article prints keywords.
+- Figures are cited as "Fig. 1" in running text and captions in all 91 recent articles checked.
+- Supplementary material is called "Supplementary Information (SI)" in 62 of 96 recent articles, "ESI" in six and "Supporting Information" in three. Items are cited as "Fig. S1" and "Table S1".
+- The data statement is headed "Data availability" in 134 articles and "Data and code availability" in seven. Statements usually give a GitHub address and a Zenodo DOI.
+- Reference lists give all authors, abbreviated journal names and, in about half of the articles, the article title.
+- Medians per article: six figures, one table, 59 references, 6,231 words of body text and 852 words of Introduction.
+
+## Applied to 원고_dd.tex on 2026-12-10
+
+- Order changed to Introduction, Methods, Results, Discussion, Conclusions, following Borg et al., Digital Discovery 2, 327 (2023), a benchmark study in this journal with separate Discussion and Conclusions.
+- Topical subsection headings, "Fig." in text and captions, "Supplementary Information (SI)" with "Fig. S1" and "Table S1", heading "Data availability", abstract of 250 words.
+- Still to do at template conversion: reference list in RSC style from a .bib file (all authors, abbreviated journals), table of contents entry, archive DOI for data and code.
