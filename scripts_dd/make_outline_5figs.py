@@ -188,7 +188,7 @@ def make_fig1():
 
 # =============================================================================
 # Figure 2: [NEW PROPOSAL] Why high overall correlation fails near the optimum
-#           (a) JARVIS-MBJ recorded values ($R^2=0.86$, opt LF rank 1,481/3,672)
+#           (a) JARVIS-MBJ original values ($R^2=0.86$, opt LF rank 1,481/3,672)
 #           (b) FreeSolv with two structural groups replaced by forest predictions (groups 0 and 1)
 # =============================================================================
 def make_fig2():
@@ -227,7 +227,7 @@ def make_fig2():
              fontsize=8.1, color=INK, va='top', bbox=dict(boxstyle='round,pad=0.3', facecolor='white', edgecolor=GRID, alpha=0.92))
     ax1.set_xlabel('Low-fidelity objective $|E_g^{\\mathrm{OptB88vdW}} - 1.4\\,\\mathrm{eV}|$ (eV)', fontsize=8.4, color=INK, labelpad=6)
     ax1.set_ylabel('High-fidelity objective $|E_g^{\\mathrm{TBmBJ}} - 1.4\\,\\mathrm{eV}|$ (eV)', fontsize=8.4, color=INK, labelpad=6)
-    ax1.set_title('a   JARVIS-MBJ: recorded values', loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=10)
+    ax1.set_title('a   JARVIS-MBJ: original values', loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=10)
     ax1.tick_params(labelsize=8.0, colors=TICK, length=0, pad=5)
     ax1.legend(loc='upper right', frameon=True, facecolor='white', edgecolor=GRID, fontsize=7.6, labelcolor=INK)
 
@@ -243,7 +243,7 @@ def make_fig2():
     new_rank = int((pred < pred[io_f]).sum()) + 1
 
     style_ax(ax2, 'both')
-    ax2.scatter(lf_dg[~m_held], hf_dg[~m_held], s=14, color='#7D94A2', alpha=0.45, edgecolor='none', label=f'Retained (recorded, $n={(~m_held).sum()}$)', zorder=2)
+    ax2.scatter(lf_dg[~m_held], hf_dg[~m_held], s=14, color='#7D94A2', alpha=0.45, edgecolor='none', label=f'Retained (original, $n={(~m_held).sum()}$)', zorder=2)
     ax2.scatter(lf_dg[m_held], hf_dg[m_held], s=20, color=RUST, alpha=0.68, edgecolor='white', linewidth=0.3, label=f'Replaced (predicted, $n={m_held.sum()}$, $R^2={r2_held:.2f}$)', zorder=3)
     ax2.scatter(lf_dg[io_f], hf_dg[io_f], marker='*', s=150, color='#9E1F14', edgecolor='white', linewidth=0.6, zorder=5, label='HF optimum')
     lo_v, hi_v = min(lf_dg.min(), hf_dg.min()) - 1, max(lf_dg.max(), hf_dg.max()) + 1
@@ -284,7 +284,7 @@ def make_fig3():
     models = [('MFGP', RUST, '^', -0.14), ('NN-BLR (300 steps)', TEAL, 'o', 0.14)]
     fig, axes = plt.subplots(2, 2, figsize=(9.3, 6.45), sharex='row', sharey=True)
     datasets = [(controls[controls.condition == 'holdout'], 'mf_minus_hf', 'Regret, MFBO minus HF-only GP'),
-                (effects, 'holdout_minus_recorded', 'Regret, replaced minus recorded')]
+                (effects, 'holdout_minus_recorded', 'Regret, replaced minus original')]
     for row, (data, metric, xlabel) in enumerate(datasets):
         lo = min(0, np.floor(data.ci_lo.min() * 5) / 5)
         hi = max(0, np.ceil(data.ci_hi.max() * 5) / 5)
@@ -333,7 +333,7 @@ def make_fig4():
     ax1.axhline(6.75, color=SPINE, linewidth=0.9)
     direct = effects[effects.reference == '300 steps']
     for condition, label, colour, marker, offset in [
-        ('clean', 'Recorded values', SLATE_B, 's', -0.15),
+        ('clean', 'Original values', SLATE_B, 's', -0.15),
         ('mixed', 'Two groups replaced', TEAL, 'o', 0.15),
     ]:
         data = direct[direct.condition == condition].set_index('task').loc[tasks]
@@ -434,7 +434,7 @@ def make_fig5():
     diagnostic = diagnostic.loc[[name for _, name in fp_pools]]
     style_ax(ax_signal, 'y')
     for offset, column, label, colour in [
-        (-0.17, 'spearman_lf_hf', 'Recorded LF', OCHRE),
+        (-0.17, 'spearman_lf_hf', 'LF value', OCHRE),
         (0.17, 'spearman_neighbour_hf', 'Nearest neighbour HF', TEAL),
     ]:
         ax_signal.bar(x + offset, diagnostic[column], width=0.32, color=colour, label=label)
