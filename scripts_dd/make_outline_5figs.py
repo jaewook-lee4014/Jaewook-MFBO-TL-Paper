@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Generate the 5 manuscript-outline figures for Digital Discovery directly from verified results."""
+"""Draw the four main figures and Fig. S1 from the data tables in results_dd/.
+
+MFBO searches in Figs 1, 3 and 4 select every evaluation by expected improvement. Fig. S1 keeps the searches
+that selected high-fidelity evaluations by the lowest predicted mean (see Fig. S2 for the two rules).
+"""
 import csv
 import warnings
 from pathlib import Path
@@ -33,6 +37,15 @@ LIGHT = '#9AA9B2'
 
 # Display names for the two subgroups of the replacement experiment (data files keep 'withheld').
 GROUP_LABEL = {'retained': 'retained', 'withheld': 'replaced'}
+# Labels of the searches as run: expected improvement at both fidelities.
+NN1, GP1, NN2, GP2 = 'TLb-EI-HFEI', 'GPb-UC-HFEI', 'TLcv-f300-HFEI', 'GPb-UC-HFEI'
+
+
+def first_contrasts():
+    """Attainment differences from the HF-only GP in the first experiment."""
+    table = pd.read_csv(DD / 'suite_first.csv')
+    table = table[(table.metric == 'attainment') & (table.b == 'SFGP-UC')]
+    return {(r.task, r.a): (r['diff'], r.lo, r.hi) for _, r in table.iterrows()}
 
 plt.rcParams.update({
     'font.family': 'DejaVu Sans',
@@ -60,15 +73,8 @@ def style_ax(ax, grid_axis='x'):
 #           (b) 10-benchmark forest plot (NN-BLR & MFGP minus HF-only GP)
 # =============================================================================
 def make_fig1():
-    pools_meta = {r['pool']: r for r in csv.DictReader(open(DD / 'dd2_pools.csv'))}
-    paired = {}
-    for r in csv.DictReader(open(DD / 'dd2_paired.csv')):
-        if r['metric'] != 'att_common':
-            continue
-        if r['a'] == 'SFGP-UC' and r['b'] == 'RandomHF':
-            paired[(r['pool'], 'RandomHF')] = (-float(r['diff']), -float(r['hi']), -float(r['lo']))
-        if r['b'] == 'SFGP-UC' and r['a'] in ('TLb', 'GPb-UC'):
-            paired[(r['pool'], r['a'])] = (float(r['diff']), float(r['lo']), float(r['hi']))
+    pools_meta = {r['task']: r for r in csv.DictReader(open(DD / 'suite_benchmarks.csv'))}
+    paired = first_contrasts()
 
     POOLS = [
         'COFs', 'Elastic-CHGNet', 'Elastic-MatterSim', 'Elastic-SevenNet',
@@ -88,23 +94,23 @@ def make_fig1():
     # Plot both MFGP and NN-BLR connected by thin vertical segment for each pool
     # Label placement carefully tuned for zero overlap
     label_pos = {
-        'Polarizability': (0.945, 0.055, 'right', 'center'),
-        'COFs': (0.942, 0.135, 'right', 'bottom'),
-        'FreeSolv': (0.822, 0.224, 'left', 'bottom'),
+        'Polarizability': (0.945, 0.048, 'right', 'center'),
+        'COFs': (0.935, 0.118, 'right', 'center'),
+        'FreeSolv': (0.850, 0.200, 'right', 'bottom'),
         'Elastic-MatterSim': (0.765, 0.340, 'right', 'center'),
-        'JARVIS-MBJ': (0.780, -0.205, 'right', 'center'),
-        'Matbench-Gap': (0.478, 0.275, 'left', 'center'),
-        'ExptGap-PBE': (0.432, 0.060, 'left', 'center'),
-        'Elastic-SevenNet': (0.435, 0.190, 'left', 'bottom'),
-        'Elastic-CHGNet': (0.270, 0.220, 'right', 'bottom'),
-        'HOPV15': (0.045, -0.252, 'left', 'center'),
+        'JARVIS-MBJ': (0.835, -0.270, 'right', 'center'),
+        'Matbench-Gap': (0.482, 0.180, 'left', 'center'),
+        'ExptGap-PBE': (0.430, 0.062, 'left', 'center'),
+        'Elastic-SevenNet': (0.420, 0.243, 'left', 'bottom'),
+        'Elastic-CHGNet': (0.270, 0.190, 'right', 'center'),
+        'HOPV15': (0.045, -0.060, 'left', 'center'),
     }
 
     for p in POOLS:
         r2 = float(pools_meta[p]['r2'])
         overlap = int(pools_meta[p]['top10_overlap_ties'])
-        d_nn = paired[(p, 'TLb')][0]
-        d_gp = paired[(p, 'GPb-UC')][0]
+        d_nn = paired[(p, NN1)][0]
+        d_gp = paired[(p, GP1)][0]
 
         ax1.plot([r2, r2], [d_gp, d_nn], color='#B5C2C9', linewidth=1.0, zorder=2)
         if overlap:
@@ -123,11 +129,11 @@ def make_fig1():
         ax1.text(lx, ly, short_lbl, fontsize=7.3, color=INK, ha=ha, va=va, linespacing=1.12)
 
     ax1.set_xlim(-0.04, 1.05)
-    ax1.set_ylim(-0.31, 0.39)
+    ax1.set_ylim(-0.33, 0.39)
     ax1.set_xlabel('Overall LF–HF squared correlation ($R^2$)', fontsize=8.8, color=INK, labelpad=6)
     ax1.set_ylabel('Attainment gain over HF-only GP', fontsize=8.8, color=INK, labelpad=6)
     ax1.tick_params(labelsize=8.0, colors=TICK, length=0, pad=5)
-    ax1.set_title('a   Overall $R^2$ vs MFBO gain', loc='left', fontsize=9.8, fontweight='bold', color=INK, pad=26)
+    ax1.set_title('a   Overall $R^2$ and MFBO gain', loc='left', fontsize=9.8, fontweight='bold', color=INK, pad=26)
 
     # Legend cleanly above panel a (no overlap with HOPV15!)
     h_a = [
@@ -141,8 +147,8 @@ def make_fig1():
     y = np.arange(len(POOLS))
     off = 0.24
     for idx, p in enumerate(POOLS):
-        d_nn, lo_nn, hi_nn = paired[(p, 'TLb')]
-        d_gp, lo_gp, hi_gp = paired[(p, 'GPb-UC')]
+        d_nn, lo_nn, hi_nn = paired[(p, NN1)]
+        d_gp, lo_gp, hi_gp = paired[(p, GP1)]
         ax2.errorbar(d_nn, idx - off, xerr=[[d_nn - lo_nn], [hi_nn - d_nn]],
                      fmt='o', color=TEAL, ecolor=TEAL, elinewidth=1.2, capsize=2.5, capthick=1.0, markersize=5.2, zorder=3)
         ax2.errorbar(d_gp, idx, xerr=[[d_gp - lo_gp], [hi_gp - d_gp]],
@@ -189,14 +195,14 @@ def make_fig1():
 # =============================================================================
 # Figure 2: [NEW PROPOSAL] Why high overall correlation fails near the optimum
 #           (a) JARVIS-MBJ original values ($R^2=0.86$, opt LF rank 1,481/3,672)
-#           (b) FreeSolv with two structural groups replaced by forest predictions (groups 0 and 1)
+#           (b) FreeSolv with two structural groups replaced by forest predictions (groups 0 and 3)
 # =============================================================================
 def make_fig2():
     with np.load(DD / 'benchmark_objectives.npz') as candidates:
         yl_j, yh_j = candidates['JARVIS-MBJ'].T
         yl_f, yh_f = candidates['FreeSolv'].T
-        m_held = candidates['freesolv_h01_mask']
-        pred = candidates['freesolv_h01_lf']
+        m_held = candidates['freesolv_h03_mask']
+        pred = candidates['freesolv_h03_lf']
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 4.0))
 
@@ -233,9 +239,9 @@ def make_fig2():
 
     # --- Panel b: FreeSolv with two groups replaced (pair containing the optimum) ---
     io_f = int(yh_f.argmin())
-    # Objectives equal minus the physical hydration free energy.
-    hf_dg = -yh_f
-    lf_dg = -pred
+    # The objective is the hydration free energy, which is minimised.
+    hf_dg = yh_f
+    lf_dg = pred
     sp_all = spearmanr(pred, yh_f).statistic
     r2_recorded = np.corrcoef(yl_f[m_held], yh_f[m_held])[0, 1] ** 2
     recorded_rank = 1 + np.sum(yl_f < yl_f[io_f])
@@ -252,20 +258,20 @@ def make_fig2():
     ax2.set_ylim(-27.0, 5.5)
     ax2.annotate(
         f'HF optimum ({hf_dg[io_f]:+.2f} kcal mol$^{{-1}}$)\nLF rank {recorded_rank} $\\rightarrow$ {new_rank} / {len(yh_f)}',
-        xy=(lf_dg[io_f], hf_dg[io_f]), xytext=(-25.5, -7.2),
+        xy=(lf_dg[io_f], hf_dg[io_f]), xytext=(-25.6, -21.6),
         fontsize=7.7, color='#9E1F14', fontweight='bold',
-        arrowprops=dict(arrowstyle='->', color='#9E1F14', lw=1.15, connectionstyle='arc3,rad=-0.18'),
+        arrowprops=dict(arrowstyle='->', color='#9E1F14', lw=1.15, connectionstyle='arc3,rad=0.18'),
         bbox=dict(boxstyle='round,pad=0.3', facecolor='white', edgecolor='#9E1F14', alpha=0.95, lw=0.8),
         zorder=6,
     )
-    ax2.text(0.04, 0.94, f'All {len(yh_f)} molecules\nSpearman $\\rho_s = {sp_all:.2f}$\nReplaced groups $R^2$: ${r2_recorded:.2f} \\rightarrow {r2_held:.2f}$',
-             transform=ax2.transAxes, fontsize=7.9, color=INK, va='top',
+    ax2.text(0.03, 0.58, f'All {len(yh_f)} molecules\nSpearman $\\rho_s = {sp_all:.2f}$\nReplaced groups $R^2$: ${r2_recorded:.2f} \\rightarrow {r2_held:.2f}$',
+             transform=ax2.transAxes, fontsize=7.9, color=INK, va='center', ha='left',
              bbox=dict(boxstyle='round,pad=0.3', facecolor='white', edgecolor=GRID, alpha=0.9))
     ax2.set_xlabel('Low-fidelity $\\Delta G_{\\mathrm{hyd}}$ (kcal mol$^{-1}$)', fontsize=8.4, color=INK, labelpad=6)
     ax2.set_ylabel('Experimental high-fidelity $\\Delta G_{\\mathrm{hyd}}$ (kcal mol$^{-1}$)', fontsize=8.4, color=INK, labelpad=6)
     ax2.set_title('b   FreeSolv: two groups replaced', loc='left', fontsize=9.6, fontweight='bold', color=INK, pad=10)
     ax2.tick_params(labelsize=8.0, colors=TICK, length=0, pad=5)
-    ax2.legend(loc='lower right', frameon=True, facecolor='white', edgecolor=GRID, fontsize=7.2, labelcolor=INK)
+    ax2.legend(loc='upper left', frameon=True, facecolor='white', edgecolor=GRID, fontsize=7.2, labelcolor=INK)
 
     fig.subplots_adjust(left=0.075, right=0.985, top=0.89, bottom=0.15, wspace=0.26)
     fig.savefig(OUT / 'fig2_misranking.pdf')
@@ -277,15 +283,18 @@ def make_fig2():
 # Figure 3: regret against the matched HF-only GP (a, b) and within-surrogate regret change after replacement (c, d).
 # =============================================================================
 def make_fig3():
-    effects = pd.read_csv(DD / 'outline_coverage_effects.csv')
-    controls = pd.read_csv(DD / 'structural_hf_only_contrasts.csv')
+    table = pd.read_csv(DD / 'suite_second.csv')
+    table = table[table.a.isin([GP2, NN2]) & (table.a_cond == 'mixed')]
+    table['model'] = table.a.map({GP2: 'MFGP', NN2: 'NN-BLR (300 steps)'})
+    table = table.rename(columns={'lo': 'ci_lo', 'hi': 'ci_hi'})
     tasks = ['COFs', 'Polarizability', 'FreeSolv', 'Matbench-Gap', 'Elastic-MatterSim', 'JARVIS-MBJ', 'HOPV15']
     positions = np.arange(len(tasks))
     models = [('MFGP', RUST, '^', -0.14), ('NN-BLR (300 steps)', TEAL, 'o', 0.14)]
     fig, axes = plt.subplots(2, 2, figsize=(9.3, 6.45), sharex='row', sharey=True)
-    datasets = [(controls[controls.condition == 'holdout'], 'mf_minus_hf', 'Regret, MFBO minus HF-only GP'),
-                (effects, 'holdout_minus_recorded', 'Regret, replaced minus original')]
+    datasets = [(table[table.b == 'SFGP-UC'], 'diff', 'Regret, MFBO minus HF-only GP'),
+                (table[(table.b == table.a) & (table.b_cond == 'clean')], 'diff', 'Regret, replaced minus original')]
     for row, (data, metric, xlabel) in enumerate(datasets):
+        data = data[data.task.isin(tasks) & data.optimum_group.isin(['retained', 'withheld'])]
         lo = min(0, np.floor(data.ci_lo.min() * 5) / 5)
         hi = max(0, np.ceil(data.ci_hi.max() * 5) / 5)
         for col, group in enumerate(['retained', 'withheld']):
@@ -322,21 +331,21 @@ def make_fig3():
 # Figure 4: paired training-length comparison and its interaction with the optimum's group.
 # =============================================================================
 def make_fig4():
-    effects = pd.read_csv(DD / 'outline_training_effects.csv')
+    table = pd.read_csv(DD / 'suite_second.csv').rename(columns={'diff': 'difference', 'lo': 'ci_lo', 'hi': 'ci_hi'})
     tasks = ['COFs', 'Polarizability', 'FreeSolv', 'Matbench-Gap', 'Elastic-MatterSim',
-             'JARVIS-MBJ', 'HOPV15', 'Seven-task mean']
+             'JARVIS-MBJ', 'HOPV15', 'Seven-benchmark mean']
     positions = np.array([0, 1, 2, 3, 4, 5, 6, 7.5])
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.9),
                                     gridspec_kw={'width_ratios': [1.0, 1.08]})
     style_ax(ax1)
     ax1.axvline(0, color=ZERO, linewidth=1.1)
     ax1.axhline(6.75, color=SPINE, linewidth=0.9)
-    direct = effects[effects.reference == '300 steps']
+    direct = table[(table.a == 'TLcv-f500-HFEI') & (table.b == 'TLcv-f300-HFEI') & (table.optimum_group == 'all')]
     for condition, label, colour, marker, offset in [
         ('clean', 'Original values', SLATE_B, 's', -0.15),
         ('mixed', 'Two groups replaced', TEAL, 'o', 0.15),
     ]:
-        data = direct[direct.condition == condition].set_index('task').loc[tasks]
+        data = direct[direct.a_cond == condition].set_index('task').loc[tasks]
         value = data.difference.to_numpy()
         ax1.errorbar(value, positions + offset, xerr=[value - data.ci_lo, data.ci_hi - value],
                      fmt=marker, color=colour, capsize=2.5, linewidth=1.25, markersize=5, label=label)
@@ -351,9 +360,10 @@ def make_fig4():
     style_ax(ax2, 'both')
     ax2.axhline(0, color=ZERO, linewidth=1.1)
     curves = [('COFs', 'withheld', TEAL, 'o', '-'), ('COFs', 'retained', TEAL, 'o', '--'),
-              ('Polarizability', 'withheld', SLATE_B, 's', '-'),
+              ('FreeSolv', 'withheld', SLATE_B, 's', '-'),
               ('Matbench-Gap', 'withheld', OCHRE, 'D', '-'), ('HOPV15', 'withheld', RUST, '^', '-')]
-    subgroup = effects[(effects.condition == 'mixed') & (effects.reference == 'MFGP')]
+    subgroup = table[(table.a_cond == 'mixed') & (table.b == GP2) & (table.b_cond == 'mixed') & table.a.str.startswith('TLcv')]
+    subgroup = subgroup.assign(steps=subgroup.a.str.extract(r'f(\d+)-')[0].astype(int))
     steps = [30, 100, 300, 500]
     for task, group, colour, marker, line in curves:
         data = subgroup[(subgroup.task == task) & (subgroup.optimum_group == group)].set_index('steps').loc[steps]
@@ -369,7 +379,7 @@ def make_fig4():
                   fontsize=10, color=INK, fontweight='bold', pad=63)
     ax2.legend(loc='lower left', bbox_to_anchor=(-0.025, 1.015), ncol=2, frameon=False,
                fontsize=7.7, handlelength=1.6, columnspacing=0.9, handletextpad=0.45)
-    fig.subplots_adjust(left=0.145, right=0.98, top=0.76, bottom=0.13, wspace=0.25)
+    fig.subplots_adjust(left=0.16, right=0.98, top=0.76, bottom=0.13, wspace=0.25)
     fig.savefig(OUT / 'fig4_opt_holdout_tradeoff.pdf')
     plt.close(fig)
 
@@ -380,12 +390,14 @@ def make_fig4():
 # =============================================================================
 def make_fig5():
     seed_df = pd.read_csv(DD / 'dd2_seed.csv')
+    scores = pd.read_csv(DD / 'suite_scores.csv.gz', keep_default_na=False, na_values=[''])
+    freesolv = scores[(scores.experiment == 'first') & (scores.task == 'FreeSolv-FPi')]
+    seed_df = pd.concat([seed_df, pd.DataFrame(dict(pool='FreeSolv-FPi', family='fingerprint', arm=freesolv.arm,
+                                                    seed=freesolv.seed, att_common=freesolv.attainment))])
     paired = {}
     for r in csv.DictReader(open(DD / 'dd2_paired.csv')):
         if r['metric'] != 'att_common':
             continue
-        if r['a'] == 'SFGP-UC' and r['b'] == 'RandomHF':
-            paired[(r['pool'], 'RandomHF')] = (-float(r['diff']), -float(r['hi']), -float(r['lo']))
         if r['b'] == 'SFGP-UC' and r['a'] in ('TLb', 'GPb-UC'):
             paired[(r['pool'], r['a'])] = (float(r['diff']), float(r['lo']), float(r['hi']))
 
