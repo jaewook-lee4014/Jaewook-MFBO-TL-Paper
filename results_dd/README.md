@@ -9,7 +9,7 @@ python scripts_dd/make_si_figs.py
 python scripts_dd/make_suite_tables.py
 ```
 
-`python scripts_dd/make_toc_graphic.py` draws the table of contents graphic from `suite_benchmarks.csv`, `suite_first.csv` and `suite_second.csv`. It writes `outline_dd_figures/toc_graphic.pdf`, `.png` and `.tif` (8 cm × 4 cm, the image files at 600 dpi), needs Pillow in addition, and stops if a count or direction shown on the graphic no longer follows from these tables.
+`python scripts_dd/make_toc_graphic.py` draws the table of contents graphic from `suite_benchmarks.csv` and `suite_first.csv`. It writes `outline_dd_figures/toc_graphic.pdf`, `.png` and `.tif` (8 cm × 4 cm, the image files at 600 dpi), needs Pillow in addition, and counts each benchmark–surrogate pair ahead only when both control contrasts have a positive lower interval bound.
 
 `scripts_dd/extract_suite_scores.py` produced `suite_scores.csv.gz` and `freesolv_replaced_lf.csv.gz` from the raw query logs. It needs the experiment checkout (set `MFBO_EXPERIMENTS` to its path) and is kept for provenance.
 
