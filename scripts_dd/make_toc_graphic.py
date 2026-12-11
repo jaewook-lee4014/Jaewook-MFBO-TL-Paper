@@ -67,14 +67,14 @@ def draw(path_stem):
         return x
 
     # ---- searches compared at equal cost ----
-    bar_x, bar_w, bar_h = 3.0, 38.0, 7.0
+    bar_x, bar_w, bar_h = 3.0, 34.5, 7.0
     for y, halves in [(105.2, [(LOW, 'low', INK), (HIGH, 'high', 'white')]), (95.6, [(HIGH, 'high', 'white')])]:
         w = bar_w / len(halves)
         for i, (fill, label, ink) in enumerate(halves):
             ax.add_patch(Rectangle((bar_x + i * w, y - bar_h / 2), w, bar_h, facecolor=fill, edgecolor='none'))
             text(bar_x + (i + 0.5) * w, y, label, size=5.0, color=ink, ha='center')
-    ends = [run(46, 105.2, [('MFBO', dict(size=6.3, weight='bold')), ('with neural (NN-BLR) · GP (MFGP) ·', {}), ('4 additional GPs', dict(color=SOFT))], [3.0, 2.0, 0]),
-            run(46, 95.6, [('Controls', dict(size=6.3, weight='bold')), ('high-fidelity-only GP · random sampling', {})], [3.0, 0])]
+    ends = [run(42.5, 105.2, [('MFBO', dict(size=6.3, weight='bold')), ('with neural (NN-BLR) · GP (MFGP) ·', {}), ('4 additional GPs', dict(color=SOFT))], [3.0, 2.0, 0]),
+            run(42.5, 95.6, [('Controls', dict(size=6.3, weight='bold')), ('high-fidelity-only GP · random high-fidelity sampling', {})], [3.0, 0])]
     assert max(ends) < W - 3, ends
     text(bar_x, 87.2, f'equal cost · {f["seeds"]} paired seeds · {f["benchmarks"][0]} benchmarks of molecules and materials', size=5.5, color=SOFT)
     split = 98.5                                             # x of the rule between the two experiments
