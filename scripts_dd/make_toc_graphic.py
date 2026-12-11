@@ -117,8 +117,8 @@ def draw(path_stem):
             ax.add_patch(Rectangle((left + i * width / 2, 58), width / 2, 11,
                                    facecolor=colour, edgecolor="white", lw=0.45))
             text(left + (i + 0.5) * width / 2, 63.5, name, 7.4, color="white", bold=True)
-        text(108, 46, "HF-only controls", 7.7, bold=True)
-        text(108, 32.5, "GP · random\nhigh-fidelity sampling", 7.15)
+        text(108, 46, "Single-fidelity BO", 7.7, bold=True)
+        text(108, 32.5, "and random\nhigh-fidelity sampling", 7.15)
         ax.add_patch(Rectangle((left, 11), width, 11, facecolor=HIGH, lw=0))
         text(108, 16.5, "HF", 7.4, color="white", bold=True)
 

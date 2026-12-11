@@ -73,7 +73,7 @@ WIDTH, SMALL, LABEL, TITLE = 6.3, 7.0, 7.4, 8.0
 # Columns of Fig. 1c, and the rule that selected their high-fidelity evaluations (first column, last column, label).
 FIG1_COLUMNS = [(NN1, 'NN-BLR'), (GP1, 'MFGP'), ('TLb-EI', 'NN-BLR'), ('GPb-UC', 'MFGP'),
                 ('AR1', 'Linear AR'), ('SV-fix', 'Sparse'), ('DKL-fix', 'Deep kernel'), ('NARGP', 'Nonlinear AR')]
-FIG1_GROUPS = [(0, 1, 'EI'), (2, 7, 'lowest mean')]
+FIG1_GROUPS = [(0, 1, 'EI'), (2, 7, 'greedy')]
 
 
 def inch_axes(fig, x0, x1, top, bottom):
@@ -243,16 +243,16 @@ def make_fig1():
     inch_text(fig, np.mean(x_r2) + 0.1, base, 'Overall $R^2$', ha='center', va='bottom', fontsize=LABEL)
     inch_text(fig, np.mean(x_sq) + 0.06, base, 'Shared top-ten\ncandidates', ha='center', va='bottom', fontsize=LABEL, linespacing=1.1)
     inch_text(fig, (x_gp[0] + x_rd[1]) / 2, base - 0.125, 'Attainment gain over', ha='center', va='bottom', fontsize=LABEL)
-    inch_text(fig, np.mean(x_gp), base, 'HF-only GP', ha='center', va='bottom', fontsize=LABEL)
+    inch_text(fig, np.mean(x_gp), base, 'SFBO', ha='center', va='bottom', fontsize=LABEL)
     inch_text(fig, np.mean(x_rd), base, 'random HF sampling', ha='center', va='bottom', fontsize=LABEL)
     marks = [Line2D([], [], marker='o', color=TEAL, lw=0.9, markersize=3.3, label='NN-BLR'),
              Line2D([], [], marker='^', color=RUST, lw=0.9, markersize=3.6, label='MFGP')]
     fig.legend(handles=marks, loc='center', ncol=2, frameon=False, fontsize=SMALL, handlelength=1.5, columnspacing=1.4,
                handletextpad=0.5, borderaxespad=0, bbox_to_anchor=((x_gp[0] + x_rd[1]) / 2 / w, 1 - 0.47 / h), labelcolor=INK)
-    tiles = [Patch(facecolor=BOTH, label='outperformed both controls'), Patch(facecolor=ONE, label='one control only'),
+    tiles = [Patch(facecolor=BOTH, label='outperformed both baselines'), Patch(facecolor=ONE, label='one baseline only'),
              Patch(facecolor=NEITHER, edgecolor=SPINE, linewidth=0.5, label='neither'),
              Line2D([], [], marker='s', color='none', markerfacecolor=TRAIL, markeredgecolor='none', markersize=6.2,
-                    label='trailed a control (×)')]
+                    label='trailed a baseline (×)')]
     if not_run:
         tiles.append(Line2D([], [], color=ZERO, lw=0.9, label='not run'))
     fig.legend(handles=tiles, loc='lower right', ncol=len(tiles), frameon=False, fontsize=SMALL, handlelength=1.1,
@@ -399,7 +399,7 @@ def make_fig3():
         ax.set_xlim(low, high)
         ticks = [x for x in (-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6) if low <= x <= high]
         ax.set_xticks(ticks, [f'{x:g}'.replace('-', '−') for x in ticks])
-        ax.set_xlabel('Regret, MFBO minus HF-only GP', fontsize=LABEL, color=INK, labelpad=2)
+        ax.set_xlabel('Regret, MFBO minus SFBO', fontsize=LABEL, color=INK, labelpad=2)
         ax.axhline(len(tasks) - 0.25, color=SPINE, lw=0.6)
         ax.text(low / 2, -0.72, '← MFBO better', fontsize=SMALL, va='center', ha='center', color=ZERO)
         ax.text(high / 2, -0.72, 'worse →', fontsize=SMALL, va='center', ha='center', color=ZERO)
@@ -440,7 +440,7 @@ def make_fig3():
                       label='original values'),
                Line2D([], [], marker='o', color=ZERO, lw=0, markersize=3.6, label='two groups replaced'),
                Line2D([], [], color=ZERO, lw=3.4, alpha=0.28, label='95% interval'),
-               Line2D([], [], marker='|', color=INK, lw=0, markersize=7, markeredgewidth=1.3, label='HF-only GP (c)')]
+               Line2D([], [], marker='|', color=INK, lw=0, markersize=7, markeredgewidth=1.3, label='SFBO (c)')]
     fig.legend(handles=handles, loc='lower center', ncol=6, frameon=False, fontsize=SMALL, handlelength=1.3, columnspacing=1.1,
                handletextpad=0.4, borderaxespad=0, bbox_to_anchor=(0.5, 0.05 / h), labelcolor=INK)
     fig.savefig(OUT / 'fig3_structural_epochs.pdf')
@@ -534,7 +534,7 @@ def make_fig5():
     fp_arms = [
         ('TLb', 'NN-BLR', TEAL),
         ('Tani-AR1', 'Autoregressive Tanimoto GP', RUST),
-        ('SFGP-Tani', 'HF-only Tanimoto GP', SLATE_B),
+        ('SFGP-Tani', 'SFBO (Tanimoto GP)', SLATE_B),
     ]
     x = np.arange(len(fp_pools))
     w = 0.24
@@ -610,7 +610,7 @@ def make_fig5():
     ax2.invert_yaxis()
     ax2.set_ylim(len(h_rows) - 0.35, -0.65)
     ax2.set_xlim(-0.44, 0.28)
-    ax2.set_xlabel('Attainment difference (MFBO minus HF-only GP)', fontsize=8.5, color=INK, labelpad=6)
+    ax2.set_xlabel('Attainment difference (MFBO minus SFBO)', fontsize=8.5, color=INK, labelpad=6)
     for s in ('top', 'right', 'left'):
         ax2.spines[s].set_visible(False)
     ax2.spines['bottom'].set_color(SPINE)

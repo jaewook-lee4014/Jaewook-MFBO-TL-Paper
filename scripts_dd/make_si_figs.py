@@ -79,21 +79,21 @@ def handle(label, colour, marker, filled):
 
 def fig_s2():
     fig, axes = plt.subplots(1, 3, figsize=(11.6, 4.6), gridspec_kw={'width_ratios': [1.12, 1, 1]})
-    styles = [('MFGP, EI', RUST, '^', True), ('MFGP, lowest mean', RUST, '^', False),
-              ('NN-BLR, EI', TEAL, 'o', True), ('NN-BLR, lowest mean', TEAL, 'o', False)]
+    styles = [('MFGP, EI', RUST, '^', True), ('MFGP, greedy', RUST, '^', False),
+              ('NN-BLR, EI', TEAL, 'o', True), ('NN-BLR, greedy', TEAL, 'o', False)]
     arms1 = ['GPb-UC-HFEI', 'GPb-UC', 'TLb-EI-HFEI', 'TLb-EI']
     forest(axes[0], TASKS10, [([first_row(t, a, 'attainment') for t in TASKS10], *s[1:]) for a, s in zip(arms1, styles)],
-           'a   First experiment', 'Attainment, MFBO minus HF-only GP')
+           'a   First experiment', 'Attainment, MFBO minus SFBO')
     arms2 = ['GPb-UC-HFEI', 'GPb-UC', 'TLcv-f300-HFEI', 'TLcv-f300-EI']
     for ax, group, letter in [(axes[1], 'retained', 'b'), (axes[2], 'withheld', 'c')]:
         forest(ax, TASKS7 + [MEAN7],
                [([second_row(t, a, 'mixed', group) for t in TASKS7 + [MEAN7]], *s[1:]) for a, s in zip(arms2, styles)],
                f"{letter}   Optimum's group {'retained' if group == 'retained' else 'replaced'}",
-               'Regret, MFBO minus HF-only GP', gap_before_last=True)
+               'Regret, MFBO minus SFBO', gap_before_last=True)
     axes[2].set_xlim(axes[1].get_xlim()[0], max(axes[1].get_xlim()[1], axes[2].get_xlim()[1]))
     axes[1].set_xlim(axes[2].get_xlim())
     fig.legend(handles=[handle(*s) for s in styles], loc='upper center', ncol=4, frameon=False, fontsize=8.2,
-               title='Surrogate and rule for high-fidelity evaluations', title_fontsize=8.2)
+               title='Surrogate and acquisition function for high-fidelity evaluations', title_fontsize=8.2)
     fig.subplots_adjust(left=0.105, right=0.99, top=0.80, bottom=0.11, wspace=0.62)
     fig.savefig(OUT / 'figS2_acquisition_rules.pdf')
     plt.close(fig)
@@ -101,7 +101,7 @@ def fig_s2():
 
 def fig_s3():
     fig, axes = plt.subplots(1, 3, figsize=(11.6, 4.6), gridspec_kw={'width_ratios': [1.1, 1, 0.72]})
-    styles = [('Preset schedule, EI', RUST, '^', True), ('MF-MES', SLATE, 's', True), ('MF-EI', OCHRE, 'D', True)]
+    styles = [('Fixed ratio, EI', RUST, '^', True), ('MF-MES', SLATE, 's', True), ('MF-EI', OCHRE, 'D', True)]
     arms = ['GPb-UC-HFEI', 'MFGP-MFMES', 'MFGP-MFEI']
 
     def clean(task, arm):
@@ -110,10 +110,10 @@ def fig_s3():
         return first_row(task, arm, 'log_regret_area')
 
     forest(axes[0], TASKS10, [([clean(t, a) for t in TASKS10], *s[1:]) for a, s in zip(arms, styles)],
-           'a   Original values', 'Regret, MFGP search minus HF-only GP')
+           'a   Original values', 'Regret, MFGP search minus SFBO')
     forest(axes[1], TASKS7 + [MEAN7],
            [([second_row(t, a, 'mixed', 'withheld') for t in TASKS7 + [MEAN7]], *s[1:]) for a, s in zip(arms, styles)],
-           "b   Optimum's group replaced", 'Regret, MFGP search minus HF-only GP', gap_before_last=True)
+           "b   Optimum's group replaced", 'Regret, MFGP search minus SFBO', gap_before_last=True)
     ax = axes[2]
     for side in ('top', 'right', 'left'):
         ax.spines[side].set_visible(False)
@@ -158,7 +158,7 @@ def fig_s4():
         ax.tick_params(labelsize=7.8, length=0, pad=4)
         ax.set_xlabel(r'Cost ratio $\rho$', fontsize=8.4, color=INK)
         ax.set_title(f'{letter}   {task}', loc='left', fontsize=9.4, fontweight='bold', color=INK, pad=8)
-    axes[0].set_ylabel('Regret, MFBO minus HF-only GP', fontsize=8.4, color=INK)
+    axes[0].set_ylabel('Regret, MFBO minus SFBO', fontsize=8.4, color=INK)
     handles = [handle('MFGP', RUST, '^', True), handle('NN-BLR (300 steps)', TEAL, 'o', True),
                Line2D([0], [0], color=OCHRE, linestyle='--', linewidth=1.1, label='Ratio of the main experiments')]
     fig.legend(handles=handles, loc='upper center', ncol=3, frameon=False, fontsize=8.2)
