@@ -1,6 +1,6 @@
 # Digital Discovery figure data
 
-From the repository root, run the following commands with NumPy, pandas, SciPy and Matplotlib installed. The first command recomputes every paired contrast quoted in the manuscript from the per-seed scores. The next two write the four main figures (`fig1` through `fig4`), Supplementary Information Fig. S1 (`fig5_robustness.pdf`) and Figs S2 to S5 (`figS2` through `figS5`) to `outline_dd_figures/`. The last writes the bodies of Tables S1 to S7 to `tables_dd/generated/`. None of these commands requires the experiment checkout.
+From the repository root, run the following commands with NumPy, pandas, SciPy and Matplotlib installed. The first command recomputes every paired contrast quoted in the manuscript from the per-seed scores. The next two write the four main figures (`fig1` through `fig4`), Supplementary Information Fig. S1 (`fig5_robustness.pdf`) and Figs S2 to S5 (`figS2` through `figS5`) to `outline_dd_figures/`. The last writes the bodies of Tables S1 to S7 to `tables_dd/generated/`. None of these commands requires the experiment checkout. The tables and figures in the repository were produced with Python 3.12.3, NumPy 2.0.2, pandas 2.3.3, SciPy 1.13.1 and Matplotlib 3.11.0. With another SciPy version the Wilcoxon p-values in `suite_first.csv` can differ by up to about 0.01 (0.02 after Holm adjustment), whereas the differences, intervals and counts are unchanged.
 
 ```sh
 python scripts_dd/analyze_suite.py
