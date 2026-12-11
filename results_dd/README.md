@@ -1,6 +1,6 @@
 # Digital Discovery figure data
 
-From the repository root, run the following commands with NumPy, pandas, SciPy and Matplotlib installed. The first command recomputes every paired contrast quoted in the manuscript from the per-seed scores. The next two write the four main figures (`fig1` through `fig4`), Supplementary Information Fig. S1 (`fig5_robustness.pdf`) and Figs S2 to S4 (`figS2` through `figS4`) to `outline_dd_figures/`. The last writes the bodies of Tables S1 to S7 to `tables_dd/generated/`. None of these commands requires the experiment checkout.
+From the repository root, run the following commands with NumPy, pandas, SciPy and Matplotlib installed. The first command recomputes every paired contrast quoted in the manuscript from the per-seed scores. The next two write the four main figures (`fig1` through `fig4`), Supplementary Information Fig. S1 (`fig5_robustness.pdf`) and Figs S2 to S5 (`figS2` through `figS5`) to `outline_dd_figures/`. The last writes the bodies of Tables S1 to S7 to `tables_dd/generated/`. None of these commands requires the experiment checkout.
 
 ```sh
 python scripts_dd/analyze_suite.py
@@ -47,4 +47,4 @@ HOPV15 uses 240 of 350 source entries. The molecular and electronic-input filter
 | JARVIS-MBJ | matminer dataset `jarvis_dft_3d` (JARVIS-DFT, NIST) | NIST terms of use: work of US Government employees, not subject to copyright in the United States |
 | Elastic-CHGNet, Elastic-SevenNet, Elastic-MatterSim | High fidelity from the matminer dataset `matbench_log_gvrh` (Materials Project, de Jong et al.). Low fidelity computed for this study with CHGNet, SevenNet and MatterSim | Materials Project terms of use. Model code: CHGNet modified BSD, SevenNet MIT, MatterSim MIT |
 
-Supplementary Note S1, Tables S1–S7 and Figs S1–S4 are distributed as [source](../tables_dd/dd_support.tex) and [PDF](../tables_dd/dd_support.pdf). The historical extraction scripts read the original search archive. The files above support figure regeneration and analysis of the saved scores. The full experiment runners and all raw multi-fidelity query logs are outside this snapshot.
+Supplementary Note S1, Tables S1–S7 and Figs S1–S5 are distributed as [source](../tables_dd/dd_support.tex) and [PDF](../tables_dd/dd_support.pdf). The historical extraction scripts read the original search archive. The files above support figure regeneration and analysis of the saved scores. The full experiment runners and all raw multi-fidelity query logs are outside this snapshot.

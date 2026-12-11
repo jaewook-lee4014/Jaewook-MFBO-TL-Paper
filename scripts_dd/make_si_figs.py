@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Draw Supplementary Figs S2-S4 from the contrast tables in results_dd/ (run analyze_suite.py first).
+"""Draw Supplementary Figs S2-S5 from the contrast tables in results_dd/ (run analyze_suite.py first).
 
   figS2_acquisition_rules.pdf  high-fidelity evaluations chosen by expected improvement or by the lowest predicted mean
   figS3_adaptive.pdf           searches that choose the fidelity of each evaluation
   figS4_cost_ratio.pdf         sweep over ten cost ratios on COFs, FreeSolv and Polarizability
+  figS5_replacement_increase.pdf  regret with two groups replaced minus regret on original values
 """
 from pathlib import Path
 
@@ -166,8 +167,26 @@ def fig_s4():
     plt.close(fig)
 
 
+def fig_s5():
+    fig, axes = plt.subplots(1, 2, figsize=(6.9, 4.0), sharex=True)
+    styles = [('MFGP', RUST, '^', True), ('NN-BLR (300 steps)', TEAL, 'o', True)]
+    arms = ['GPb-UC-HFEI', 'TLcv-f300-HFEI']
+    for ax, group, letter in [(axes[0], 'retained', 'a'), (axes[1], 'withheld', 'b')]:
+        forest(ax, TASKS7 + [MEAN7],
+               [([second_row(t, a, 'mixed', group, b=a) for t in TASKS7 + [MEAN7]], *s[1:]) for a, s in zip(arms, styles)],
+               f"{letter}   Optimum's group {'retained' if group == 'retained' else 'replaced'}",
+               '', gap_before_last=True)
+    axes[1].set_yticklabels([])
+    fig.legend(handles=[handle(*s) for s in styles], loc='upper center', ncol=2, frameon=False, fontsize=8.2)
+    fig.subplots_adjust(left=0.215, right=0.985, top=0.82, bottom=0.15, wspace=0.08)
+    fig.text(0.6, 0.035, 'Regret, two groups replaced minus original values', ha='center', fontsize=8.2, color=INK)
+    fig.savefig(OUT / 'figS5_replacement_increase.pdf')
+    plt.close(fig)
+
+
 if __name__ == '__main__':
     fig_s2()
     fig_s3()
     fig_s4()
-    print('Saved figS2_acquisition_rules.pdf, figS3_adaptive.pdf and figS4_cost_ratio.pdf')
+    fig_s5()
+    print('Saved figS2_acquisition_rules.pdf, figS3_adaptive.pdf, figS4_cost_ratio.pdf and figS5_replacement_increase.pdf')
