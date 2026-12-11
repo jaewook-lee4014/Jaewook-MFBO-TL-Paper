@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Draw the four main figures and Fig. S1 from the data tables in results_dd/.
+"""Draw the five main figures and Fig. S1 from the data tables in results_dd/.
 
-Figs 1 and 3 are drawn at their printed width of 6.3 in.
+Figs 1 (fig_structural_replacement.pdf), 2 (fig1_regime_hf.pdf) and 4 (fig3_structural_epochs.pdf) are drawn at
+their printed width of 6.3 in.
 
-MFBO searches in Figs 1, 3 and 4 select every evaluation by expected improvement. Fig. S1 keeps the searches
-that selected high-fidelity evaluations by the lowest predicted mean (see Fig. S2 for the two rules).
+MFBO searches in Figs 2, 4 and 5 select every evaluation by expected improvement. Fig. S1 keeps the searches
+that selected high-fidelity evaluations by greedy acquisition (see Fig. S2 for the two acquisition functions).
 """
 import csv
 import warnings
@@ -17,6 +18,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Rectangle
 import numpy as np
 import pandas as pd
+from scipy.cluster.hierarchy import linkage, leaves_list
 from scipy.stats import spearmanr
 
 warnings.filterwarnings('ignore')
@@ -119,8 +121,241 @@ def outcome(contrasts, arm, task):
 
 
 # =============================================================================
-# Figure 1: one row per benchmark. (a) overall R2 and top-ten overlap of the source, (b) attainment gain of the two
-#           primary surrogates over each control, (c) outcome of every surrogate against both controls
+# Figure 1 (Methods Section 2.3): structural-group partitioning and two-group LF replacement on COFs (N=608)
+# =============================================================================
+def make_fig_structural_replacement():
+    df = pd.read_csv(DD / 'cofs_structural_groups.csv.gz')
+    desc_cols = ['pore_diameter_A', 'void_fraction', 'surface_area_m2g', 'crystal_density',
+                 'B', 'O', 'C', 'H', 'Si', 'N', 'S', 'P', 'halogens', 'metals']
+    X = df[desc_cols].to_numpy(float)
+    Z = (X - X.mean(0)) / X.std(0)
+    L = linkage(Z, 'ward')
+    n = len(Z)
+    lab = df['group'].to_numpy(int)
+    yl = df['lf_original'].to_numpy(float)
+    yh = df['hf_original'].to_numpy(float)
+    io = int(yh.argmax())
+
+    leaf_ord = leaves_list(L)
+    leaf_pos = np.empty(n, dtype=float)
+    leaf_pos[leaf_ord] = np.arange(n) + 0.5
+
+    node_x = np.zeros(2 * n - 1)
+    node_y = np.zeros(2 * n - 1)
+    node_grp = [None] * (2 * n - 1)
+    for i in range(n):
+        node_x[i] = leaf_pos[i]
+        node_y[i] = 0.0
+        node_grp[i] = {int(lab[i])}
+    for idx, (c1, c2, dist, _) in enumerate(L):
+        c1, c2 = int(c1), int(c2)
+        nid = n + idx
+        node_x[nid] = 0.5 * (node_x[c1] + node_x[c2])
+        node_y[nid] = dist
+        node_grp[nid] = node_grp[c1] | node_grp[c2]
+
+    cut_h = 0.5 * (L[-80, 2] + L[-79, 2])
+    group_col = [SLATE_B, TEAL, OCHRE, RUST]
+    opt_red = '#9E1F14'
+    retained_col = '#7D94A2'
+    f_small, f_label = 6.8, 7.3
+
+    def style_panel_ax(ax, grid='both'):
+        for s in ('top', 'right'):
+            ax.spines[s].set_visible(False)
+        for s in ('left', 'bottom'):
+            ax.spines[s].set_color(SPINE)
+            ax.spines[s].set_linewidth(0.75)
+        if grid in ('x', 'both'):
+            ax.xaxis.grid(True, color=GRID, linewidth=0.6, zorder=0)
+        if grid in ('y', 'both'):
+            ax.yaxis.grid(True, color=GRID, linewidth=0.6, zorder=0)
+        ax.set_axisbelow(True)
+        ax.tick_params(labelsize=f_small, colors=TICK, width=0.6, length=2.5, pad=2)
+
+    def head(fig_obj, x, y, letter, title, subtitle):
+        inch_text(fig_obj, x, y, letter, fontsize=9.5, fontweight='bold', va='top', ha='left')
+        inch_text(fig_obj, x + 0.15, y + 0.012, title, fontsize=TITLE, fontweight='bold', va='top', ha='left')
+        inch_text(fig_obj, x + 0.15, y + 0.178, subtitle, fontsize=f_small, color=ZERO, va='top', ha='left')
+
+    fig = plt.figure(figsize=(WIDTH, 5.30))
+    y_t1, y_t2 = 0.05, 2.58
+    ax_a = inch_axes(fig, 0.50, 3.04, 0.46, 2.08)
+    ax_b = inch_axes(fig, 3.70, 6.23, 0.46, 2.08)
+    ax_c = inch_axes(fig, 0.08, 3.08, 3.00, 4.92)
+    ax_d = inch_axes(fig, 3.70, 6.23, 3.00, 4.92)
+
+    # --- Panel a: Ward dendrogram (80 fine clusters -> 4 equal-size groups) ---
+    head(fig, 0.08, y_t1, 'a', 'Ward clustering of descriptors', '80 fine clusters combined into four groups')
+    style_panel_ax(ax_a, grid='y')
+    ax_a.spines['bottom'].set_visible(False)
+    ax_a.spines['left'].set_bounds(0, 42.5)
+    for idx in range(len(L) - 79, len(L)):
+        c1, c2, dist, _ = L[idx]
+        c1, c2 = int(c1), int(c2)
+        x1, x2 = node_x[c1], node_x[c2]
+        y1, y2 = max(node_y[c1], cut_h), max(node_y[c2], cut_h)
+        g_union = node_grp[n + idx]
+        col = group_col[next(iter(g_union))] if len(g_union) == 1 else BAR
+        ax_a.plot([x1, x1, x2, x2], [y1, dist, dist, y2], color=col,
+                  lw=0.85 if len(g_union) == 1 else 0.72, zorder=3)
+    ax_a.axhline(cut_h, color=ZERO, ls=':', lw=0.8, zorder=2)
+
+    ordered_labs = lab[leaf_ord]
+    bounds = [0] + [int(i + 1) for i in np.where(np.diff(ordered_labs) != 0)[0]] + [n]
+    ax_a.text(0.5 * bounds[1], 1.9, '80 fine clusters', fontsize=5.8, color=ZERO, va='center', ha='center', zorder=4)
+    bar_y0, bar_h = -8.4, 7.6
+    for k in range(4):
+        x0, x1 = bounds[k], bounds[k + 1]
+        ax_a.add_patch(Rectangle((x0 + 2.0, bar_y0), (x1 - x0) - 4.0, bar_h,
+                                 facecolor=group_col[k], edgecolor='none', alpha=0.92, zorder=4))
+        ax_a.text(0.5 * (x0 + x1), bar_y0 + 0.5 * bar_h, f'G{k}\n({x1 - x0})',
+                  fontsize=6.1, fontweight='bold', color='white', ha='center', va='center', linespacing=1.12, zorder=5)
+        if k > 0:
+            ax_a.plot([x0, x0], [0, 42.5], color=INK, ls='--', lw=0.68, alpha=0.50, zorder=2)
+    opt_x = leaf_pos[io]
+    star_y = bar_y0 - 3.3
+    ax_a.scatter([opt_x], [star_y], marker='*', s=56, color=opt_red, edgecolor='white', lw=0.4, zorder=6, clip_on=False)
+    ax_a.annotate('HF optimum (G3)', xy=(opt_x - 7, star_y), xytext=(opt_x - 125, star_y),
+                  fontsize=6.2, color=opt_red, fontweight='bold', va='center', ha='right',
+                  arrowprops=dict(arrowstyle='->', color=opt_red, lw=0.75, shrinkA=2, shrinkB=2), annotation_clip=False)
+    ax_a.set_xlim(0, n)
+    ax_a.set_ylim(star_y - 2.6, 43.2)
+    ax_a.set_yticks([0, 10, 20, 30, 40])
+    ax_a.set_xticks([])
+    ax_a.set_ylabel('Ward linkage distance', fontsize=f_label, color=INK, labelpad=3)
+    ax_a.yaxis.set_label_coords(-0.155, 0.62)
+    ax_a.text(0.5, -0.055, '608 COFs in dendrogram order (14 descriptors)',
+              transform=ax_a.transAxes, fontsize=f_label, color=INK, ha='center', va='top')
+
+    # --- Panel b: Physical descriptor space (Pore diameter vs Crystal density) ---
+    head(fig, 3.26, y_t1, 'b', 'Groups in physical descriptor space', 'narrow-pore, dense frameworks cluster in G3')
+    style_panel_ax(ax_b, grid='both')
+    pore = df['pore_diameter_A'].to_numpy(float)
+    dens = df['crystal_density'].to_numpy(float)
+    for k in range(4):
+        m = lab == k
+        ax_b.scatter(pore[m], dens[m], s=10.5, color=group_col[k], alpha=0.68, edgecolors='none', zorder=2 + k * 0.15)
+    ax_b.scatter([pore[io]], [dens[io]], marker='*', s=92, color=opt_red, edgecolor='white', lw=0.55, zorder=6)
+    ax_b.annotate(f'HF optimum (G3)\n{pore[io]:.1f} Å, {dens[io]:,.0f} kg m$^{{-3}}$\nHF selectivity = {yh[io]:.1f}',
+                  xy=(pore[io] + 0.5, dens[io] + 15), xytext=(14.0, 1170),
+                  fontsize=6.1, color=opt_red, fontweight='bold', linespacing=1.18,
+                  arrowprops=dict(arrowstyle='->', color=opt_red, lw=0.85, connectionstyle='arc3,rad=0.14'),
+                  bbox=dict(boxstyle='round,pad=0.25', facecolor='white', edgecolor=opt_red, alpha=0.96, lw=0.65),
+                  zorder=7)
+    handles_b = [Line2D([], [], marker='o', ls='none', markersize=4.2, color=group_col[k],
+                        label=f'Group {k} ({(lab == k).sum()})') for k in range(4)]
+    ax_b.legend(handles=handles_b, loc='upper right', bbox_to_anchor=(1.01, 1.01), frameon=True,
+                facecolor='white', edgecolor=GRID, fontsize=6.0, handletextpad=0.35,
+                labelspacing=0.26, borderpad=0.35, labelcolor=INK)
+    ax_b.set_xlim(1.5, 59)
+    ax_b.set_ylim(50, 1690)
+    ax_b.set_xticks([10, 20, 30, 40, 50])
+    ax_b.set_yticks([400, 800, 1200, 1600])
+    ax_b.set_xlabel('Pore diameter (Å)', fontsize=f_label, color=INK, labelpad=2)
+    ax_b.set_ylabel('Crystal density (kg m$^{-3}$)', fontsize=f_label, color=INK, labelpad=2)
+
+    # --- Panel c: Pairwise two-group replacement matrix (all 6 pairs) ---
+    head(fig, 0.08, y_t2, 'c', 'Six replaced group pairs', 'RF trained on two retained groups predicts the other two')
+    ax_c.set_axis_off()
+    ax_c.set_xlim(0, 10.0)
+    ax_c.set_ylim(-0.35, 8.65)
+    ax_c.add_patch(Rectangle((0.0, 0.92), 9.95, 3.42, facecolor=BAND, edgecolor='none', zorder=0))
+
+    col_x = [2.94, 3.86, 4.78, 5.70]
+    for k, cx in enumerate(col_x):
+        ax_c.text(cx, 8.22, f'G{k}', fontsize=f_label, fontweight='bold', color=group_col[k], ha='center', va='center')
+    ax_c.text(col_x[3] + 0.34, 8.26, '★', fontsize=6.6, color=opt_red, ha='center', va='center')
+    ax_c.text(6.92, 8.22, 'Opt. LF', fontsize=f_small, fontweight='bold', color=INK, ha='center', va='center')
+    ax_c.text(8.38, 8.22, 'LF rank', fontsize=f_small, fontweight='bold', color=INK, ha='center', va='center')
+    ax_c.plot([0.05, 9.95], [7.84, 7.84], color=SPINE, lw=0.65)
+
+    ax_c.text(0.08, 7.46, "Optimum's group retained (3 pairs)", fontsize=6.4, fontweight='bold', color=TEAL, ha='left', va='center')
+    ax_c.text(0.08, 4.02, "Optimum's group replaced (3 pairs)", fontsize=6.4, fontweight='bold', color=RUST, ha='left', va='center')
+
+    pairs_info = [
+        ('h01', 'Groups 0 & 1', {0, 1}, 6.76, False),
+        ('h02', 'Groups 0 & 2', {0, 2}, 5.92, False),
+        ('h12', 'Groups 1 & 2', {1, 2}, 5.08, False),
+        ('h03', 'Groups 0 & 3', {0, 3}, 3.16, True),
+        ('h13', 'Groups 1 & 3', {1, 3}, 2.26, True),
+        ('h23', 'Groups 2 & 3', {2, 3}, 1.38, True),
+    ]
+    cell_w, cell_h = 0.76, 0.56
+    for pkey, plab, rset, yy, opt_rep in pairs_info:
+        pred = df[pkey].to_numpy(float)
+        rk = int((pred > pred[io]).sum()) + 1
+        opt_lf = pred[io]
+        is_ex = (pkey == 'h03')
+        if is_ex:
+            ax_c.add_patch(Rectangle((0.02, yy - 0.37), 9.91, 0.74, facecolor='white', edgecolor=RUST, lw=0.8, zorder=1))
+            ax_c.add_patch(Rectangle((0.02, yy - 0.37), 0.10, 0.74, facecolor=RUST, edgecolor='none', zorder=1.5))
+        ax_c.text(0.22 if is_ex else 0.14, yy, plab, fontsize=6.6, fontweight='bold' if is_ex else 'normal',
+                  color=RUST if is_ex else INK, ha='left', va='center', zorder=3)
+        for k, cx in enumerate(col_x):
+            rep = k in rset
+            ax_c.add_patch(Rectangle((cx - cell_w / 2, yy - cell_h / 2), cell_w, cell_h,
+                                     facecolor=RUST if rep else '#EAEEF1', edgecolor=RUST if rep else SPINE,
+                                     lw=0.55, alpha=0.92 if rep else 1.0, zorder=2))
+            ax_c.text(cx, yy, 'RF' if rep else 'orig', fontsize=6.0, fontweight='bold' if rep else 'normal',
+                      color='white' if rep else INK, ha='center', va='center', zorder=3)
+        ax_c.text(6.92, yy, f'{opt_lf:.1f}', fontsize=6.6, fontweight='bold' if opt_rep else 'normal',
+                  color=RUST if opt_rep else INK, ha='center', va='center', zorder=3)
+        ax_c.text(8.38, yy, f'2 → {rk}' if opt_rep else '2 → 2', fontsize=6.6,
+                  fontweight='bold' if opt_rep else 'normal', color=RUST if opt_rep else ZERO,
+                  ha='center', va='center', zorder=3)
+        if is_ex:
+            ax_c.text(9.50, yy, '(d)', fontsize=6.4, fontweight='bold', color=RUST, ha='center', va='center', zorder=3)
+
+    ax_c.add_patch(Rectangle((0.08, 0.22), 0.68, 0.42, facecolor='#EAEEF1', edgecolor=SPINE, lw=0.55))
+    ax_c.text(0.42, 0.43, 'orig', fontsize=5.8, color=INK, ha='center', va='center')
+    ax_c.text(0.90, 0.43, 'retained (RF training)', fontsize=6.1, color=INK, ha='left', va='center')
+    ax_c.add_patch(Rectangle((4.75, 0.22), 0.68, 0.42, facecolor=RUST, edgecolor=RUST, lw=0.55, alpha=0.92))
+    ax_c.text(5.09, 0.43, 'RF', fontsize=5.8, fontweight='bold', color='white', ha='center', va='center')
+    ax_c.text(5.57, 0.43, 'replaced (RF prediction)', fontsize=6.1, color=INK, ha='left', va='center')
+    ax_c.text(0.08, -0.22, 'All 608 COFs remain unchanged and available at high fidelity.',
+              fontsize=6.2, style='italic', color=ZERO, ha='left', va='center')
+
+    # --- Panel d: Effect of replacing groups 0 & 3 on LF selectivity ---
+    head(fig, 3.26, y_t2, 'd', 'Effect on low-fidelity values', 'groups 0 & 3 replaced: extreme COFs flattened')
+    style_panel_ax(ax_d, grid='both')
+    pred03 = df['h03'].to_numpy(float)
+    m03 = np.isin(lab, [0, 3])
+    rk03 = int((pred03 > pred03[io]).sum()) + 1
+
+    ax_d.plot([0, 21.2], [0, 21.2], color=SPINE, ls=':', lw=0.9, zorder=1)
+    ax_d.scatter(yl[~m03], pred03[~m03], s=11, color=retained_col, alpha=0.58, edgecolors='none',
+                 zorder=2, label=f'Retained G1 & G2 (original, n={(~m03).sum()})')
+    ax_d.scatter(yl[m03], pred03[m03], s=13, color=RUST, alpha=0.68, edgecolor='white', lw=0.25,
+                 zorder=3, label=f'Replaced G0 & G3 (RF, n={m03.sum()})')
+    ax_d.scatter([yl[io]], [yl[io]], marker='*', s=96, facecolor='white', edgecolor=opt_red, lw=0.95, zorder=5)
+    ax_d.scatter([yl[io]], [pred03[io]], marker='*', s=108, facecolor=opt_red, edgecolor='white', lw=0.5, zorder=6)
+    ax_d.annotate('', xy=(yl[io], pred03[io] + 0.8), xytext=(yl[io], yl[io] - 0.8),
+                  arrowprops=dict(arrowstyle='-|>', color=opt_red, lw=1.05, mutation_scale=8), zorder=5)
+    ax_d.text(18.95, 10.95, f'HF optimum\n{yl[io]:.1f} → {pred03[io]:.1f}\n(LF rank 2 → {rk03})',
+              fontsize=6.1, color=opt_red, fontweight='bold', ha='right', va='center', linespacing=1.18,
+              bbox=dict(boxstyle='round,pad=0.25', facecolor='white', edgecolor=opt_red, alpha=0.96, lw=0.65), zorder=7)
+    ax_d.annotate('High-selectivity tail\nflattened near 6.4',
+                  xy=(14.8, 6.35), xytext=(13.2, 2.35),
+                  fontsize=6.0, color=ZERO, ha='center', va='center', linespacing=1.15,
+                  arrowprops=dict(arrowstyle='->', color=ZERO, lw=0.7, shrinkA=2, shrinkB=4), zorder=6)
+    ax_d.legend(loc='upper left', frameon=True, facecolor='white', edgecolor=GRID,
+                fontsize=6.0, handletextpad=0.32, labelspacing=0.26, borderpad=0.35, labelcolor=INK)
+    ax_d.set_xlim(-0.5, 21.6)
+    ax_d.set_ylim(-0.5, 21.6)
+    ax_d.set_xticks([0, 5, 10, 15, 20])
+    ax_d.set_yticks([0, 5, 10, 15, 20])
+    ax_d.set_xlabel("Original LF selectivity (Henry's law)", fontsize=f_label, color=INK, labelpad=2)
+    ax_d.set_ylabel('LF selectivity seen by search', fontsize=f_label, color=INK, labelpad=2)
+
+    fig.savefig(OUT / 'fig_structural_replacement.pdf')
+    plt.close(fig)
+    print('Saved fig_structural_replacement.pdf')
+
+
+# =============================================================================
+# Figure 2 (formerly Fig. 1): one row per benchmark. (a) overall R2 and top-ten overlap of the source, (b) attainment gain of the two
+#           primary surrogates over each baseline, (c) outcome of every surrogate against both baselines
 # =============================================================================
 def make_fig1():
     bench = pd.read_csv(DD / 'suite_benchmarks.csv').set_index('task')
@@ -631,9 +866,10 @@ def make_fig5():
 
 
 if __name__ == '__main__':
+    make_fig_structural_replacement()
     make_fig1()
     make_fig2()
     make_fig3()
     make_fig4()
     make_fig5()
-    print('All 5 figures built cleanly!')
+    print('All 6 figures built cleanly!')
