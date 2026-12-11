@@ -99,7 +99,7 @@ def draw(path_stem):
 
         text(32, 103, "Candidates", 8.65, bold=True)
         text(108, 103, "Equal budget", 8.65, bold=True)
-        text(187, 103, "Earlier top hits", 8.65, bold=True)
+        text(185.6, 103, "Earlier discovery", 8.1, bold=True)
         for x in (64, 146):
             ax.annotate("", xy=(x + 6.3, 58), xytext=(x - 3.5, 58),
                         arrowprops={"arrowstyle": "-|>", "color": SOFT, "lw": 1.15,
@@ -117,14 +117,14 @@ def draw(path_stem):
             ax.add_patch(Rectangle((left + i * width / 2, 58), width / 2, 11,
                                    facecolor=colour, edgecolor="white", lw=0.45))
             text(left + (i + 0.5) * width / 2, 63.5, name, 7.4, color="white", bold=True)
-        text(108, 43, "HF-only controls", 7.7, bold=True)
-        text(108, 33, "GP · random", 7.3)
-        ax.add_patch(Rectangle((left, 17), width, 11, facecolor=HIGH, lw=0))
-        text(108, 22.5, "HF", 7.4, color="white", bold=True)
+        text(108, 46, "HF-only controls", 7.7, bold=True)
+        text(108, 32.5, "GP · random\nhigh-fidelity sampling", 7.15)
+        ax.add_patch(Rectangle((left, 11), width, 11, facecolor=HIGH, lw=0))
+        text(108, 16.5, "HF", 7.4, color="white", bold=True)
 
         # Each square is a benchmark–surrogate comparison, coloured for a gain over both controls.
         for y, label, gap, (wins, total) in zip(
-            (78, 40), ("Top 10 overlap", "No overlap"), (5.5, 11), counts
+            (78, 40), ("Top-ten overlap", "No overlap"), (5.5, 11), counts
         ):
             text(159, y + 7, label, 8, align="left")
             text(159, y - 7, f"{wins}/{total}", 13.8, color=RESULT, bold=True, align="left")
