@@ -9,6 +9,8 @@ python scripts_dd/make_si_figs.py
 python scripts_dd/make_suite_tables.py
 ```
 
+`python scripts_dd/make_toc_graphic.py` draws the table of contents graphic from `suite_benchmarks.csv`, `suite_first.csv` and `suite_second.csv`. It writes `outline_dd_figures/toc_graphic.pdf`, `.png` and `.tif` (8 cm × 4 cm, the image files at 600 dpi), needs Pillow in addition, and stops if a count or direction shown on the graphic no longer follows from these tables.
+
 `scripts_dd/extract_suite_scores.py` produced `suite_scores.csv.gz` and `freesolv_replaced_lf.csv.gz` from the raw query logs. It needs the experiment checkout (set `MFBO_EXPERIMENTS` to its path) and is kept for provenance.
 
 The file and column names keep the labels used when the searches were run. In the manuscript a `task` is a benchmark, `clean` is a search on original low-fidelity values, `mixed` is a search with two structural groups replaced by forest predictions, a `mask` is the replaced pair of groups, and `withheld` and `retained` say whether that pair contained the reference optimum's group (the manuscript writes replaced and retained). The integrated normalised log-regret area is called regret in the manuscript. FreeSolv is searched for the lowest experimental hydration free energy (optimum −25.47 kcal mol⁻¹) in every file.
