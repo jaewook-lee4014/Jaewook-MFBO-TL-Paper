@@ -1,11 +1,10 @@
-# Transfer-Learning Surrogates for Scalable Multi-Fidelity Bayesian Optimization in Molecular and Materials Discovery (manuscript repository)
+# Surrogate choice and the limits of global correlation in multi-fidelity Bayesian optimisation for molecular and materials discovery
 
-Submission to Nature Computational Science. `main.tex` is the main text, `si-content.tex` the Supplementary Information
-(built standalone by `si.tex`); `bash build.sh clean` builds the redline PDFs (`main.pdf`, `si.pdf`: struck = superseded text,
-blue = current text) and the clean PDFs (`main_clean.pdf`, `si_clean.pdf`). `paper_figures/` holds the figures; only the ten
-files referenced by `\includegraphics` are current (see `reproducibility/figure_manifest.csv` for the rest).
+Digital Discovery manuscript. In Overleaf, compile `main.tex` for the paper, `si.tex` for the Supplementary Information or `main_with_si.tex` for both. The file `원고_dd.tex` also opens the main paper. The ten current figures are in `paper_figures/revised/`.
 
-## Where to start as a reviewer
+## Earlier reproducibility records
+
+The following material documents the earlier submission. The revised manuscript describes coverage of the public release in its data and code availability statements.
 
 1. `REPRODUCIBILITY_RECONCILIATION.md`: which code, data, settings and raw results stand behind every figure and number,
    what was verified by recomputation on 2026-09-14, what was corrected, and what is still open.

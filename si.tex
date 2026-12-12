@@ -1,89 +1,13 @@
-%% Standalone Supplementary Information for the NCS submission (separate file, so references to
-%% main-text figures/tables are plain numbers): see build.sh; si_clean.tex is the wrapper used by ./build.sh clean.
-\documentclass[pdflatex,sn-nature]{sn-jnl}% single-column Supplementary Information
-
-
-%%%% Standard packages. The sn-jnl class assumes xcolor / textcomp / manyfoot
-%%%% are loaded (it uses them in its \begin{document} hook).
-\usepackage{graphicx}%
-\usepackage{amsmath,amssymb,amsfonts}%
-\usepackage{mathtools}%
-\usepackage{xcolor}%
-\usepackage{textcomp}%
-\usepackage{manyfoot}%
-\usepackage{booktabs}%
-\usepackage{array}%
-\usepackage{microtype}%
-\usepackage[title]{appendix}%
-
-%% Supplementary References continue the numbering of the main-text reference list (Nature/NCS SI rule).
-%% build.sh writes si_refoffset.tex from the number of \bibitem entries in main.bbl; if the file is
-%% missing, the offset is 0 and the SI list restarts at 1.
-\usepackage{etoolbox}%
-\InputIfFileExists{si_refoffset.tex}{}{\def\SIrefoffset{0}}%
-\makeatletter
-\apptocmd{\thebibliography}{\global\c@NAT@ctr\SIrefoffset\relax}{}{\ClassWarning{si}{reference offset not applied}}%
-\makeatother
-\renewcommand\refname{Supplementary References}%
-
-%% Tighten Springer Nature's default page margins (the class leaves a very
-%% large bottom margin and ~24mm sides). This widens the two-column text block
-%% and reduces whitespace while keeping the two-column journal layout.
-\geometry{a4paper, top=16mm, bottom=18mm, left=18mm, right=18mm,
-          marginparwidth=0mm, marginparsep=0mm, bindingoffset=0mm, columnsep=8mm}
-
-\raggedbottom
-
-%% Corresponding-author asterisk. sn-jnl.cls emits it inside
-%%   \authorsep{#2}\unskip\ifx\@authfrstarg\empty\else ... {*} ... \fi
-%% in \@@corrauthor, where \@authfrstarg is the OPTIONAL affiliation argument.
-%% All four authors share one affiliation, so no affiliation superscripts are
-%% wanted and \author* is written without brackets -- which skips that branch
-%% entirely and leaves the "*Corresponding author(s)" footnote with no asterisk
-%% anchored to any name. Redefine the macro to print the asterisk
-%% unconditionally, and no affiliation number. (Delete this patch and restore
-%% \author*[n] / \affil[n] if a second affiliation is ever added.)
-\makeatletter
-\renewcommand{\@@corrauthor}[2][]{\def\@authfrstarg{#1}\@corauemailtrue%
-  \advance\corraucount by 1%
-  \g@addto@macro\artauthors{%
-    \global\@auemailtrue%
-    \Authorfont%
-    \def\baselinestretch{1}%
-    \authorsep{#2}\unskip\textsuperscript{*}\unskip%
-    \def\authorsep{\au@and~}%
-    \global\let\sep\@empty\global\let\@corref\@empty%
-  }}%
-\makeatother
-
-\hypersetup{pdftitle={Supplementary Information: Transfer-Learning Surrogates for Scalable Multi-Fidelity Bayesian Optimization in Molecular and Materials Discovery},
-  pdfauthor={Jaewook Lee, Ethan Errington, Christian D. Lorenz, Miao Guo}}
+\documentclass[11pt,a4paper]{article}
+\input{dd-preamble.tex}
 \begin{document}
-
-\title[Supplementary Information]{Supplementary Information for ``Transfer-Learning
-Surrogates for Scalable Multi-Fidelity Bayesian Optimization in Molecular and
-Materials Discovery''}
-
-\author{\fnm{Jaewook} \sur{Lee}}
-
-\author{\fnm{Ethan} \sur{Errington}}
-
-\author{\fnm{Christian D.} \sur{Lorenz}}
-
-\author*{\fnm{Miao} \sur{Guo}}\email{miao.guo@kcl.ac.uk}
-
-\affil{\orgdiv{Department of Engineering}, \orgname{King's College London},
-\orgaddress{\city{London}, \postcode{WC2R 2LS}, \country{United Kingdom}}}
-
-\abstract{This file contains Supplementary Notes 1--7, Supplementary Figures 1--4 and Supplementary Tables 1--9, which are referred to from the main text. Figure and table
-numbers without the ``Supplementary'' prefix refer to the main text.}
-
-\maketitle
-
-\input{si-content}
-
-\clearpage % flush the Supplementary Figures and Tables before the reference list
-
+{\large\bfseries\color{ink}Supplementary Information\par}
+\medskip
+\paperheading
+\input{si-content.tex}
+\begingroup
+\small
+\bibliographystyle{unsrtnat}
 \bibliography{references}
-
+\endgroup
 \end{document}

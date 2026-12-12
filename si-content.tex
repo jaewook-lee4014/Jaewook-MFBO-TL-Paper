@@ -1,463 +1,455 @@
-%% Supplementary Information content, shared by
-%%   si.tex   -> standalone SI file for submission (own title page and reference list;
-%%               main-text figures, tables and Methods are cited by plain numbers), and
-%%   main.tex -> combined working PDF when built with \def\withSI{1} (see build.sh).
+\subsection*{Supplementary Note 1 --- Surrogate fitting and training settings}
 
-\ifdefined\withSI\section*{Supplementary Information}\fi
-%% Supplementary Notes are unnumbered \section*s, so numbered subsections would print as 0.1, 0.2, ...
-\setcounter{secnumdepth}{0}
+\textbf{Refitting and scaling.} We initialised parameters afresh at each selection to avoid carrying optimiser state between fits. GP-base and the single-fidelity GP (SFGP) used unit-interval inputs based on the candidate pool bounds. GP-SV and GP-DKL used standardised coordinates. At each fit, the multi-fidelity Gaussian processes (MFGPs) standardised the pooled low-fidelity (LF) and high-fidelity (HF) targets. SFGP used only HF targets. The multi-fidelity neural networks (MFNNs) standardised inputs and targets using the pooled observations. We used double precision for the MFGPs and Bayesian linear regression (BLR) heads and single precision for the neural networks.
 
-% Supplementary Note counter for Nature/NCS-style references.
-% This lets \ref{suppnote:...} print the Supplementary Note number.
-\newcounter{suppnotecounter}
-\newcommand{\suppnote}[2]{%
-  \refstepcounter{suppnotecounter}%
-  \section*{Supplementary Note \thesuppnotecounter. #1}%
-  \label{#2}%
-}
+\textbf{Exact GPs.} GP-base used BoTorch's \texttt{SingleTaskMultiFidelityGP}~\citep{balandat2020botorch} with a binary fidelity coordinate, the default priors and the linear truncated fidelity kernel with Mat\'{e}rn components of smoothness $5/2$. We maximised the exact marginal log likelihood with L-BFGS-B. SFGP used \texttt{SingleTaskGP} with a Mat\'{e}rn-5/2 kernel.
 
-% Supplementary figure/table numbering.
-% These make captions appear as "Supplementary Figure 1" and
-% "Supplementary Table 1" in standard LaTeX classes.
-\setcounter{figure}{0}
-\setcounter{table}{0}
-\renewcommand{\figurename}{Supplementary Figure}
-\renewcommand{\tablename}{Supplementary Table}
+\textbf{GP-SV and GP-DKL.} Both variants used a radial basis function (RBF) kernel with one length scale per input dimension and a two-level index kernel for fidelity. GP-SV learnt the locations of up to 100 inducing points initialised from the observations. It maximised the evidence lower bound at a learning rate of $0.01$. GP-DKL mapped inputs to 16 features through two 64-unit hidden layers with hyperbolic tangent activations. It maximised the exact marginal log likelihood at learning rates of $0.001$ for the feature extractor and $0.01$ for the remaining parameters. Both used full-batch Adam. Starting at step 300, we compared mean loss over successive 50-step windows. Training stopped when the improvement fell below $10^{-3}$ or at 2,000 steps.
 
-\suppnote{Surrogate configurations}{suppnote:mfgp}
+\textbf{Neural networks.} Each component network had two hidden layers of 64 units with hyperbolic tangent activations. All five strategies used full-batch Adam and the same settings across benchmarks. We refitted the BLR head after training. We used no dropout, batch normalisation or gradient clipping. Only NN-base and NN-E2E used weight decay ($10^{-4}$).
 
-Supplementary Table~\ref{supptab:surrogate_config} documents the configuration of each of the eight surrogates. It lists fitting procedures, training lengths, learning rates, weight decay, scaling, predictive representations, kernels and likelihoods or heads, inducing points and floating-point precision. The settings shared by all eight surrogates (candidate pool and standardized features, budget, cost ratio, fidelity schedule, farthest-point initial design, retraining from scratch at every refit, and seeds) are those of Methods~4.2 and~4.10, and the transfer-learning (TL) backbone and head are those of Methods~4.3, with the TL details that the table does not state given in the last subsection of this Note. The three Gaussian processes (GPs) use off-the-shelf configurations from BoTorch 0.10.0 and GPyTorch 1.11, whose fitting procedures, training lengths, scaling and precision differ both from TL and from one another, as documented in the table.
+\textbf{NN-base and NN-E2E.} Both trained for 300 epochs at an LF learning rate of $10^{-3}$. NN-base gave each loss weight $0.5$ and trained the residual network at $10^{-3}$ while holding the LF prediction fixed in the HF loss. NN-E2E minimised the sum of both losses, allowing both to update the LF network, and used $5\times10^{-4}$ for the residual network.
 
-\subsection{GP-base}
+\textbf{NN-PtJ and NN-SPS.} NN-PtJ used 100 epochs of LF pretraining at $10^{-3}$ and 100 joint epochs at $10^{-4}$, with weights of $0.3$ and $0.7$ on the LF and HF losses during joint training. NN-SPS used 200 joint epochs at $10^{-3}$. Each loss had weight $0.5$ and the sum of squared differences between first-layer weights on shared inputs had weight $0.01$.
 
-GP-base is the autoregressive multi-fidelity GP (MFGP)~\citep{kennedy2000predicting}, implemented as BoTorch 0.10.0's \texttt{SingleTaskMultiFidelityGP}~\citep{balandat2020botorch}. It uses a Mat\'{e}rn-5/2 kernel with automatic relevance determination (ARD) over input dimensions and a linear truncated kernel over fidelity. We used the library's default priors. The unbiased and biased Mat\'{e}rn lengthscales have Gamma(3, 6) and Gamma(6, 2) priors, respectively. The fidelity power has a Gamma(3, 3) prior, and the output scale has Gamma(2, 0.15). The noise variance has a Gamma(1.1, 0.05) prior and a lower bound of $10^{-4}$. The mean is a learned constant. Inputs enter as supplied, with fidelity appended as a 0/1 column and no input transform. Targets from both fidelities are standardized together through the \texttt{Standardize} outcome transform.
+\textbf{NN-MMD.} After 200 epochs of LF pretraining at $10^{-3}$, both networks trained for 100 epochs at $10^{-4}$ on the HF loss plus the alignment penalty. This penalty had weight $0.1$ and used an RBF kernel of unit bandwidth. We took the first feature vectors at each fidelity up to the size of the smaller sample. Only the penalty updated the LF network in this stage.
 
+\textbf{Computational cost.} We profiled random subsets containing 10\%, 30\%, 50\%, 70\% and 100\% of the final sample at each fidelity and took the median over seeds 42 and 43. We supplemented PyTorch operation counts with analytic counts for Cholesky factorisation, triangular solves and the BLR fit, including leave-one-out selection. The fitted family curves pass through the geometric means of training sizes and fitting costs. Supplementary Note~7 gives the profiling budgets.
 
-\begin{table}[p]
-\caption{Configuration of the eight surrogates. Shared settings are given in the text of this Note. `Pooled' denotes a \texttt{StandardScaler} fitted at each refit to sampled low-fidelity (LF) and high-fidelity (HF) inputs or targets together. Input dimension is $d$, and $N$ counts sampled points from both fidelities. The losses $\mathcal{L}_{\mathrm{LF}}$ and $\mathcal{L}_{\mathrm{HF}}$ are mean squared errors on standardized targets. The LF network's output and second-hidden-layer representation are $g^{(L)}$ and $\varphi^{(L)}$, respectively.}
-\label{supptab:surrogate_config}
-{\fontsize{6.6bp}{7.4bp}\selectfont\setlength{\tabcolsep}{1.5pt}%
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{0.85cm}>{\raggedright\arraybackslash}p{1.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{1.45cm}@{}}
-\toprule
-Surrogate & Fitting procedure & Training length & Learning rate & Weight decay & Scaling (inputs; targets) & Representation entering the predictive model & Predictive model (kernel and likelihood, or head) & Inducing points; precision \\
-\midrule
-\multicolumn{9}{@{}l}{\emph{Gaussian-process (GP) family}} \\
-GP-base & BoTorch \texttt{Single\-Task\-Multi\-Fidelity\-GP}; exact marginal likelihood with the library priors$^{a}$, L-BFGS-B & to convergence & -- & none & none; \texttt{Standard\-ize} on the pooled LF and HF targets & the $d$ inputs and a 0/1 fidelity column & Mat\'{e}rn-5/2 ARD in a linear truncated fidelity kernel; constant mean; Gaussian likelihood (noise $\ge 10^{-4}$); s.d. of the latent function & none (exact); float64 \\
-GP-DKL & GPyTorch \texttt{ExactGP}; exact marginal likelihood, Adam & 500 steps & $10^{-3}$ network; $10^{-2}$ GP parameters & none & none; none & network $d \to 64 \to 64 \to 16$ ($\tanh$), rescaled to $[-1, 1]$; fidelity as task index & radial basis function (RBF) ARD over the 16 features $\times$ index kernel (2 levels, rank 1); constant mean; Gaussian likelihood; no priors; s.d. includes the noise & none (exact); float32 \\
-GP-SV & GPyTorch \texttt{ApproximateGP}; variational evidence lower bound (ELBO) over the full training set, Adam & 500 steps & $10^{-2}$ & none & none; none & the $d$ inputs; fidelity as task index & RBF ARD $\times$ index kernel (2 levels, rank 1); constant mean; Gaussian likelihood; Cholesky variational distribution; no priors; s.d. includes the noise & $\min(100,$ $N)$; a random subset of the training inputs, learned; float32 \\
-\midrule
-\multicolumn{9}{@{}p{15.54cm}}{\emph{Transfer-learning (TL) family: the base surrogate TL-base and the variants TL-PtJ (pretrain-then-joint), TL-E2E (end-to-end joint), TL-SPS (soft parameter sharing) and TL-MMD (domain adaptation, maximum-mean-discrepancy penalty, MMD).} All five: backbone LF network $d \to 64 \to 64 \to 1$ ($\tanh$) and a residual network $[x, g^{(L)}(x)] \to 64 \to 64 \to 1$ of the same form, trained in every configuration as an auxiliary loss branch; full-batch Adam on the mean squared error; HF prediction from the Bayesian linear-regression (BLR) head on $[\,g^{(L)}, \varphi^{(L)}, 1\,]$ (Supplementary Note~\ref{suppnote:blr}), LF predictive distribution for calibration from the LF BLR head with $\alpha = \beta = 1$; no inducing points; networks in float32, BLR heads in float64.} \\
-TL-base & both networks from scratch on $0.5\,\mathcal{L}_{\mathrm{LF}} + 0.5\,\mathcal{L}_{\mathrm{HF}}$; the LF prediction entering the residual network is detached, so no HF gradient reaches the LF network & 300 joint & $10^{-3}$ & $10^{-4}$ & pooled; pooled & LF network trained by $\mathcal{L}_{\mathrm{LF}}$ only; HF data enter only through the BLR head$^{b}$ & BLR head on the LF representation & --; float32 \\
-TL-PtJ & LF network on $\mathcal{L}_{\mathrm{LF}}$; then both networks on $0.3\,\mathcal{L}_{\mathrm{LF}} + 0.7\,\mathcal{L}_{\mathrm{HF}}$ & 100 LF + 100 joint & $10^{-3}$; $10^{-4}$ & none & pooled; pooled & LF network updated in the joint stage by both losses & BLR head on the LF representation after joint training & --; float32 \\
-TL-E2E & both networks from scratch on $\mathcal{L}_{\mathrm{LF}} + \mathcal{L}_{\mathrm{HF}}$; full gradient flow & 300 joint & $10^{-3}$ LF; $5 \times 10^{-4}$ HF & $10^{-4}$ & pooled; pooled & LF network trained by both losses & BLR head on the LF representation & --; float32 \\
-TL-SPS & both networks from scratch on $0.5\,\mathcal{L}_{\mathrm{LF}} + 0.5\,\mathcal{L}_{\mathrm{HF}} + 0.01\,\Omega$; $\Omega$: squared distance of the first-layer weights over the $d$ shared inputs & 200 joint & $10^{-3}$ & none & pooled; pooled & LF network trained by both losses and $\Omega$ & BLR head on the LF representation & --; float32 \\
-TL-MMD & LF network on $\mathcal{L}_{\mathrm{LF}}$; then both networks on $\mathcal{L}_{\mathrm{HF}} + 0.1\,\mathrm{MMD}$ (RBF, bandwidth 1) between the LF-network features of the LF data and the residual-network features of the HF data & 200 LF + 100 HF & $10^{-3}$; $10^{-4}$ & none & pooled; pooled & LF network moved in the HF stage by the MMD term only & BLR head on the LF representation after the HF stage & --; float32 \\
-\bottomrule
-\end{tabular}}
-\par\smallskip
-{\fontsize{6.6bp}{7.4bp}\selectfont $^{a}$Gamma(3, 6) and Gamma(6, 2) on the lengthscales of the unbiased and biased Mat\'{e}rn components, Gamma(3, 3) on the fidelity power, Gamma(2, 0.15) on the output scale, Gamma(1.1, 0.05) on the noise variance. $^{b}$Because the prediction is made by the BLR head on the representation of the LF network, what distinguishes the transfer mechanisms at prediction time is whether the HF data reach that representation. TL-base is the only configuration in which they do not. Its LF prediction is detached before entering the residual network, leaving the representation shaped by the LF loss alone. HF data enter the prediction only through the BLR head. TL-PtJ, TL-E2E and TL-SPS update the LF network through the HF loss, and TL-MMD only through the alignment penalty, which sees the HF inputs but not the HF values.}
-\end{table}
+\textbf{Software.} We fitted the networks in PyTorch~\citep{ansel2024pytorch} 2.4.1 and the Gaussian processes with BoTorch~\citep{balandat2020botorch} 0.10.0 and GPyTorch~\citep{gardner2018gpytorch} 1.11. We used SciPy~\citep{virtanen2020scipy} 1.13.1 for numerical routines and scikit-learn~\citep{pedregosa2011scikit} for preprocessing and random forests. Molecular descriptors used RDKit~\citep{rdkit2024software} release 2024.03.5. The cluster used Python 3.9 with NumPy~\citep{harris2020array} 1.26.4. The virtual machine used Python 3.12 with NumPy~\citep{harris2020array} 2.0.2.
 
-Fitting maximized the exact marginal log-likelihood under these priors with L-BFGS-B through \texttt{fit\_gpytorch\_mll}. Predictions came from the posterior at the HF level $s=1$, whose standard deviation describes the latent function, and this single cross-fidelity posterior served both fidelities in acquisition (Methods~4.2).
+\subsection*{Supplementary Note 2 --- Bayesian correction and uncertainty in candidate selection}
 
-\subsection{GP-DKL}
+\textbf{Prior and posterior.} A zero-mean prior on the correction coefficients shrinks the HF mean towards the LF prediction when few HF observations are available. In standardised units, independent Gaussian priors had initial precisions of 10 for the LF prediction, 100 for each of 64 hidden features and one for the intercept. The initial observation precision was $\beta=10$. With prior precision matrix $A$, feature matrix $Z$ and HF residual vector $d$, the posterior covariance and mean of the coefficients are $S=(A+\beta Z^{\top}Z)^{-1}$ and $w=\beta SZ^{\top}d$. Conditional on these features and precisions, the correction is equivalent to a GP with kernel $k(x,x')=z(x)^{\top}A^{-1}z(x')$~\citep{williams2006gaussian}.
 
-GP-DKL, the deep-kernel GP~\citep{wilson2016deep}, is a GPyTorch exact GP with a kernel acting on learned features. Its feature network has layer widths 64, 64 and 16, with $\tanh$ hidden activations. Outputs are rescaled to $[-1, 1]$ by \texttt{ScaleToBounds}. The covariance multiplies an RBF kernel with ARD over the 16 features by a two-level, rank-1 index kernel carrying fidelity. It uses a constant mean and Gaussian likelihood, without priors. The feature network, kernel, mean, index kernel and likelihood are optimized jointly on the exact marginal likelihood. Training uses 500 full-batch Adam steps, with learning rate $10^{-3}$ for the network and $10^{-2}$ for GP parameters. Computation uses single precision without weight decay. Inputs and targets enter as supplied, and the predictive distribution includes learned observation noise.
+\textbf{Precision selection.} From the fourth HF observation, we selected the relative precision of the hidden features from $\{10,30,100,300,1000\}$ by minimising leave-one-out mean squared error at unit noise precision. We bounded the reciprocal of the selected error between 1 and 100, used it as $\beta$ and multiplied the relative prior precisions by $\beta$.
 
-\subsection{GP-SV}
+\textbf{Predictive variance.} For uncertainty-based acquisition, the BLR variance $\beta^{-1}+z(x)^{\top}Sz(x)$ includes the assumed observation noise and treats the learned features as fixed. The MFGPs used the standard deviation of the latent HF posterior. Greedy acquisition uses only the mean, so the variance convention matters for the uncertainty-based comparisons in Supplementary Note~4.
 
-GP-SV, the sparse variational MFGP~\citep{titsias2009variational,hensman2013gaussian}, is a GPyTorch approximate GP with a Cholesky variational distribution. It uses $\min(100, N)$ inducing points, initialized as a random subset of the $N$ training inputs from both fidelities. Inducing locations are optimized with the hyperparameters. The covariance multiplies an RBF kernel with ARD over the $d$ inputs by the same two-level index kernel. The model uses a constant mean and Gaussian likelihood, without priors. All parameters are optimized on the variational evidence lower bound over the full training set, without mini-batching. Training uses 500 Adam steps at learning rate $10^{-2}$ in single precision, without weight decay. The inducing-point count equals the training-set size until it reaches 100 and stays at 100 thereafter. Inputs and targets enter as supplied, and the predictive distribution includes learned observation noise. Repeated fits with the same seed were not bit-identical (Methods~4.10).
+\textbf{Ties in expected improvement.} Numerical underflow can assign equal scores to candidates with different chances of improvement. In 71 searches across the main and supplementary benchmarks and five searches on the controlled grid, we compared tied maxima on the log scale. Remaining ties were resolved by lexicographic order of descriptors and then by candidate identifier.
 
+\subsection*{Supplementary Note 3 --- Benchmark data, initial designs and scoring}
 
-\subsection{TL surrogates}
+\textbf{Molecules and frameworks.} FreeSolv minimised $-\Delta G_{\mathrm{hyd}}$ in kcal\,mol$^{-1}$. For the Alexandria molecules in Polarizability, both sets of values were normalised to the unit interval. For the Harvard Organic Photovoltaic dataset (HOPV15), the Scharber estimate used the donor's highest occupied molecular orbital energy and energy gap~\citep{lopez2016harvard,scharber2006design}. These inputs themselves require measurements. We therefore treated the LF cost as an assumption and set $\rho=0.1$ to match FreeSolv. For COFs, grand canonical Monte Carlo simulation provided the HF selectivity~\citep{gantzler2023multifidelity}.
 
-Supplementary Table~\ref{supptab:surrogate_config} gives the loss, training length, learning rates and weight decay of each TL surrogate, as summarized in Methods~4.4. Three details are not in the table. TL-base is the \texttt{DNGOJoint} configuration in the code release. In TL-SPS, the penalty is $\Omega = \bigl\|W^{(L)}_{1} - W^{(H)}_{1,\,\cdot\,,\,1:d}\bigr\|_F^2$, the squared Frobenius distance between the first-layer weight matrices over the $d$ shared input columns. The HF-network column receiving the LF prediction is not penalized, and neither are the biases, second layers or output layers. In TL-MMD, the RBF kernel of bandwidth 1 compares LF-network hidden features on the LF training inputs with HF-network features on the HF training inputs, with the LF set truncated to its first $n_{\text{HF}}$ points. The HF stage excludes the LF loss, so the LF network changes only through the alignment penalty. Footnote $b$ of the table states, for each configuration, whether HF data reach the representation used by the head.
+\textbf{Inorganic materials.} The LF band gaps used the Perdew--Burke--Ernzerhof (PBE) functional. For ExptGap-PBE, we matched experimental values~\citep{zhuo2018predicting} to Materials Project calculations~\citep{jain2013commentary} by reduced formula using data from matminer~\citep{ward2018matminer}. The HF shear moduli came from the Matbench task~\citep{dunn2020benchmarking,dejong2015charting}. We used matcalc~\citep{matcalc} to obtain LF moduli after structural relaxation with CHGNet~\citep{deng2023chgnet}, SevenNet~\citep{park2024scalable} or MatterSim~\citep{yang2024mattersim}. The assumed cost ratio of $\rho=0.05$ for all five inorganic benchmarks allowed 20 LF evaluations per HF evaluation.
 
+\textbf{Descriptors.} We standardised 210 two-dimensional RDKit descriptors for molecules~\citep{rdkit2024software} and 132 Magpie composition descriptors for inorganic materials~\citep{ward2016general}. We fitted principal component analysis once per candidate pool and retained ten components. For COFs we kept all 14 standardised structural and compositional descriptors.
 
-\suppnote{Uncertainty quantification via BLR}{suppnote:blr}
-The TL surrogates use BLR heads on the LF network's last-layer features. These heads provide the HF prediction and uncertainty, and the LF predictive distribution. The adaptive-basis construction follows the principle of DNGO~\citep{snoek2015scalable}. Here, however, the basis is learned from abundant LF data rather than target data. The residual network in Methods Eq.~(2) enters the training loss only. Acquisition functions use the closed-form head's predictive mean and variance. Let $\varphi(x) \in \mathbb{R}^D$ denote the penultimate-layer representation and $\tilde{\varphi}(x) = [\varphi(x), 1]$ the augmented features. The model has a Gaussian prior over weights $w$,
-\begin{equation}
-y \mid x \sim \mathcal{N}\!\left(\tilde{\varphi}(x)^\top w,\, \beta^{-1}\right), \qquad w \sim \mathcal{N}\!\left(0,\, \alpha^{-1} I\right),
-\end{equation}
-with prior precision $\alpha$ and noise precision $\beta$. The closed-form posterior
-yields predictive moments
-\begin{equation}
-\mu(x) = \tilde{\varphi}(x)^\top m_N, \qquad \sigma^2(x) = \beta^{-1} + \tilde{\varphi}(x)^\top S_N\, \tilde{\varphi}(x),
-\end{equation}
-where $(m_N, S_N)$ are the posterior mean and covariance. We use two such heads. The LF head has $\alpha = \beta = 1$ and supplies the predictive distribution used for calibration in Supplementary Fig.~\ref{suppfig:calibration}. The HF head regresses residuals $y^{(H)} - g^{(L)}_{\theta}(x)$ on $[\,g^{(L)}_{\theta}(x),\, \varphi^{(L)}(x),\, 1\,]$ to make the HF prediction (Methods~4.3). With at least four HF observations, leave-one-out error selects the representation block's prior-to-noise precision ratio from $\{10, 30, 100, 300, 1000\}$. The ratios for the $g^{(L)}_{\theta}$ coefficient and bias are $10$ and $1$, respectively. Noise precision is the inverse leave-one-out mean squared error, clipped to $[1, 100]$. With fewer than four HF observations, selection is skipped. The representation block then retains prior precision 100 with $\beta = 10$.
+\textbf{Initial evaluations.} Starting with a random candidate, we added the candidate furthest from its nearest selected neighbour in standardised input space. The last two candidates supplied the initial HF observations. The preceding candidates supplied 25 LF observations on FreeSolv, 23 on COFs, eight on Polarizability, 15 on HOPV15 and 20 on each inorganic benchmark. Including the HF observations, the designs cost 3 to 4.5 HF units. At each selection we evaluated the acquisition function over all candidates still available at the scheduled fidelity and excluded repeats at that fidelity.
 
-The primary greedy policy queries both fidelities by the HF predictive mean $\mu^{(H)}$. The five-acquisition portfolio instead selects LF queries using this head's HF predictive mean, standard deviation and HF incumbent (Supplementary Note~\ref{suppnote:acquisition_variants}). The head treats the representation as a fixed basis. In TL-PtJ, TL-E2E and TL-SPS, however, the HF loss also reaches the LF network. Their representations have therefore already been trained on the HF values used to fit the head. Neither leave-one-out selection nor the head's posterior covariance accounts for this earlier fit. Their HF predictive standard deviations are consequently optimistic relative to configurations whose representations never receive HF values. In TL-MMD, the alignment penalty passes HF inputs, but not HF values, to the LF network. This limitation concerns only the acquisition portfolio of Supplementary Note~\ref{suppnote:acquisition_variants}. The primary greedy policy uses the HF mean alone, and the calibration analysis uses the LF head.
+\textbf{Normalisation.} Let $r_{\mathrm{med}}$ be the median over candidates of the difference between the candidate's HF objective and the pool minimum. With $\varepsilon=0.01\,r_{\mathrm{med}}$, normalised log regret is $\tilde r(t)=\log(1+r(t)/\varepsilon)/\log(1+r_{\mathrm{med}}/\varepsilon)$. The optimum maps to zero and median regret to one. Values above one are possible.
 
+\textbf{Scoring window.} For initial cost $t_0$ and budget $B$, $\mathrm{nAUC}=(B-t_0)^{-1}\int_{t_0}^{B}\tilde r(t)\,\mathrm{d}t$. We integrated the step function over cumulative cost. Regret decreased only at a completed HF evaluation that improved the best value. We carried the last value forward to $B$ and recorded normalised log regret at 25\%, 50\% and 100\% of the window. Supplementary Note~5 gives the alternative common window and the separate analysis of raw regret on HOPV15.
 
-\suppnote{\texorpdfstring{Benchmark definitions}{Benchmark definitions}}{suppnote:synthetic_functions}
+\textbf{Paired inference.} Each benchmark, surrogate and seed contributed one trajectory. Within a benchmark we report means and standard errors across seeds. Standard errors for the ranking by mean deficit describe variation across benchmarks (Supplementary Table~8). For the signed-rank tests we rounded paired differences to twelve decimal places and excluded zeros before applying Holm's correction separately for each MFGP.
 
-\subsection{Objectives, sources, transformations and cost ratios}
-Supplementary Table~\ref{supptab:benchmark_definitions} defines each of the thirteen benchmarks. It gives the physical objective and original unit, fidelity sources, minimized scalar $y$, native representation, model input dimension and cost-ratio provenance. LF and HF sources receive the same transformation, so the squared correlation $R^2$ in Table~1 is invariant to the sign convention, and for the two band-gap pools it uses target-transformed values (Methods~4.5).
+\subsection*{Supplementary Note 4 --- Acquisition functions}
 
-\begin{table}[h]
+\textbf{Model labels.} The five multi-fidelity neural networks (MFNNs) use a Bayesian linear regression head to correct a low-fidelity (LF) prediction using high-fidelity (HF) observations. We denote them by NN-base, NN-PtJ, NN-E2E, NN-SPS and NN-MMD. The three multi-fidelity Gaussian processes (MFGPs) are GP-base, GP-SV and GP-DKL.
+
+The two comparisons vary the acquisition function for LF queries. Both retain greedy acquisition at HF and the fixed-ratio schedule of Section~2.2. For changes within a surrogate, a negative difference in normalised area under the log-regret curve (nAUC) favours the alternative to greedy acquisition.
+
+\textbf{Matched comparison.} Supplementary Fig.~1 compares expected improvement (EI) with greedy acquisition for GP-base and NN-base on all thirteen benchmarks. We used 40 paired seeds per benchmark except for GP-base on FreeSolv. There, the greedy fit stopped at a cost of $21.5$ for seed 49, so the comparison includes 39 complete pairs. The main GP-base comparison uses EI and retains all 40 seeds.
+
+For NN-base, the paired 95\% confidence interval (CI) included zero on eleven benchmarks. Greedy acquisition led on COFs, whereas EI led on Elastic-MatterSim. For GP-base, EI led on COFs, Polarizability, Elastic-CHGNet, Elastic-MatterSim and Park-Unfav. On Park-Unfav the upper CI limit was only $1.05\times10^{-9}$ below zero. Greedy acquisition led on Branin-Fav. The largest estimated change for GP-base occurred on Matbench-gap, where the 95\% CI spanned zero ($[-0.161,0.001]$).
+
+\textbf{Matched comparison between surrogates.} We also compared GP-base with NN-base under each of the two LF acquisition functions, using the seeds shared by all four searches. The margin is mean nAUC for GP-base minus mean nAUC for NN-base. Positive margins favour NN-base. We used 40 matched seeds per benchmark, except for FreeSolv, where we excluded seed 49 from all four searches in this analysis only. We drew 20,000 paired bootstrap samples of the original size using NumPy's default generator initialised with seed 1. The exploratory 95\% intervals are unadjusted.
+
+The intervals favoured NN-base on all three molecular benchmarks under both acquisition functions. With greedy acquisition and EI, respectively, the mean margins were $0.027$ and $0.043$ on FreeSolv. They were $0.024$ and $0.013$ on Polarizability. On HOPV15 the margin was $0.196$ with greedy acquisition (95\% CI $[0.099,0.294]$) and $0.209$ with EI (95\% CI $[0.116,0.304]$).
+
+Both comparisons favoured GP-base on COFs. On the two band-gap benchmarks and Elastic-MatterSim, the intervals favoured NN-base with greedy acquisition and included zero with EI. Both intervals included zero on Elastic-CHGNet and Elastic-SevenNet. Both comparisons favoured GP-base on the two Branin benchmarks and NN-base on Park-Fav. The lower limits on Park-Fav were less than $2\times10^{-8}$ above zero. Both comparisons were unresolved on Park-Unfav.
+
+\textbf{Acquisition functions for the MFNNs.} The five MFNNs used the predictive mean and standard deviation of the Bayesian linear regression head. EI~\citep{jones1998efficient} and probability of improvement (PI)~\citep{kushner1964new} used the best observed HF value with $\xi=0.01$. The lower confidence bound (LCB)~\citep{srinivas2012information} used $\beta=2$. Max-value entropy search (MES)~\citep{wang2017max} used ten draws from a Gumbel approximation. For Thompson sampling (TS)~\citep{russo2018tutorial}, we sampled independently from each candidate's marginal distribution.
+
+The comparison covered thirteen benchmarks with 20 paired seeds (42--61). Supplementary Fig.~2 shows five of the nine molecular and materials benchmarks (COFs, FreeSolv, Polarizability, HOPV15 and Matbench-gap) together with the four synthetic benchmarks in Supplementary Table~11. We scored Matbench-gap at $B=20$, the longest budget shared by all five acquisition functions there. The full comparison adds ExptGap-PBE and the three shear-modulus benchmarks at $B=30$.
+
+\textbf{Molecular and materials benchmarks.} We first restricted the analysis to the nine benchmarks in Table~1. For each alternative we counted the pairs of MFNN and benchmark for which the unrounded mean nAUC was lower than under greedy LF acquisition. Of the 45 pairs, EI improved on greedy acquisition in 23, PI and LCB each in 24, MES in 20 and TS in nine. These counts summarise the direction of differences in means. Several comparisons share the same models and seeds.
+
+\textbf{Supplementary comparisons.} PI had a small mean advantage in the mixed subset in Supplementary Fig.~2 (95\% CI $[-0.0193,-0.0002]$). Across all 65 surrogate--benchmark pairs, its mean difference was $-0.0065$. The 95\% CI then included zero ($[-0.0134,0.0001]$), as did those for EI, LCB and MES. TS increased mean nAUC by $0.0204$ across the full set (95\% CI $[0.0109,0.0299]$). We resampled seed indices jointly across pairs to retain the shared initial designs.
+
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
 \centering
+\includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{paper_figures/revised/si_fig1_matched_acquisition_rev.pdf}
+\par\smallskip
+{\small\raggedright\textbf{Supplementary Fig. 1.} Expected improvement (EI) and greedy acquisition for low-fidelity (LF) queries. \textbf{a--m,} Bars show the mean normalised area under the log-regret curve (nAUC) $\pm$ one standard error for GP-base (orange) and NN-base (blue). Lower values indicate better performance. Solid bars denote EI and hatched bars denote greedy acquisition. All high-fidelity (HF) queries used greedy acquisition. Budgets were 50 HF-equivalent units on the synthetic benchmarks and 30 elsewhere. Each comparison used 40 paired seeds (42--81), except for GP-base on FreeSolv, with 39 complete pairs (Supplementary Note~4). For the direct comparisons between surrogates in that note, both models use the 39 common seeds on FreeSolv.\par}
+\end{minipage}
+\par\medskip
+
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{paper_figures/revised/si_fig2_portfolio_rev.pdf}
+\par\smallskip
+{\small\raggedright\textbf{Supplementary Fig. 2.} Sensitivity to the LF acquisition function for five MFNNs on four synthetic benchmarks, three molecular benchmarks, COFs and Matbench-gap. Each comparison used 20 paired seeds (42--61). The budget was 50 HF-equivalent units for synthetic benchmarks, 20 for Matbench-gap and 30 elsewhere. \textbf{a,} Mean paired difference in nAUC across the five surrogates. Negative values favour the indicated acquisition function over greedy acquisition. Columns show expected improvement (EI), probability of improvement (PI), the lower confidence bound (LCB), max-value entropy search (MES) and Thompson sampling (TS). \textbf{b,} Fraction of the five surrogates with a mean difference below $-10^{-6}$. \textbf{c,} Mean difference across the 45 surrogate--benchmark pairs and 95\% bootstrap confidence interval (CI) from paired resampling of seeds. Supplementary Note~4 also reports the full comparison across thirteen benchmarks.\par}
+\end{minipage}
+\par\medskip
+
+\subsection*{Supplementary Note 5 --- Ablations, evaluation windows and paired comparisons}
+
+\textbf{Scope of the ablations.} Supplementary Tables~4 and~5 compare changes to NN-base on the nine molecular and materials benchmarks. Complete paired trajectories for the random features and scalar head were available only for NN-base. The scalar head retains the LF prediction and an intercept. The comparisons with learned features remove either the additive offset or the regression input separately. Neither feature set has a complete comparison with both terms absent.
+
+\textbf{Evaluation windows.} Supplementary Table~6 scores each method from the end of its own initial design. For a common window, we also scored both single-fidelity baselines from the end of the multi-fidelity initial design. Each of the five MFNNs had lower mean nAUC than both baselines on each of the nine molecular and materials benchmarks under both conventions. On Matbench-gap, the mean for random HF sampling fell from $0.586$ to $0.573$. The mean for GP-SV was $0.577$, so its ordering against random HF sampling depended on the window.
+
+We also compared each surrogate with each baseline using the original windows. For NN-base, both paired 95\% confidence intervals (CIs) favoured NN-base on eight benchmarks. Only the comparison with random HF sampling on Matbench-gap was unresolved. GP-base and GP-SV each had lower nAUC than both baselines with both intervals excluding zero on seven benchmarks. GP-DKL met this criterion on four. On HOPV15, NN-base was the only MFNN whose interval against random HF sampling excluded zero.
+
+On HOPV15 the distinction between windows also applies to the HF-only network in Supplementary Table~4. Its mean nAUC was $0.844$ over its own window and $0.837$ over the common window. The paired 95\% CI for the increase over NN-base excluded zero on all nine benchmarks under both conventions.
+
+\textbf{Exhaustion of the candidate pool.} On Park-Fav the last distinct LF evaluation brought expenditure to $49.6$ HF-equivalent units. Subsequent LF requests supplied no new candidates. All eight multi-fidelity surrogates had already reached the HF optimum on every seed. For scoring we counted each distinct LF evaluation once and carried the zero regret forward to the scoring limit of $50$.
+
+\textbf{Paired comparisons at fixed expenditure.} Supplementary Table~7 reports the mean nAUC of each MFGP minus that of NN-base. We used the same direction for differences in normalised log regret at three points in the multi-fidelity window. Across the nine molecular and materials benchmarks, the mean margins over GP-base at the first quarter, midpoint and end were $0.037$, $0.043$ and $0.054$, respectively. The corresponding margins were $0.010$, $0.023$ and $0.017$ over GP-SV and $0.098$, $0.066$ and $0.087$ over GP-DKL. These are differences at individual checkpoints. Supplementary Table~8 ranks surrogates by performance integrated over the window.
+
+\textbf{Timing of improvement on HOPV15.} To compare methods at equal expenditure, we evaluated raw regret at the quarter, midpoint and end of the multi-fidelity window for all methods. The window ran from $3.5$ to $30$ HF-equivalent units. Its midpoint was $16.75$ units. Supplementary Table~9 uses half the total budget ($15$ units) to count late improvements and promotions. At the first checkpoint, mean regret was lower for random HF sampling than for NN-base ($3.05$ versus $3.92$ percentage points of power conversion efficiency). At the midpoint the means were $2.57$ and $2.65$, respectively. The ordering reversed by the end, when random HF sampling averaged $2.03$ and NN-base averaged $1.27$. Supplementary Table~9 gives the corresponding HF outcomes for the eight multi-fidelity surrogates.
+
+\textbf{Molecular and materials comparisons.} Supplementary Table~10 gives the same comparisons for both groups. For each benchmark we paired each of the five MFNNs with all three MFGPs and both single-fidelity baselines. Each pair used the scoring windows in Supplementary Table~6. For the exploratory comparisons we drew 20,000 sets of 40 seed indices with replacement using NumPy's default random number generator initialised with seed 1. We used the same indices for every method and benchmark. All intervals in this analysis are unadjusted.
+
+The MFNN had lower mean nAUC in all 45 molecular comparisons with MFGPs. Seven of the 15 individual CIs on FreeSolv excluded zero, as did fourteen on Polarizability and fourteen on HOPV15. On the six materials benchmarks, the mean nAUC favoured an MFNN in 61 of 90 comparisons. The CIs favoured an MFNN in 24 comparisons and an MFGP in 14. The other 52 included zero. Of the 24 intervals favouring an MFNN, 20 were comparisons with GP-DKL. These counts reflect repeated use of the same trajectories.
+
+We compared the mean margin of NN-base over each MFGP in the three molecular benchmarks with the corresponding margin in the six materials benchmarks (Supplementary Table~7). We subtracted the materials margin from the molecular margin within each seed. The contrast for GP-base was $0.0897$ (95\% CI $[0.0551,0.1250]$). For GP-SV it was $0.0831$ (95\% CI $[0.0422,0.1244]$). For GP-DKL the contrast was $0.0349$ (95\% CI $[0.0060,0.0653]$). After excluding HOPV15 the intervals for GP-base and GP-SV included zero. The contrast for GP-DKL reversed to $-0.0295$ (95\% CI $[-0.0559,-0.0025]$). This contrast compares groups. Within the two remaining molecular benchmarks, the pooled margin of NN-base over each MFGP was still positive with a CI excluding zero.
+
+\textbf{Influence of individual benchmarks.} NN-base ranked first by mean nAUC in each of the nine subsets formed by omitting one molecular or materials benchmark. Its lead over the next lowest mean ranged from $0.0015$ with HOPV15 omitted to $0.0127$ with FreeSolv omitted. GP-SV ranked second in the former subset and NN-MMD in the other eight. These ranks describe the observed means. We calculated the contribution of HOPV15 to a pooled margin by dividing its margin by the sum of the nine margins. It accounted for $72\%$ of the margin over GP-base, $94\%$ of that over GP-SV and $34\%$ of that over GP-DKL.
+
+\textbf{Choice of GP comparator.} GP-DKL had the lowest mean nAUC among the three MFGPs on FreeSolv. It also had the lowest mean among all eight surrogates on Branin-Fav. On the six materials benchmarks, NN-base had a positive pooled margin over GP-DKL, whereas the intervals for its margins over GP-base and GP-SV included zero.
+
+To check how GP-DKL affected the family comparison, we weighted models equally within each family and benchmarks equally within the materials group. We subtracted the MFNN mean from the MFGP mean within each seed. With all three MFGPs, the difference was $0.0095$ (95\% CI $[-0.0022,0.0211]$). With only GP-base and GP-SV, it was $-0.0119$ (95\% CI $[-0.0260,0.0020]$). The change in sign illustrates the sensitivity of a family average to the models included. Neither interval resolved the direction of the difference.
+
+\subsection*{Supplementary Note 6 --- Ranking errors and the controlled Polarizability experiment}
+
+\textbf{Ranking and screening.} We used Spearman correlation to measure rank agreement across the entire pool. For the top-$k$ lists, we broke ties in candidate order. If $x_L$ is the first candidate in that order to minimise the LF objective, screening regret is $f^{(H)}(x_L)-\min_x f^{(H)}(x)$, where $f^{(H)}$ is the HF objective on the minimisation scale. For display in Fig.~4, Regime~A includes values up to $0.3$ and Regime~B larger values. This boundary is in the units of each objective and has no common interpretation as an experimental tolerance.
+
+\textbf{Constructed LF sources.} We generated out-of-fold predictions of the HF objective using five-fold cross-validation and random forests of 80 trees. We varied the number of training molecules outside the best 5\% at HF and added Gaussian noise in some conditions. To change the ranking near the optimum, we demoted selected strong candidates or placed a specified number of the ten best HF candidates at the top of the LF list. Each condition was characterised by its resulting global $R^2$ and top-10 overlap.
+
+\textbf{Pairing and scoring.} Each condition used seeds 42--51 with two initial HF and five initial LF observations. With $\rho=0.1$, these observations cost $2.5$ units. Each search made 25 HF and 249 LF evaluations including the initial design. We integrated normalised log regret to $B=50$ as in Supplementary Note~3, carrying the last HF result at cost $48.5$ to the end of the window. Each of the 126 conditions contributed one mean nAUC per surrogate to the rank correlations. We computed the margin over GP-base, GP-SV and GP-DKL separately, then averaged each set of signed margins within bins for display in Fig.~3.
+
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\centering
+{\small\raggedright\textbf{Supplementary Table 4.} Feature ablations for NN-base on nine molecular and materials benchmarks. Values are mean nAUC over 40 paired seeds at $B=30$. The learned features are those of NN-base. Random features replace the 64 learned features with outputs of an untrained network of the same architecture. The scalar head retains only the LF prediction and an intercept. Both variants retain the additive LF prediction. The HF-only network spends the entire budget at HF and uses its own scoring window. Each $\Delta$ gives the mean paired nAUC of the variant minus that of NN-base, with a 95\% bootstrap CI. Positive differences favour NN-base. An asterisk marks an interval excluding zero.\par}
+\smallskip
 \footnotesize
-\caption{Benchmark definitions. Objective gives the physical quantity sought, its direction and original unit (--, dimensionless). The minimized quantity is $y$, alongside the candidate-pool construction. Representation gives the native descriptors and their transformation to model inputs, with native dimension $\to$ input dimension. The cost ratio $\rho$ is listed with its provenance. A dagger ($^{\dagger}$) marks ratios set in this work as schedule parameters rather than measured costs (Methods~4.5).}
-\label{supptab:benchmark_definitions}
-\setlength{\tabcolsep}{4pt}%
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.125\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.165\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}@{}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{lrbox}{\tabbox}%
+\begin{tabular}{lccccccc}
 \toprule
-\textbf{Benchmark} & \textbf{Objective (unit); HF source; LF source} & \textbf{Minimized quantity $y$; pool construction} & \textbf{Representation (native $\to$ model input)} & $\boldsymbol{\rho}$ \textbf{(provenance)} \\
+Benchmark & Learned & Random features & $\Delta$ [95\% CI] & Scalar head & $\Delta$ [95\% CI] & HF-only network & $\Delta$ [95\% CI] \\
 \midrule
-Branin-Fav / Branin-Unfav & min Branin function (--); HF $f^{(H)}$, LF $f^{(L)}$ with $\alpha = 0.8$ / $0.1$ (definitions below) & $y = f^{(H)}(x)$ on a $50^2$ lattice of the domain; regret relative to the lattice minimum $0.4045$ & lattice coordinates, standardized, $2 \to 2$ & $0.1$ / $0.5$; ref.~\citep{sabanza2025best} \\
-\addlinespace
-Park-Fav / Park-Unfav & min Park function (--); HF $f^{(H)}$, LF $f^{(L)}$ with $\alpha = 0.6$ / $0.0$ (definitions below) & $y = f^{(H)}(x)$ on a $4^4$ lattice of the domain; regret relative to the lattice minimum $1.1\times10^{-7}$ & lattice coordinates, standardized, $4 \to 4$ & $0.1$ / $0.5$; ref.~\citep{sabanza2025best} \\
-\addlinespace
-COFs & max Xe/Kr selectivity (--); HF grand-canonical Monte Carlo mixture selectivity, LF Henry's-law selectivity~\citep{gantzler2023multifidelity} & $y = -S_{\mathrm{Xe/Kr}}$; 608 frameworks as released with ref.~\citep{sabanza2025best} & 14 structural and compositional descriptors (pore diameter, void fraction, surface area, crystal density, elemental fractions), standardized, $14 \to 14$ (no principal component analysis, PCA) & $0.065$; refs.~\citep{gantzler2023multifidelity,sabanza2025best} \\
-\addlinespace
-FreeSolv & max hydration free energy $\Delta G_{\mathrm{hyd}}$ (kcal\,mol$^{-1}$), i.e.\ the most positive value, the least hydrophilic molecule; HF experimental, LF computed (alchemical free-energy calculation)~\citep{mobley2014freesolv} & $y = -\Delta G_{\mathrm{hyd}}$ (the released pool stores $-\Delta G_{\mathrm{hyd}}$ for both fidelities and is minimized as stored); optimum $+3.43$~kcal\,mol$^{-1}$ (octafluorocyclobutane); the opposite direction from ref.~\citep{sabanza2025best}, which seeks the most negative $\Delta G_{\mathrm{hyd}}$; 640 molecules as released & RDKit 2D descriptors (210) $\to$ standardize $\to$ PCA $\to$ standardize, $210 \to 10$ & $0.1$; ref.~\citep{sabanza2025best} \\
-\addlinespace
-Polarizability & max molecular polarizability (min--max normalized to $[0,1]$ in the released pool; original units not retained); HF experimental, LF Hartree--Fock~\citep{ghahremanpour2018alexandria,fare2022multi} & $y = -\tilde{\alpha}$ (normalized value); 1,134 molecules as released & RDKit 2D descriptors (210) $\to$ standardize $\to$ PCA $\to$ standardize, $210 \to 10$ & $0.167$; refs.~\citep{fare2022multi,sabanza2025best} \\
-\addlinespace
-HOPV15 & max experimental power conversion efficiency PCE (\%); HF reported device PCE, LF Scharber-model PCE from the reported HOMO level and optical gap (below)~\citep{lopez2016harvard,scharber2006design} & $y = -\mathrm{PCE}$; 240 of the 350 molecules of the experimental set (entries lacking HOMO, gap or PCE dropped) & RDKit 2D descriptors (210) $\to$ standardize $\to$ PCA $\to$ standardize, $210 \to 10$ & $0.1^{\dagger}$; set in this work, equal to FreeSolv \\
-\addlinespace
-Matbench-gap & band gap nearest $1.4$~eV (eV); HF experimental gap (\texttt{matbench\_expt\_gap}), LF PBE gap from the Materials Project (\texttt{matbench\_mp\_gap})~\citep{dunn2020benchmarking,jain2013commentary} & $y = |E_g^{\mathrm{expt}} - 1.4~\mathrm{eV}|$, LF likewise; PBE gap averaged over the polymorphs of a reduced formula, duplicate experimental entries averaged, matched by formula; 3,347 compositions, 66\% metals ($E_g = 0$, $y = 1.4$) & Magpie composition descriptors (132) $\to$ standardize $\to$ PCA $\to$ standardize, $132 \to 10$ & $0.05^{\dagger}$; set in this work (20 LF queries per HF query) \\
-\addlinespace
-ExptGap-PBE & same objective; HF matminer \texttt{expt\_gap}~\citep{zhuo2018predicting,ward2018matminer}, LF Materials Project PBE gap~\citep{jain2013commentary} & same transformation; 3,508 compositions, 70\% metals & Magpie composition descriptors (132) $\to$ standardize $\to$ PCA $\to$ standardize, $132 \to 10$ & $0.05^{\dagger}$; as Matbench-gap \\
-\addlinespace
-Elastic-CHGNet / -SevenNet / -MatterSim & max Voigt--Reuss--Hill shear modulus $G_{\mathrm{VRH}}$ (GPa); HF DFT value of the Matbench \texttt{log\_gvrh} task~\citep{dunn2020benchmarking,dejong2015charting}, LF matcalc elasticity workflow~\citep{matcalc} with CHGNet / SevenNet / MatterSim after relaxation & $y = -G_{\mathrm{VRH}}$ (linear GPa); compounds with a finite, positive modulus at both fidelities; 10,819 / 10,460 / 10,946; PCA fitted per pool & Magpie composition descriptors (132) $\to$ standardize $\to$ PCA $\to$ standardize, $132 \to 10$ & $0.05^{\dagger}$; set in this work (the ratio of machine-learned interatomic potential, MLIP, to DFT cost is of order $10^{-3}$) \\
+COFs & 0.121 & 0.126 & $+$0.005 [$-$0.002, $+$0.013] & 0.124 & $+$0.003 [$-$0.005, $+$0.011] & 0.594 & $+$0.473 [$+$0.417, $+$0.531]$^{*}$ \\
+FreeSolv & 0.138 & 0.158 & $+$0.021 [$-$0.002, $+$0.044] & 0.181 & $+$0.043 [$+$0.018, $+$0.069]$^{*}$ & 0.313 & $+$0.175 [$+$0.120, $+$0.234]$^{*}$ \\
+Polarizability & 0.042 & 0.043 & $+$0.001 [0.000, $+$0.003] & 0.042 & 0.000 [0.000, 0.000] & 0.149 & $+$0.107 [$+$0.070, $+$0.146]$^{*}$ \\
+HOPV15 & 0.639 & 0.627 & $-$0.012 [$-$0.113, $+$0.088] & 0.671 & $+$0.033 [$-$0.077, $+$0.139] & 0.844 & $+$0.205 [$+$0.116, $+$0.295]$^{*}$ \\
+Matbench-gap & 0.521 & 0.560 & $+$0.038 [$-$0.039, $+$0.114] & 0.477 & $-$0.044 [$-$0.138, $+$0.047] & 0.729 & $+$0.208 [$+$0.131, $+$0.286]$^{*}$ \\
+ExptGap-PBE & 0.522 & 0.536 & $+$0.014 [$-$0.040, $+$0.069] & 0.554 & $+$0.033 [$-$0.025, $+$0.089] & 0.602 & $+$0.080 [$+$0.003, $+$0.154]$^{*}$ \\
+Elastic-CHGNet & 0.903 & 0.895 & $-$0.008 [$-$0.030, $+$0.009] & 0.897 & $-$0.005 [$-$0.032, $+$0.016] & 0.942 & $+$0.039 [$+$0.023, $+$0.058]$^{*}$ \\
+Elastic-SevenNet & 0.835 & 0.828 & $-$0.006 [$-$0.024, $+$0.011] & 0.842 & $+$0.007 [$-$0.010, $+$0.024] & 0.900 & $+$0.065 [$+$0.041, $+$0.090]$^{*}$ \\
+Elastic-MatterSim & 0.875 & 0.872 & $-$0.003 [$-$0.006, $+$0.0001] & 0.873 & $-$0.002 [$-$0.006, $+$0.001] & 0.939 & $+$0.064 [$+$0.056, $+$0.073]$^{*}$ \\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabular}%
+\end{lrbox}
+\scaledtable
+\end{minipage}
+\par\medskip
 
-\paragraph{Scharber proxy for HOPV15.}
-The LF value of each donor is the Scharber-model power conversion efficiency~\citep{scharber2006design},
-\begin{equation}
-\begin{aligned}
-V_{\mathrm{OC}} &= \max\{0,\; -E_{\mathrm{HOMO}} - E^{\mathrm{acc}}_{\mathrm{LUMO}} - \Delta\}, &\quad E^{\mathrm{acc}}_{\mathrm{LUMO}} &= 4.3~\mathrm{eV}~(\mathrm{PC}_{61}\mathrm{BM}),\; \Delta = 0.3~\mathrm{V},\\
-J_{\mathrm{SC}} &= \mathrm{EQE}\cdot J_{\max}(E_g), &\quad \mathrm{EQE} &= 0.65,\\
-\mathrm{PCE}\,(\%) &= 100\, V_{\mathrm{OC}}\, J_{\mathrm{SC}}\,\mathrm{FF}/P_{\mathrm{in}}, &\quad \mathrm{FF} &= 0.65,\; P_{\mathrm{in}} = 100~\mathrm{mW\,cm^{-2}},
-\end{aligned}
-\end{equation}
-where $J_{\max}(E_g)$ is the short-circuit current density available from AM1.5G photons above $E_g$. It is tabulated at 19 gaps between $0.5$ and $3.0$~eV, spanning $65$ to $1.8$~mA\,cm$^{-2}$. Values are interpolated linearly and clamped outside the table. The HOPV15 experimental block supplies $E_{\mathrm{HOMO}}$ and $E_g$ as measured values, rather than computed orbital energies. These are the electrochemical HOMO level and, where available, the optical gap. Gap selection used the optical gap first ($194$ molecules), then the electrochemical gap ($46$), then the LUMO--HOMO difference ($0$). Molecules lacking a HOMO level, any gap or PCE were dropped ($350 \to 240$). No SMILES failed to parse. We applied the PC$_{61}$BM acceptor level to every donor. The reported devices used PC$_{71}$BM ($123$ molecules), PC$_{61}$BM ($101$) or other acceptors ($16$). The clamp at $V_{\mathrm{OC}} = 0$ was never active, with an LF minimum of $0.42\%$. LF values range from $0.42$ to $14.43\%$, and HF values from $0.008$ to $10.2\%$.
-
-\paragraph{Band-gap target and elastic-modulus pools.}
-For ExptGap-PBE, entries sharing a reduced formula were averaged within each source and then matched by formula. SevenNet calculations covered $10{,}560$ of the $10{,}987$ structures, and the maximum HF shear moduli of the three elastic-modulus pools are $523$ (CHGNet), $383$ (SevenNet) and $523$~GPa (MatterSim). The remaining construction details of these pools, including the $|E_g - 1.4~\mathrm{eV}|$ transformation, the metal fractions, the polymorph averaging and the per-pool PCA, are given in Supplementary Table~\ref{supptab:benchmark_definitions} and Methods~4.5.
-
-The remaining subsections define the two synthetic functions and their scenarios. They follow the Branin and Park benchmark families used for multi-fidelity Bayesian optimization (MFBO) by Sabanza-Gil et al.~\citep{sabanza2025best}. Their implemented definitions are given below.
-
-\subsection{Branin function}
-The HF Branin function is
-\begin{equation}
-f^{(H)}(x_1, x_2) = \left(x_2 - b x_1^2 + c x_1 - 6\right)^2 + 10\left(1 - \frac{1}{8\pi}\right)\cos(x_1) + 10,
-\end{equation}
-with $b = 5.1/(4\pi^2)$, $c = 5/\pi$, domain $x_1 \in [-5, 10]$, $x_2 \in [0, 15]$, and
-global minimum $f^* = 0.397887$. The LF approximation modifies only the
-quadratic coefficient, $b_{\text{LF}} = b - 0.1(1-\alpha)$, so that the correlation
-degrades as $\alpha$ decreases.
-
-\subsection{Park function}
-The HF Park function is
-\begin{equation}
-f^{(H)}(x_1, x_2, x_3, x_4) = \frac{\tilde{x}_1}{2}\sqrt{\frac{(x_2 + x_3^2)\tilde{x}_4}{\tilde{x}_1^2 + \epsilon}} + (\tilde{x}_1 + 3\tilde{x}_4)\exp\!\left(1 + \sin(x_3)\right),
-\end{equation}
-with $x_i \in [0,1]$, $\epsilon = 10^{-8}$ and $\tilde{x}_j = \max(x_j,\epsilon)$ for $j=1,4$. The unregularized function has global minimum $f^* = 0$, approached as $x_1, x_4 \to 0$. This definition generates the candidate lattice and is implemented in the released code. Its first term differs from the classical Park function, $\tfrac{x_1}{2}\bigl[\sqrt{1 + (x_2 + x_3^2)x_4/x_1^2} - 1\bigr] + (x_1 + 3x_4)\exp(1 + \sin x_3)$. The guards on $x_1$ and $x_4$ and denominator regularization use $\epsilon = 10^{-8}$. The LF approximation modifies the $x_4$ coefficient ($3 \rightarrow 3 - 1.5(1-\alpha)$). It also scales the sine term in the exponent by $\alpha$, giving $\exp(1 + \alpha\sin(x_3))$.
-
-\subsection{Scenario configurations}
-Supplementary Table~\ref{supptab:synthetic_scenarios} lists the $\alpha$ values and resulting characteristics. To compute $R^2$, we sampled 1,000 uniform points, evaluated both fidelities and fitted a linear regression from LF to HF. This equals the squared LF--HF Pearson correlation defined in Methods~4.1. Candidate pools use uniform grids of $50^2 = 2{,}500$ points for Branin and $4^4 = 256$ for Park. The lattices include domain boundaries, and regret is measured relative to their best candidate rather than the analytical minimum. The best Branin lattice point has $f^{(H)} = 0.4045$, compared with the analytical $f^* = 0.3979$. The best Park lattice value is $1.1 \times 10^{-7}$.
-
-\begin{table}[h]
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
 \centering
-\caption{Synthetic function scenario configurations. Here $f^*$ is the unregularized continuous minimum. Optimization regret uses the candidate-pool minimum.}
-\label{supptab:synthetic_scenarios}
-\begin{tabular}{llccccc}
+{\small\raggedright\textbf{Supplementary Table 5.} Contributions of the LF prediction to the Bayesian linear regression head of NN-base. Values are mean nAUC over 40 paired seeds at $B=30$. In column (1), the LF prediction enters both as an additive offset and as a regression input. Columns (2) and (3) retain only the offset and only the input, respectively, alongside the learned features. Column (4) retains both terms with random features. Each $\Delta$ gives the mean paired difference from column (1) and its 95\% bootstrap CI. Positive differences favour column (1). An asterisk marks an interval excluding zero.\par}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{lrbox}{\tabbox}%
+\begin{tabular}{lccccccc}
 \toprule
-\textbf{Benchmark} & \textbf{Scenario} & $\alpha$ & $R^2$ & $\rho$ & \textbf{Pool Size} & $f^*$ \\
+& \multicolumn{5}{c}{Learned features} & \multicolumn{2}{c}{Random features} \\
+Benchmark & (1) offset + input & (2) offset only & $\Delta$ [95\% CI] & (3) input only & $\Delta$ [95\% CI] & (4) offset + input & $\Delta$ [95\% CI] \\
 \midrule
-Branin-Fav & Favourable & 0.8 & 0.97 & 0.1 & 2,500 & 0.398 \\
-Branin-Unfav & Unfavourable & 0.1 & 0.56 & 0.5 & 2,500 & 0.398 \\
-Park-Fav & Favourable & 0.6 & 0.97 & 0.1 & 256 & 0.0 \\
-Park-Unfav & Unfavourable & 0.0 & 0.72 & 0.5 & 256 & 0.0 \\
+COFs & 0.121 & 0.134 & $+$0.013 [$+$0.003, $+$0.023]$^{*}$ & 0.194 & $+$0.073 [$+$0.050, $+$0.099]$^{*}$ & 0.126 & $+$0.005 [$-$0.002, $+$0.013] \\
+FreeSolv & 0.138 & 0.138 & $-$0.0001 [$-$0.013, $+$0.013] & 0.198 & $+$0.061 [$+$0.024, $+$0.100]$^{*}$ & 0.158 & $+$0.021 [$-$0.002, $+$0.044] \\
+Polarizability & 0.042 & 0.042 & 0.000 [0.000, 0.000] & 0.065 & $+$0.023 [$+$0.013, $+$0.034]$^{*}$ & 0.043 & $+$0.001 [0.000, $+$0.003] \\
+HOPV15 & 0.639 & 0.627 & $-$0.012 [$-$0.100, $+$0.077] & 0.847 & $+$0.208 [$+$0.116, $+$0.300]$^{*}$ & 0.627 & $-$0.012 [$-$0.113, $+$0.088] \\
+Matbench-gap & 0.521 & 0.531 & $+$0.010 [$-$0.060, $+$0.084] & 0.655 & $+$0.133 [$+$0.067, $+$0.203]$^{*}$ & 0.560 & $+$0.038 [$-$0.039, $+$0.114] \\
+ExptGap-PBE & 0.522 & 0.565 & $+$0.043 [$-$0.007, $+$0.092] & 0.638 & $+$0.116 [$+$0.054, $+$0.179]$^{*}$ & 0.536 & $+$0.014 [$-$0.040, $+$0.069] \\
+Elastic-CHGNet & 0.903 & 0.903 & $+$0.001 [$-$0.011, $+$0.012] & 0.948 & $+$0.045 [$+$0.025, $+$0.068]$^{*}$ & 0.895 & $-$0.008 [$-$0.030, $+$0.009] \\
+Elastic-SevenNet & 0.835 & 0.840 & $+$0.005 [$-$0.009, $+$0.020] & 0.860 & $+$0.026 [$+$0.003, $+$0.049]$^{*}$ & 0.828 & $-$0.006 [$-$0.024, $+$0.011] \\
+Elastic-MatterSim & 0.875 & 0.875 & $-$0.001 [$-$0.003, $+$0.002] & 0.891 & $+$0.015 [$+$0.008, $+$0.024]$^{*}$ & 0.872 & $-$0.003 [$-$0.006, $+$0.0001] \\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabular}%
+\end{lrbox}
+\scaledtable
+\end{minipage}
+\par\medskip
 
-
-\suppnote{Acquisition variants and calibration}{suppnote:acquisition_variants}
-
-This section gives the settings of the two acquisition controls of Methods~4.2 that the main text does not state, and reports their results. Supplementary Figs.~\ref{suppfig:acquisition} and~\ref{suppfig:portfolio} show the results, and aggregated result files are included in the code release.
-
-\paragraph{Acquisition variants.} The five uncertainty-driven LF acquisitions of the portfolio control were expected improvement (EI)~\citep{jones1998efficient}, probability of improvement~\citep{kushner1964new}, the GP lower confidence bound~\citep{srinivas2012information} with $\beta=2$, max-value entropy search~\citep{wang2017max} with a Gumbel approximation and ten max-value samples, and Thompson sampling~\citep{russo2018tutorial}. Each used the HF head of Supplementary Note~\ref{suppnote:blr}. All five TL surrogates ran on nine benchmarks with 20 seeds (42--61) per acquisition, $5 \times 9 \times 20$ runs in all.
-
-For each acquisition and benchmark, we report the fraction of surrogates beating the greedy policy and the mean paired attainment difference. No acquisition raised mean attainment by more than about $0.07$. The largest gain was $+0.069$ for Thompson sampling on Branin-Unfav. Next were probability of improvement on HOPV15 ($+0.048$) and Branin-Fav ($+0.047$). Thompson sampling lowered attainment by $0.09$ on HOPV15 and $0.14$ on Matbench-gap. The lower confidence bound and max-value entropy search lowered it by $0.03$--$0.11$ on the Branin functions (Supplementary Fig.~\ref{suppfig:portfolio}).
-
-In the matched-acquisition control (Supplementary Fig.~\ref{suppfig:acquisition}), both policies used the same seed set, initial designs, budgets and fidelity schedule within each surrogate. The TL-base values are the same EI and greedy arms as in the portfolio of Supplementary Fig.~\ref{suppfig:portfolio}. Among the GP methods, matched EI--greedy controls are available only for GP-base.
-
-For GP-base, attainment stayed within $0.03$ of EI on eight of the nine benchmarks. On HOPV15, greedy selection lowered attainment to $0.23$, compared with $0.32$ under EI. For TL-base, the mean paired EI-minus-greedy difference ranged from $-0.046$ on Matbench-gap to $+0.050$ on HOPV15. EI also lowered attainment by $0.043$ on Branin-Fav and $0.023$ on Branin-Unfav, while the other five benchmarks changed by less than $0.005$. Thus, neither changing GP-base to greedy nor changing TL-base to EI produced a consistent improvement. The broader five-surrogate acquisition comparison remains in Supplementary Fig.~\ref{suppfig:portfolio}.
-
-\begin{figure*}[t]
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
 \centering
-\includegraphics[width=\textwidth]{paper_figures/supp_acq_matrix.pdf}
-\caption{Matched-acquisition comparison for GP-base and TL-base. \textbf{a--i,} Attainment under expected improvement (EI, solid bars) and greedy selection (hatched bars) for LF queries. HF queries use greedy selection in every arm. Orange denotes GP-base and blue denotes TL-base. Attainment follows Fig.~1, averaging the share of the budget window spent at or below the pool's top 5, 2, 1 and 0.5\% targets. Bars show mean $\pm$ s.e.\ over 40 seeds (42--81) for GP-base (39 for FreeSolv under EI) and 20 seeds (42--61) for TL-base, using the same seed set for both policies within each surrogate. Budgets match Fig.~1, except Matbench-gap at 20. TL-base values use the same runs as the EI and greedy arms in Supplementary Fig.~\ref{suppfig:portfolio}.}
-\label{suppfig:acquisition}
-\end{figure*}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{paper_figures/supp_acq_portfolio.pdf}
-\caption{Acquisition portfolio under attainment. \textbf{a,} Share of the five TL surrogates whose uncertainty-driven acquisition attains more than the greedy policy on each benchmark. The acquisitions are EI, probability of improvement, the GP lower confidence bound, max-value entropy search and Thompson sampling. Each uses the BLR predictive standard deviation. \textbf{b,} Mean paired attainment difference (acquisition minus greedy) over the five surrogates. \textbf{c--k,} Attainment per acquisition, shown as mean $\pm$ s.e.\ over the five surrogates. Each surrogate value is a mean over 20 seeds (42--61). Budgets match Fig.~1, except Matbench-gap at 20.}
-\label{suppfig:portfolio}
-\end{figure*}
-
-
-\paragraph{Calibration.} The calibration analysis of Methods~4.2 relates the loop-mean held-out LF expected calibration error (ECE) of every surrogate to its attainment from Fig.~1 (Supplementary Fig.~\ref{suppfig:calibration}a--m). Across eight surrogates and thirteen benchmarks, the correlation between loop-mean held-out LF calibration error and attainment had no consistent sign. It exceeded $|r| = 0.5$ only on Matbench-gap and ExptGap-PBE ($r = -0.67$ and $-0.90$). There, the three GPs were both the worst-calibrated LF models and the weakest optimizers. Their calibration errors spanned $0.15$--$0.36$, compared with $0.08$--$0.12$ for TL surrogates. On COFs, every surrogate attained $0.90$--$0.93$, so the small range limits interpretation of the correlation ($r = -0.48$).
-
-Good calibration also did not identify the best optimizers. GP-base had the lowest LF calibration error on seven of thirteen benchmarks. Yet it ranked in the lower half of the eight surrogates by attainment on seven of nine molecular and materials pools. GP-DKL was the worst-calibrated on eight benchmarks but among the best optimizers on the Branin functions. ECE is averaged over refits recorded in each source run, whose horizon can differ from the attainment budget. The held-out LF calibration error uses 34--40 seeds per cell. Of 104 cells, 11 have fewer than 40. These are GP-SV on Branin-Fav and Branin-Unfav, GP-base on FreeSolv, and GP-base and GP-DKL on the four larger materials pools. For these larger pools, not every run recorded calibration error. For TL surrogates, calibration assesses the separate LF BLR head rather than the HF head driving acquisition.
-
-\begin{figure*}[t]
-\centering
-%% Formerly main-text Fig. 4; moved to the SI on 2026-09-17 (letters a--m baked in).
-\includegraphics[width=\textwidth]{paper_figures/fig4_calibration_attain.pdf}
-\caption{Calibration does not predict optimization performance.
-\textbf{a--m,} Calibration versus attainment, with one panel per benchmark and one point per surrogate. Colour denotes family (orange for GPs, blue for TL), and marker denotes surrogate (legend). The horizontal axis shows held-out LF expected calibration error averaged over refits of the source runs. The vertical axis shows attainment from Fig.~1 at the displayed budget. Values are mean $\pm$ s.e.\ over 40 seeds, except 36 and 39 for GP-SV on Branin-Fav and Branin-Unfav. Each panel gives the Pearson correlation $r$ across the eight surrogate means. Because higher attainment is better, a negative $r$ associates lower calibration error with better optimization. No consistent relation appears. Only Matbench-gap and ExptGap-PBE (\textbf{i},\textbf{j}) have $|r| \ge 0.5$, and their three GP surrogates are both the worst-calibrated and least effective. On COFs, FreeSolv and Polarizability (\textbf{e}--\textbf{g}), every surrogate attains $0.84$--$0.96$. This small attainment range limits interpretation of the correlation.}
-\label{suppfig:calibration}
-\end{figure*}
-
-
-
-
-
-
-\suppnote{Feature ablation, HF-only controls and pick logs}{suppnote:controls}
-
-\paragraph{Feature and head-path ablations.} Supplementary Tables~\ref{supptab:feature_ablation} and~\ref{supptab:head_path} report the ablations of Methods~4.8. The head-path ablation used TL-base, whose LF prediction enters the head both as the additive offset of $\mu^{(H)}$ and as a regression column, and removed each entry point in turn with learned and with random features. Because the HF-only network has no LF network, it is listed once.
-
-\paragraph{HF-only controls.} Supplementary Table~\ref{supptab:hf_only_baselines} compares the multi-fidelity surrogates of Fig.~1 with the two HF-only controls of Methods~4.8, a single-fidelity GP (SFGP) with EI and uniformly random HF sampling, each arm scored over its own window (definitions in the table footnotes).
-
-\paragraph{TL-base against the GPs.} Supplementary Table~\ref{supptab:tlbase_vs_gp} lists, for every benchmark, the attainment of TL-base next to that of GP-base and of the best-performing GP on that benchmark, with the differences quoted in the main text.
-
-\paragraph{Summary of Fig.~1o,p.} Supplementary Table~\ref{supptab:fig1_summary} lists each surrogate's mean attainment and mean deficit to the best surrogate, averaged over the thirteen benchmarks and over the nine molecular and materials benchmarks.
-
-\paragraph{Pick logs.} Supplementary Table~\ref{supptab:hopv15_picklog} summarizes the HF pick logs of the HOPV15 runs in Fig.~2h, using the four statistics defined in Methods~4.8 and mean final regret.
-
-\begin{table}[p]
-\centering
-\scriptsize
-\caption{Feature ablation of the five TL surrogates on nine molecular and materials pools. Values are mean attainment over 40 seeds at $B = 30$, using the targets and window of Fig.~1. `Learned' is the reported surrogate. `Random features' replaces the head's 64-dimensional representation with features from an untrained network of the same architecture, retaining the scalar LF prediction. The `Scalar head' uses only that scalar prediction. The `HF-only network' uses the same architecture, training cost, head and initial HF points, but fits HF observations alone. It spends the whole budget on HF evaluations and contains no LF network, so it is listed once (--, not applicable).}
-\label{supptab:feature_ablation}
-\begin{tabular}{@{}lcccc@{}}
+{\small\raggedright\textbf{Supplementary Table 6.} Mean nAUC for eight multi-fidelity surrogates and two single-fidelity baselines across 40 seeds on each benchmark. The single-fidelity Gaussian process (SFGP) uses EI and random HF sampling selects candidates uniformly. Both baselines spend the entire budget at HF. Each method is scored from the end of its own initial design to $B$. An asterisk marks a mean at least as high as that of the better single-fidelity baseline. This flag compares means only. Supplementary Note~5 gives the common-window analysis. Supplementary Table~10 distinguishes mean orderings from paired intervals for the molecular and materials benchmarks. For Matbench-gap, paired 95\% CIs for the difference from random HF sampling included zero for NN-base ($[-0.165,0.037]$), GP-base ($[-0.113,0.053]$) and GP-SV ($[-0.108,0.090]$). On HOPV15 the interval for NN-base minus random HF sampling lay below zero ($[-0.219,-0.036]$).\par}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{lrbox}{\tabbox}%
+\begin{tabular}{lccccccccccc}
 \toprule
-Pool & Learned & Random features & Scalar head & HF-only network \\
+& & \multicolumn{2}{c}{Single-fidelity baselines} & \multicolumn{3}{c}{MFGPs} & \multicolumn{5}{c}{MFNNs} \\
+Benchmark & $B$ & SFGP & Random HF sampling & GP-base & GP-SV & GP-DKL & NN-base & NN-PtJ & NN-E2E & NN-SPS & NN-MMD \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{TL-base}} \\
-COFs & 0.92 & 0.92 & 0.92 & 0.72 \\
-FreeSolv & 0.93 & 0.93 & 0.93 & 0.77 \\
-Polarizability & 0.96 & 0.96 & 0.96 & 0.92 \\
-HOPV15 & 0.38 & 0.40 & 0.34 & 0.32 \\
-Matbench-gap & 0.41 & 0.35 & 0.44 & 0.17 \\
-ExptGap-PBE & 0.41 & 0.38 & 0.36 & 0.32 \\
-Elastic-CHGNet & 0.62 & 0.60 & 0.50 & 0.39 \\
-Elastic-SevenNet & 0.69 & 0.74 & 0.68 & 0.41 \\
-Elastic-MatterSim & 0.87 & 0.88 & 0.88 & 0.39 \\
-\addlinespace
-\multicolumn{5}{@{}l}{\emph{TL-PtJ}} \\
-COFs & 0.91 & 0.91 & 0.91 & -- \\
-FreeSolv & 0.93 & 0.93 & 0.93 & -- \\
-Polarizability & 0.96 & 0.96 & 0.96 & -- \\
-HOPV15 & 0.29 & 0.26 & 0.22 & -- \\
-Matbench-gap & 0.42 & 0.40 & 0.39 & -- \\
-ExptGap-PBE & 0.38 & 0.40 & 0.35 & -- \\
-Elastic-CHGNet & 0.38 & 0.35 & 0.42 & -- \\
-Elastic-SevenNet & 0.70 & 0.70 & 0.67 & -- \\
-Elastic-MatterSim & 0.85 & 0.86 & 0.85 & -- \\
-\addlinespace
-\multicolumn{5}{@{}l}{\emph{TL-E2E}} \\
-COFs & 0.92 & 0.92 & 0.92 & -- \\
-FreeSolv & 0.94 & 0.93 & 0.93 & -- \\
-Polarizability & 0.96 & 0.96 & 0.96 & -- \\
-HOPV15 & 0.33 & 0.41 & 0.38 & -- \\
-Matbench-gap & 0.38 & 0.37 & 0.40 & -- \\
-ExptGap-PBE & 0.36 & 0.39 & 0.41 & -- \\
-Elastic-CHGNet & 0.51 & 0.52 & 0.54 & -- \\
-Elastic-SevenNet & 0.73 & 0.75 & 0.71 & -- \\
-Elastic-MatterSim & 0.88 & 0.88 & 0.88 & -- \\
-\addlinespace
-\multicolumn{5}{@{}l}{\emph{TL-SPS}} \\
-COFs & 0.90 & 0.90 & 0.90 & -- \\
-FreeSolv & 0.94 & 0.94 & 0.94 & -- \\
-Polarizability & 0.96 & 0.96 & 0.96 & -- \\
-HOPV15 & 0.25 & 0.26 & 0.16 & -- \\
-Matbench-gap & 0.43 & 0.45 & 0.39 & -- \\
-ExptGap-PBE & 0.41 & 0.41 & 0.47 & -- \\
-Elastic-CHGNet & 0.33 & 0.34 & 0.32 & -- \\
-Elastic-SevenNet & 0.73 & 0.73 & 0.67 & -- \\
-Elastic-MatterSim & 0.86 & 0.85 & 0.86 & -- \\
-\addlinespace
-\multicolumn{5}{@{}l}{\emph{TL-MMD}} \\
-COFs & 0.93 & 0.94 & 0.93 & -- \\
-FreeSolv & 0.93 & 0.93 & 0.92 & -- \\
-Polarizability & 0.96 & 0.96 & 0.96 & -- \\
-HOPV15 & 0.33 & 0.36 & 0.39 & -- \\
-Matbench-gap & 0.37 & 0.42 & 0.42 & -- \\
-ExptGap-PBE & 0.40 & 0.36 & 0.41 & -- \\
-Elastic-CHGNet & 0.55 & 0.51 & 0.58 & -- \\
-Elastic-SevenNet & 0.75 & 0.75 & 0.75 & -- \\
-Elastic-MatterSim & 0.87 & 0.87 & 0.87 & -- \\
+Branin-Fav & 50 & 0.160 & 0.372 & 0.095 & 0.121 & 0.066 & 0.265$^{*}$ & 0.342$^{*}$ & 0.212$^{*}$ & 0.326$^{*}$ & 0.364$^{*}$ \\
+Branin-Unfav & 50 & 0.124 & 0.381 & 0.147$^{*}$ & 0.249$^{*}$ & 0.226$^{*}$ & 0.401$^{*}$ & 0.591$^{*}$ & 0.402$^{*}$ & 0.545$^{*}$ & 0.551$^{*}$ \\
+Park-Fav & 50 & 0.075 & 0.200 & 0.039 & 0.040 & 0.041 & 0.037 & 0.037 & 0.037 & 0.037 & 0.037 \\
+Park-Unfav & 50 & 0.067 & 0.145 & 0.028 & 0.033 & 0.068$^{*}$ & 0.028 & 0.031 & 0.028 & 0.027 & 0.039 \\
+COFs & 30 & 0.487 & 0.760 & 0.086 & 0.122 & 0.195 & 0.121 & 0.208 & 0.174 & 0.292 & 0.158 \\
+FreeSolv & 30 & 0.405 & 0.669 & 0.180 & 0.173 & 0.165 & 0.138 & 0.158 & 0.135 & 0.159 & 0.089 \\
+Polarizability & 30 & 0.208 & 0.542 & 0.055 & 0.057 & 0.083 & 0.042 & 0.045 & 0.042 & 0.043 & 0.046 \\
+HOPV15 & 30 & 0.832 & 0.768 & 0.870$^{*}$ & 0.818$^{*}$ & 0.866$^{*}$ & 0.639 & 0.700 & 0.677 & 0.754 & 0.680 \\
+Matbench-gap & 30 & 0.792 & 0.586 & 0.555 & 0.577 & 0.612$^{*}$ & 0.521 & 0.501 & 0.533 & 0.499 & 0.549 \\
+ExptGap-PBE & 30 & 0.673 & 0.644 & 0.549 & 0.501 & 0.666$^{*}$ & 0.522 & 0.532 & 0.544 & 0.504 & 0.516 \\
+Elastic-CHGNet & 30 & 0.937 & 0.952 & 0.907 & 0.823 & 0.930 & 0.903 & 0.912 & 0.919 & 0.868 & 0.915 \\
+Elastic-SevenNet & 30 & 0.885 & 0.942 & 0.837 & 0.836 & 0.873 & 0.835 & 0.837 & 0.829 & 0.832 & 0.820 \\
+Elastic-MatterSim & 30 & 0.926 & 0.943 & 0.876 & 0.880 & 0.884 & 0.875 & 0.881 & 0.875 & 0.879 & 0.876 \\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabular}%
+\end{lrbox}
+\scaledtable
+\end{minipage}
+\par\medskip
 
-\begin{table}[p]
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
 \centering
-\scriptsize
-\caption{Head-path ablation of TL-base on nine molecular and materials pools. Values are mean attainment over 40 seeds at $B = 30$, using the targets and window of Fig.~1. The head predicts $\mu^{(H)} = g^{(L)} + w^{\top}[\,g^{(L)}, \varphi^{(L)}, 1\,]$. `Offset' denotes the additive $g^{(L)}$ term, `input' denotes the $g^{(L)}$ regression column, and `removed' zeroes both. (1) Learned features, offset and input (the reported head). (2) Learned features, offset only. (3) Learned features, input only. (4) Learned features, $g^{(L)}$ removed from the head. (5) Random features from an untrained network of the same architecture, with $g^{(L)}$ as offset and input. (6) Random features, $g^{(L)}$ removed. Columns (1) and (5) are the Learned and Random-features configurations in Supplementary Table~\ref{supptab:feature_ablation}.}
-\label{supptab:head_path}
-\setlength{\tabcolsep}{3pt}%
-\begin{tabular}{@{}lcccccc@{}}
+{\small\raggedright\textbf{Supplementary Table 7.} Paired nAUC margins of NN-base over each multi-fidelity Gaussian process (MFGP). Entries are means $\pm$ standard errors over 40 seeds. Each margin $\Delta$ is the nAUC of the preceding MFGP minus that of NN-base, averaged over seed pairs. Positive values favour NN-base. Brackets give the unadjusted 95\% percentile bootstrap CI from 20,000 paired resamples. An asterisk indicates that the unrounded CI excludes zero. The six summary rows weight benchmarks equally and use the same resampled seed indices across benchmarks. The final three rows give exploratory results for the molecular benchmarks, the molecular benchmarks excluding HOPV15 and the materials benchmarks including COFs. Only margins are shown for these summaries.\par}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{lrbox}{\tabbox}%
+\begin{tabular}{lccccccc}
 \toprule
- & \multicolumn{4}{c}{Learned features} & \multicolumn{2}{c}{Random features} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-7}
-Pool & (1) offset + input & (2) offset only & (3) input only & (4) removed & (5) offset + input & (6) removed \\
+Benchmark & NN-base & GP-base & $\Delta$ [95\% CI] & GP-SV & $\Delta$ [95\% CI] & GP-DKL & $\Delta$ [95\% CI] \\
 \midrule
-COFs & 0.92 & 0.92 & 0.90 & 0.69 & 0.92 & 0.63 \\
-FreeSolv & 0.93 & 0.94 & 0.90 & 0.70 & 0.93 & 0.51 \\
-Polarizability & 0.96 & 0.96 & 0.95 & 0.92 & 0.96 & 0.73 \\
-HOPV15 & 0.38 & 0.38 & 0.17 & 0.14 & 0.40 & 0.16 \\
-Matbench-gap & 0.41 & 0.39 & 0.26 & 0.05 & 0.35 & 0.06 \\
-ExptGap-PBE & 0.41 & 0.35 & 0.28 & 0.16 & 0.38 & 0.14 \\
-Elastic-CHGNet & 0.62 & 0.63 & 0.32 & 0.20 & 0.60 & 0.19 \\
-Elastic-SevenNet & 0.69 & 0.68 & 0.59 & 0.21 & 0.74 & 0.24 \\
-Elastic-MatterSim & 0.87 & 0.88 & 0.78 & 0.30 & 0.88 & 0.15 \\
+Branin-Fav & 0.265 $\pm$ 0.020 & 0.095 $\pm$ 0.004 & $-$0.170 [$-$0.206, $-$0.135]$^{*}$ & 0.121 $\pm$ 0.007 & $-$0.144 [$-$0.184, $-$0.106]$^{*}$ & 0.066 $\pm$ 0.005 & $-$0.199 [$-$0.237, $-$0.161]$^{*}$ \\
+Branin-Unfav & 0.401 $\pm$ 0.027 & 0.147 $\pm$ 0.013 & $-$0.254 [$-$0.303, $-$0.203]$^{*}$ & 0.249 $\pm$ 0.029 & $-$0.152 [$-$0.216, $-$0.086]$^{*}$ & 0.226 $\pm$ 0.013 & $-$0.176 [$-$0.232, $-$0.119]$^{*}$ \\
+Park-Fav & 0.037 $\pm$ 0.001 & 0.039 $\pm$ 0.002 & $+$0.002 [$+$$1.05\times10^{-8}$, $+$0.005]$^{*}$ & 0.040 $\pm$ 0.002 & $+$0.002 [$-$$4.38\times10^{-8}$, $+$0.005] & 0.041 $\pm$ 0.002 & $+$0.004 [$+$0.001, $+$0.007]$^{*}$ \\
+Park-Unfav & 0.028 $\pm$ 0.003 & 0.028 $\pm$ 0.003 & $-$0.0002 [$-$0.002, $+$0.002] & 0.033 $\pm$ 0.004 & $+$0.005 [$+$0.001, $+$0.010]$^{*}$ & 0.068 $\pm$ 0.018 & $+$0.040 [$+$0.017, $+$0.079]$^{*}$ \\
+COFs & 0.121 $\pm$ 0.005 & 0.086 $\pm$ 0.005 & $-$0.034 [$-$0.045, $-$0.023]$^{*}$ & 0.122 $\pm$ 0.005 & $+$0.001 [$-$0.011, $+$0.015] & 0.195 $\pm$ 0.012 & $+$0.074 [$+$0.049, $+$0.100]$^{*}$ \\
+FreeSolv & 0.138 $\pm$ 0.013 & 0.180 $\pm$ 0.012 & $+$0.042 [$+$0.016, $+$0.066]$^{*}$ & 0.173 $\pm$ 0.019 & $+$0.036 [$-$0.003, $+$0.077] & 0.165 $\pm$ 0.010 & $+$0.027 [$-$0.002, $+$0.055] \\
+Polarizability & 0.042 $\pm$ 0.006 & 0.055 $\pm$ 0.010 & $+$0.013 [$+$0.003, $+$0.025]$^{*}$ & 0.057 $\pm$ 0.008 & $+$0.015 [$+$0.007, $+$0.023]$^{*}$ & 0.083 $\pm$ 0.014 & $+$0.041 [$+$0.023, $+$0.062]$^{*}$ \\
+HOPV15 & 0.639 $\pm$ 0.045 & 0.870 $\pm$ 0.024 & $+$0.231 [$+$0.134, $+$0.329]$^{*}$ & 0.818 $\pm$ 0.033 & $+$0.179 [$+$0.088, $+$0.269]$^{*}$ & 0.866 $\pm$ 0.021 & $+$0.228 [$+$0.145, $+$0.314]$^{*}$ \\
+Matbench-gap & 0.521 $\pm$ 0.032 & 0.555 $\pm$ 0.031 & $+$0.034 [$-$0.063, $+$0.130] & 0.577 $\pm$ 0.034 & $+$0.055 [$-$0.040, $+$0.150] & 0.612 $\pm$ 0.037 & $+$0.091 [$+$0.002, $+$0.173]$^{*}$ \\
+ExptGap-PBE & 0.522 $\pm$ 0.024 & 0.549 $\pm$ 0.029 & $+$0.028 [$-$0.043, $+$0.093] & 0.501 $\pm$ 0.030 & $-$0.021 [$-$0.090, $+$0.050] & 0.666 $\pm$ 0.033 & $+$0.144 [$+$0.081, $+$0.209]$^{*}$ \\
+Elastic-CHGNet & 0.903 $\pm$ 0.010 & 0.907 $\pm$ 0.006 & $+$0.004 [$-$0.011, $+$0.021] & 0.823 $\pm$ 0.035 & $-$0.080 [$-$0.152, $-$0.015]$^{*}$ & 0.930 $\pm$ 0.005 & $+$0.027 [$+$0.010, $+$0.048]$^{*}$ \\
+Elastic-SevenNet & 0.835 $\pm$ 0.009 & 0.837 $\pm$ 0.008 & $+$0.002 [$-$0.016, $+$0.020] & 0.836 $\pm$ 0.009 & $+$0.001 [$-$0.022, $+$0.023] & 0.873 $\pm$ 0.008 & $+$0.038 [$+$0.017, $+$0.059]$^{*}$ \\
+Elastic-MatterSim & 0.875 $\pm$ 0.002 & 0.876 $\pm$ 0.002 & $+$0.001 [$-$0.004, $+$0.006] & 0.880 $\pm$ 0.002 & $+$0.005 [$+$0.001, $+$0.008]$^{*}$ & 0.884 $\pm$ 0.003 & $+$0.009 [$+$0.003, $+$0.016]$^{*}$ \\
+Nine molecular and materials benchmarks &  &  & $+$0.036 [$+$0.016, $+$0.054]$^{*}$ &  & $+$0.021 [$+$0.002, $+$0.040]$^{*}$ &  & $+$0.075 [$+$0.059, $+$0.092]$^{*}$ \\
+Eight without HOPV15 &  &  & $+$0.011 [$-$0.005, $+$0.027] &  & $+$0.001 [$-$0.017, $+$0.019] &  & $+$0.056 [$+$0.041, $+$0.072]$^{*}$ \\
+All thirteen benchmarks &  &  & $-$0.008 [$-$0.021, $+$0.005] &  & $-$0.008 [$-$0.023, $+$0.007] &  & $+$0.027 [$+$0.014, $+$0.039]$^{*}$ \\
+Three molecular benchmarks &  &  & $+$0.0954 [$+$0.0628, $+$0.1280]$^{*}$ &  & $+$0.0766 [$+$0.0453, $+$0.1073]$^{*}$ &  & $+$0.0988 [$+$0.0733, $+$0.1248]$^{*}$ \\
+FreeSolv and Polarizability &  &  & $+$0.0273 [$+$0.0124, $+$0.0415]$^{*}$ &  & $+$0.0252 [$+$0.0046, $+$0.0468]$^{*}$ &  & $+$0.0343 [$+$0.0163, $+$0.0525]$^{*}$ \\
+Six materials benchmarks &  &  & $+$0.0056 [$-$0.0150, $+$0.0252] &  & $-$0.0065 [$-$0.0321, $+$0.0179] &  & $+$0.0638 [$+$0.0438, $+$0.0836]$^{*}$ \\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabular}%
+\end{lrbox}
+\scaledtable
+\end{minipage}
+\par\medskip
 
-\begin{table}[p]
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
 \centering
-\scriptsize
-\caption{HF-only controls and multi-fidelity surrogates on thirteen benchmarks (mean over 40 seeds). SFGP EI fits a single-fidelity GP (SFGP) to HF observations and selects queries by EI. Random HF selects HF queries uniformly. Both start from the same two initial HF points as the multi-fidelity runs and spend the whole budget on HF evaluations$^{b}$. GP-base and TL-base are the multi-fidelity surrogates in Fig.~1. Attainment uses each arm's own window, from the end of its initial design to $B$$^{a}$. Final regret is the best HF regret at $B$, in each pool's objective units (GPa for elastic-modulus pools). Footnote $c$ gives exact-optimum counts.}
-\label{supptab:hf_only_baselines}
-\setlength{\tabcolsep}{3.2pt}%
-\begin{tabular}{@{}lc cccc cccc@{}}
+{\small\raggedright\textbf{Supplementary Table 8.} Mean nAUC and mean deficit across the nine molecular and materials benchmarks and across all thirteen benchmarks including the four settings in Supplementary Table~11. For each benchmark, the deficit is the difference between the surrogate's mean nAUC and the lowest mean nAUC among the eight surrogates. Benchmarks receive equal weight. Only the deficits include standard errors, calculated across benchmarks. The means at higher precision for GP-base and GP-SV across all thirteen benchmarks were $0.40191$ and $0.40224$, respectively. Rows are ordered by increasing mean deficit on the nine molecular and materials benchmarks.\par}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{lrbox}{\tabbox}%
+\begin{tabular}{lcccc}
 \toprule
-& & \multicolumn{4}{c}{Attainment} & \multicolumn{4}{c}{Final regret at $B$} \\
-\cmidrule(lr){3-6}\cmidrule(lr){7-10}
-& & \multicolumn{2}{c}{HF-only controls} & \multicolumn{2}{c}{Multi-fidelity} & \multicolumn{2}{c}{HF-only controls} & \multicolumn{2}{c}{Multi-fidelity} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
-Pool & $B$ & SFGP EI & Random HF & GP-base & TL-base & SFGP EI & Random HF & GP-base & TL-base \\
+& \multicolumn{2}{c}{Nine molecular and materials benchmarks} & \multicolumn{2}{c}{All thirteen benchmarks} \\
+Surrogate & Mean nAUC & Deficit & Mean nAUC & Deficit \\
 \midrule
-Branin-Fav & 50 & 0.84 & 0.39 & 0.91 & 0.59 & 0.00 & 0.97 & 0.02 & 0.13 \\
-Branin-Unfav & 50 & 0.86 & 0.35 & 0.76 & 0.35 & 0.00 & 0.91 & 0.05 & 1.16 \\
-Park-Fav & 10 & 0.21 & 0.09 & 0.09 & 0.24 & 1.02 & 1.39 & 0.02 & 0.00 \\
-Park-Unfav & 10 & 0.32 & 0.22 & 0.31 & 0.44 & 0.45 & 0.88 & 0.02 & 0.00 \\
-COFs & 30 & 0.49 & 0.46 & 0.90 & 0.92 & 5.48 & 4.24 & 0.00 & 0.00 \\
-FreeSolv & 50 & 0.37 & 0.42 & 0.97 & 0.96 & 1.38 & 0.69 & 0.02 & 0.00 \\
-Polarizability & 30 & 0.61 & 0.54 & 0.95 & 0.96 & 0.11 & 0.22 & 0.00 & 0.00 \\
-HOPV15 & 30 & 0.25 & 0.36 & 0.32 & 0.38 & 2.37 & 2.03 & 2.31 & 1.27 \\
-Matbench-gap & 30 & 0.21 & 0.29 & 0.25 & 0.41 & 0.49 & 0.16 & 0.12 & 0.12 \\
-ExptGap-PBE & 30 & 0.43 & 0.24 & 0.33 & 0.41 & 0.22 & 0.20 & 0.11 & 0.08 \\
-Elastic-CHGNet & 30 & 0.24 & 0.28 & 0.49 & 0.62 & 369 & 364 & 279 & 278 \\
-Elastic-SevenNet & 30 & 0.19 & 0.18 & 0.57 & 0.69 & 229 & 229 & 155 & 129 \\
-Elastic-MatterSim & 30 & 0.21 & 0.25 & 0.76 & 0.87 & 371 & 360 & 250 & 244 \\
+NN-base & 0.511 & 0.025 $\pm$ 0.009 & 0.410 & 0.052 $\pm$ 0.023 \\
+NN-MMD & 0.516 & 0.031 $\pm$ 0.012 & 0.434 & 0.076 $\pm$ 0.035 \\
+NN-E2E & 0.525 & 0.039 $\pm$ 0.012 & 0.416 & 0.058 $\pm$ 0.021 \\
+NN-PtJ & 0.530 & 0.044 $\pm$ 0.014 & 0.444 & 0.086 $\pm$ 0.037 \\
+GP-SV & 0.532 & 0.046 $\pm$ 0.020 & 0.402 & 0.044 $\pm$ 0.015 \\
+NN-SPS & 0.537 & 0.051 $\pm$ 0.023 & 0.444 & 0.086 $\pm$ 0.035 \\
+GP-base & 0.546 & 0.060 $\pm$ 0.024 & 0.402 & 0.044 $\pm$ 0.018 \\
+GP-DKL & 0.586 & 0.100 $\pm$ 0.022 & 0.437 & 0.079 $\pm$ 0.018 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+\end{lrbox}
+\scaledtable
+\end{minipage}
+\par\medskip
+
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\centering
+{\small\raggedright\textbf{Supplementary Table 9.} Outcomes for each of the eight surrogates over 40 searches on HOPV15 at $B=30$. The threshold of 15 units is half of the total budget. The midpoint of the scoring window in Supplementary Note~5 is 16.75 units. The first three columns after the surrogate name count searches. The first counts those ending with the regret of the top LF candidate, which was $3.90$ percentage points of power conversion efficiency. Different candidates can have the same regret. The next two count searches that improved after 15 HF-equivalent units and those that reached zero regret by the end. Promotions count HF evaluations completed after 15 units for which the candidate had already been evaluated at LF. The denominator pools all such second-half HF evaluations across seeds. The last column gives mean final regret in percentage points.\par}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{lrbox}{\tabbox}%
+\begin{tabular}{lccccc}
+\toprule
+Surrogate & Matched LF-top regret & Improved after 15 & Reached zero & Promotions & Mean final regret \\
+\midrule
+GP-base & 28/40 & 18/40 & 6/40 & 320/320 & 3.21 \\
+GP-SV & 14/40 & 22/40 & 9/40 & 314/320 & 2.78 \\
+GP-DKL & 6/40 & 22/40 & 3/40 & 245/320 & 2.81 \\
+NN-base & 9/40 & 25/40 & 25/40 & 318/320 & 1.27 \\
+NN-PtJ & 0/40 & 25/40 & 20/40 & 320/320 & 1.66 \\
+NN-E2E & 9/40 & 30/40 & 27/40 & 320/320 & 1.20 \\
+NN-SPS & 0/40 & 20/40 & 13/40 & 319/320 & 2.44 \\
+NN-MMD & 6/40 & 22/40 & 22/40 & 319/320 & 1.47 \\
+\bottomrule
+\end{tabular}%
+\end{lrbox}
+\scaledtable
+\end{minipage}
+\par\medskip
+
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\centering
+{\small\raggedright\textbf{Supplementary Table 10.} Exploratory comparisons of all five MFNNs with each MFGP and each single-fidelity baseline. A pair compares one MFNN with one comparator on one benchmark using 40 paired seeds. The fourth column counts lower mean nAUC values for MFNNs. The last three columns classify the same pairs by the unadjusted 95\% bootstrap CI for the comparator mean minus the MFNN mean. An interval entirely above zero favours the MFNN. An interval including zero leaves the direction unresolved. The rows labelled All MFGPs sum the three MFGP rows. The comparisons share models and initial designs and are not independent replications.\par}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{lrbox}{\tabbox}%
+\begin{tabular}{lcccccc}
+\toprule
+Benchmark group & Comparator & Pairs & MFNN mean lower & CI favours MFNN & Unresolved & CI favours comparator \\
+\midrule
+Molecular & GP-base & 15 & 15 & 12 & 3 & 0 \\
+Molecular & GP-SV & 15 & 15 & 11 & 4 & 0 \\
+Molecular & GP-DKL & 15 & 15 & 12 & 3 & 0 \\
+Molecular & All MFGPs & 45 & 45 & 35 & 10 & 0 \\
+Molecular & SFGP & 15 & 15 & 15 & 0 & 0 \\
+Molecular & Random HF sampling & 15 & 15 & 11 & 4 & 0 \\
+Materials & GP-base & 30 & 19 & 1 & 24 & 5 \\
+Materials & GP-SV & 30 & 14 & 3 & 19 & 8 \\
+Materials & GP-DKL & 30 & 28 & 20 & 9 & 1 \\
+Materials & All MFGPs & 90 & 61 & 24 & 52 & 14 \\
+Materials & SFGP & 30 & 30 & 28 & 2 & 0 \\
+Materials & Random HF sampling & 30 & 30 & 26 & 4 & 0 \\
+\bottomrule
+\end{tabular}%
+\end{lrbox}
+\scaledtable
+\end{minipage}
+\par\medskip
+
+\subsection*{Supplementary Note 7 --- Cost of repeated fitting and prediction}
+
+Fig.~5 estimates how the cost of a single fit grows with training set size. To assess the cost over a search, we included one prediction over the full candidate pool at each update (Section~2.9). The totals in Supplementary Fig.~3 count floating-point operations (FLOPs) and exclude the cost of obtaining observations. They do not measure elapsed time.
+
+Fig.~5 covers FreeSolv, Polarizability, HOPV15, COFs and Matbench-gap. Matched profiles were unavailable for the other four materials benchmarks. Supplementary Fig.~3 also includes the four synthetic benchmarks described in Supplementary Note~8. The profiling budget was 50 HF-equivalent units for FreeSolv and the four synthetic benchmarks, 20 for Matbench-gap and 30 for the other three benchmarks. We therefore compare total operation counts within each benchmark.
+
+Including the four synthetic benchmarks in the regression changed the fitted exponents from $0.95$ to $0.94$ for the MFNNs and from $2.23$ to $2.28$ for the MFGPs. The curves then crossed near 29 observations. The ratio of the fitted MFGP cost to the fitted MFNN cost was $5.4$ at 100 observations and $13.6$ at 200 observations.
+
+NN-PtJ required the fewest operations among the MFNNs on every profiled benchmark. Relative to NN-PtJ, GP-SV required up to 74 times as many operations on COFs and GP-DKL up to 32 times as many on Park-Fav. For GP-base the largest ratio was 6.8 on FreeSolv. GP-base had the lowest total cost of all eight surrogates on Park-Unfav and HOPV15.
+
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{paper_figures/revised/si_fig3_loop_flops_rev.pdf}
 \par\smallskip
-{\scriptsize
-$^{a}$Windows: $B = 50$ on the Branin functions, $10$ on the Park functions and $30$ on the molecular and materials pools, except FreeSolv, evaluated at $50$. The Park and FreeSolv windows therefore differ from those of Fig.~1. The HF-only arms start their window at 2 HF-equivalent units (two farthest-point-sampled HF points), the multi-fidelity arms at the end of their LF-inclusive initial design (3 to 4.5 units). On Polarizability the five TL surrogates have identical attainment and final regret.
-$^{b}$SFGP EI is a BoTorch \texttt{SingleTaskGP} (Mat\'{e}rn-5/2 ARD kernel, standardized targets, library defaults) refitted to all HF observations at every step, with the next HF query chosen by EI over the pool. Random HF follows the same protocol with the HF query drawn uniformly at random from the unevaluated candidates. Neither arm queries the LF source.
-$^{c}$Seeds (of 40) whose regret reached exactly zero within the window: HOPV15, Random HF 5, SFGP EI 7, TL-base 25; Matbench-gap, SFGP EI 11, Random HF 4, GP-base 6, GP-SV 5, GP-DKL 9, TL-base 10, TL-PtJ 8, TL-E2E 9, TL-SPS 6, TL-MMD 1.
-}
-\end{table}
+{\small\raggedright\textbf{Supplementary Fig. 3.} Estimated cost of fitting and prediction over a full search on the four synthetic benchmarks (\textbf{a--d}), COFs (\textbf{e}), the three molecular benchmarks (\textbf{f--h}) and Matbench-gap (\textbf{i}). \textbf{a--i,} Each bar gives the total in units of $10^{12}$ floating-point operations (TFLOPs). We interpolated the median cost over seeds 42 and 43 at five training sizes and summed one fit and one prediction over the candidate pool per update. Orange denotes MFGPs and blue denotes MFNNs. Budgets were 50 HF-equivalent units for synthetic benchmarks and FreeSolv, 20 for Matbench-gap and 30 elsewhere. \textbf{j,} Mean rank across the nine benchmarks, with rank one assigned to the least costly surrogate on each benchmark.\par}
+\end{minipage}
+\par\medskip
 
-\begin{table}[p]
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
 \centering
-\scriptsize
-\caption{TL-base against GP-base and the best-performing GP on thirteen benchmarks. Attainment follows Fig.~1, with mean $\pm$ s.e.\ over 40 seeds at the budgets of Fig.~1. GP-SV has 36 and 39 seeds on Branin-Fav and Branin-Unfav. The best-performing GP has the highest mean attainment on that pool. The difference $\Delta$ is TL-base minus the GP named in the preceding columns. Abbreviations are as in Fig.~1.}
-\label{supptab:tlbase_vs_gp}
-\setlength{\tabcolsep}{4pt}%
-\begin{tabular}{@{}l ccc lcc@{}}
-\toprule
-& & & & \multicolumn{3}{c}{Best-performing GP} \\
-\cmidrule(lr){5-7}
-Pool & TL-base & GP-base & $\Delta$ & Surrogate & Attainment & $\Delta$ \\
-\midrule
-Branin-Fav & 0.586 $\pm$ 0.039 & 0.912 $\pm$ 0.008 & $-0.326$ & GP-DKL & 0.913 $\pm$ 0.007 & $-0.327$ \\
-Branin-Unfav & 0.348 $\pm$ 0.049 & 0.756 $\pm$ 0.023 & $-0.408$ & GP-base & 0.756 $\pm$ 0.023 & $-0.408$ \\
-Park-Fav & 0.737 $\pm$ 0.022 & 0.615 $\pm$ 0.018 & $+0.122$ & GP-DKL & 0.854 $\pm$ 0.010 & $-0.117$ \\
-Park-Unfav & 0.855 $\pm$ 0.019 & 0.774 $\pm$ 0.024 & $+0.081$ & GP-SV & 0.888 $\pm$ 0.012 & $-0.032$ \\
-COFs & 0.923 $\pm$ 0.006 & 0.902 $\pm$ 0.008 & $+0.021$ & GP-SV & 0.923 $\pm$ 0.006 & $0.000$ \\
-FreeSolv & 0.934 $\pm$ 0.005 & 0.938 $\pm$ 0.005 & $-0.004$ & GP-base & 0.938 $\pm$ 0.005 & $-0.004$ \\
-Polarizability & 0.963 $\pm$ 0.005 & 0.954 $\pm$ 0.011 & $+0.009$ & GP-base & 0.954 $\pm$ 0.011 & $+0.009$ \\
-HOPV15 & 0.376 $\pm$ 0.056 & 0.317 $\pm$ 0.063 & $+0.058$ & GP-base & 0.317 $\pm$ 0.063 & $+0.058$ \\
-Matbench-gap & 0.409 $\pm$ 0.039 & 0.245 $\pm$ 0.036 & $+0.164$ & GP-SV & 0.322 $\pm$ 0.040 & $+0.088$ \\
-ExptGap-PBE & 0.406 $\pm$ 0.027 & 0.333 $\pm$ 0.031 & $+0.073$ & GP-SV & 0.337 $\pm$ 0.028 & $+0.068$ \\
-Elastic-CHGNet & 0.622 $\pm$ 0.041 & 0.493 $\pm$ 0.044 & $+0.129$ & GP-DKL & 0.604 $\pm$ 0.042 & $+0.018$ \\
-Elastic-SevenNet & 0.691 $\pm$ 0.037 & 0.568 $\pm$ 0.039 & $+0.123$ & GP-SV & 0.725 $\pm$ 0.030 & $-0.034$ \\
-Elastic-MatterSim & 0.872 $\pm$ 0.011 & 0.757 $\pm$ 0.025 & $+0.115$ & GP-SV & 0.863 $\pm$ 0.009 & $+0.009$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[p]
-\centering
-\scriptsize
-\caption{Summary of Fig.~1o,p. The table gives each surrogate's mean attainment and mean deficit to the best surrogate on each benchmark. Deficit is the benchmark's highest mean attainment minus the surrogate's mean attainment. Values are mean $\pm$ s.e.\ over benchmarks. Lower deficits are better, and 0 denotes the best attainment on every benchmark. Summaries cover all thirteen benchmarks (Fig.~1o) and the nine molecular and materials benchmarks (Fig.~1p). Surrogates are sorted by the nine-benchmark deficit. Abbreviations are as in Fig.~1.}
-\label{supptab:fig1_summary}
-\begin{tabular}{@{}l cc cc@{}}
-\toprule
-& \multicolumn{2}{c}{Thirteen benchmarks} & \multicolumn{2}{c}{Nine molecular and materials benchmarks} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Surrogate & Mean attainment & Mean deficit & Mean attainment & Mean deficit \\
-\midrule
-TL-base & 0.671 & 0.084 $\pm$ 0.038 & 0.688 & 0.013 $\pm$ 0.007 \\
-TL-MMD & 0.629 & 0.126 $\pm$ 0.060 & 0.678 & 0.023 $\pm$ 0.009 \\
-TL-E2E & 0.673 & 0.081 $\pm$ 0.032 & 0.668 & 0.033 $\pm$ 0.012 \\
-TL-PtJ & 0.625 & 0.130 $\pm$ 0.061 & 0.649 & 0.053 $\pm$ 0.025 \\
-TL-SPS & 0.631 & 0.124 $\pm$ 0.058 & 0.647 & 0.055 $\pm$ 0.032 \\
-GP-DKL & 0.686 & 0.069 $\pm$ 0.016 & 0.631 & 0.070 $\pm$ 0.021 \\
-GP-SV & 0.623 & 0.131 $\pm$ 0.044 & 0.619 & 0.083 $\pm$ 0.030 \\
-GP-base & 0.659 & 0.096 $\pm$ 0.027 & 0.612 & 0.089 $\pm$ 0.024 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-
-\begin{table}[p]
-\centering
-\scriptsize
-\caption{Pick-log summary on HOPV15, using 40 seeds and $B = 30$. Mid-budget is 15 HF-equivalent units. The LF-top-ranked candidate is ranked first by the proxy and has HF regret $3.90$. `Final at LF top' gives the share of seeds ending at that candidate's regret. `Improved after 15' gives the share whose best-so-far regret improved after mid-budget. `Reached zero' counts seeds, out of 40, reaching exactly zero regret by $B = 30$. `Promoted' gives the share of second-half HF picks already evaluated at LF$^{a}$. `Final regret' gives mean final regret at $B = 30$.}
-\label{supptab:hopv15_picklog}
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-Surrogate & Final at LF top & Improved after 15 & Reached zero & Promoted & Final regret \\
-\midrule
-GP-base & 0.45 & 0.30 & 14/40 & 1.00 & 2.31 \\
-GP-SV & 0.50 & 0.38 & 3/40 & 1.00 & 3.32 \\
-GP-DKL & 0.15 & 0.47 & 8/40 & 0.84 & 2.61 \\
-TL-base & 0.23 & 0.62 & 25/40 & 0.99 & 1.27 \\
-TL-PtJ & 0.00 & 0.62 & 20/40 & 1.00 & 1.66 \\
-TL-E2E & 0.23 & 0.75 & 27/40 & 1.00 & 1.20 \\
-TL-SPS & 0.00 & 0.50 & 13/40 & 1.00 & 2.44 \\
-TL-MMD & 0.15 & 0.55 & 22/40 & 1.00 & 1.47 \\
-\bottomrule
-\end{tabular}
+\includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{paper_figures/revised/fig2_trajectories_rev.pdf}
 \par\smallskip
-{\scriptsize $^{a}$Second-half picks are the HF queries issued after 15 HF-equivalent units. A pick is promoted when its candidate had already been queried at LF earlier in the same run.}
-\end{table}
+{\small\raggedright\textbf{Supplementary Fig. 4.} Simple regret over the evaluation budget. Panels \textbf{a--d} show the four synthetic benchmarks, \textbf{f--h} the three molecular benchmarks and \textbf{e,i--m} the six materials benchmarks. The nine molecular and materials panels reproduce the trajectories in Fig.~2, with HOPV15 in panel \textbf{h} here and in Fig.~2c. Curves show mean simple regret across 40 paired seeds. Solid lines identify GP-base and NN-base. Shading indicates one standard error on either side of the mean. The horizontal axis gives cumulative expenditure in HF-equivalent units. The Branin and Park objectives are dimensionless (Supplementary Table~11). The other panels use the units in Table~1, with power conversion efficiency in percentage points.\par}
+\end{minipage}
+\par\medskip
 
-\suppnote{Surrogate-free LF screen and screening regimes}{suppnote:screen}
+\subsection*{Supplementary Note 8 --- Synthetic benchmarks and sensitivity to the benchmark set}
 
-The surrogate-free screen and its screening regret are defined in Methods~4.6, which also fixes the boundary between Regime~A and Regime~B at a screening regret of $0.3$. Here we place each benchmark (Fig.~4a,b).
+\textbf{Design.} We used two low-fidelity (LF) sources for each of the Branin and Park functions to test how far the molecular and materials results extended to other objectives. The favourable and unfavourable settings follow Sabanza-Gil et al.~\citep{sabanza2025best} and differ in both LF bias and cost (Supplementary Table~11). We minimised each dimensionless objective on a fixed lattice and standardised its coordinates without reducing the dimension. We estimated global $R^2$ from 1,000 uniform samples per setting and computed ranking overlap on the lattice used for the searches.
 
-In Regime~A, represented by Park-Fav and Polarizability, LF--HF top-1\% overlap is approximately $1$ and screening regret is at most $0.09$. The screen therefore already identifies a near-optimal candidate. In Regime~B, high global correlation can conceal poor agreement among top-ranked candidates. COFs has a Spearman rank correlation of $0.998$ but screening regret $4.52$. Although both COFs and Polarizability have $R^2 \approx 0.96$ or higher, their screening outcomes differ. HOPV15 and Matbench-gap fall in Regime~B, with screening regrets of $3.90$ and $0.91$.
+\textbf{Evaluation.} Each search began with two high-fidelity (HF) observations. Multi-fidelity searches also began with 25 LF observations in the favourable settings and five in the unfavourable settings. The budget of 50 HF-equivalent units included the initial design. We used the schedule and acquisition rules in Section~2.2 and 40 paired seeds per setting. Supplementary Note~5 describes LF exhaustion on Park-Fav. For each MFGP comparator, the Holm correction in Section~2.10 covered all thirteen signed-rank tests, including these four settings.
 
-The four larger materials pools also fall in Regime~B. On ExptGap-PBE, the screen misses the optimum by $1.15$~eV. The first indexed HF optimum sits at LF rank $1{,}033$ of $3{,}508$. On the elastic-modulus pools, screening regrets are $384$~GPa for Elastic-CHGNet and $369$~GPa for Elastic-SevenNet, or $74\%$ and $97\%$ of their HF ranges. Elastic-MatterSim has screening regret $3$~GPa, or $0.6\%$ of the range, with the HF optimum at LF rank 2. These related pools therefore span nearly sufficient to uninformative screening. The best TL surrogates reached similarly low regret where screening was near-optimal and improved on it where LF rankings were less useful. On COFs, every surrogate reached zero regret within the budget (Fig.~2e).
+\textbf{Branin.} In both settings, all three multi-fidelity Gaussian processes (MFGPs) had lower mean normalised area under the log-regret curve (nAUC) than all five multi-fidelity neural networks (MFNNs). GP-DKL had the lowest mean among the eight surrogates on Branin-Fav and GP-base on Branin-Unfav. On Branin-Unfav the single-fidelity GP had a lower mean than any multi-fidelity surrogate (Supplementary Tables~6 and~7). The comparison between surrogate families therefore answers a different question from whether LF evaluations improved the search.
 
-\suppnote{Computational cost: absolute FLOPs and compute ranking}{suppnote:computational_cost}
+\textbf{Park.} In both settings, the candidate ranked first at LF was also optimal at HF. All eight surrogates reached the HF optimum in every search. The differences in nAUC reflect how quickly regret fell before the optimum was reached (Supplementary Fig.~4c,d).
 
-Fig.~5 shows how surrogate compute scales with problem size. Here we report the absolute loop-integrated costs in floating-point operations (FLOPs) underlying those laws, profiled as described in Methods~4.9. GP-SV and GP-DKL required up to $22$-fold and $15$-fold the cheapest TL surrogate, respectively, and GP-base up to $5.6$-fold. GP-base was the cheapest surrogate on Park-Unfav, Polarizability and HOPV15. TL-PtJ was the cheapest TL surrogate on every benchmark. Average compute ranks across the nine benchmarks, where lower is cheaper, are $1.3$ for TL-PtJ, $2.3$ for TL-SPS and $3.3$ for TL-MMD. TL-base and GP-base both rank $4.3$, followed by TL-E2E at $5.3$, GP-DKL at $7.0$ and GP-SV at $8.0$.
+\textbf{Sensitivity to the benchmark set.} Each benchmark received equal weight. NN-base had the lowest mean nAUC across the nine molecular and materials benchmarks. It retained first place when we added the two Park settings alone. Adding the two Branin settings alone placed GP-SV and GP-base ahead of NN-base. Across all thirteen benchmarks, GP-base ranked first and GP-SV second (Supplementary Table~8). The paired 95\% intervals for their differences from NN-base both included zero. Only the pooled margin over GP-DKL still favoured NN-base with an interval excluding zero (Supplementary Table~7). Each pair of settings shares an HF objective, so these four benchmarks represent two additional functions.
 
-\begin{figure*}[t]
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
 \centering
-%%\includegraphics[width=\textwidth]{paper_figures/computing_time.pdf}
-\includegraphics[width=\textwidth]{paper_figures/computing_time_blr.pdf}
-\caption{Absolute computational cost across nine of the thirteen benchmarks. Hardware-independent floating-point operations (FLOPs) cover one surrogate fit and one pool-wide prediction per iteration. Costs are interpolated from profiled training-set sizes and summed over the MFBO loop. Orange denotes the GP family, and blue denotes TL surrogates. GP-SV and GP-DKL are the most expensive on every benchmark, costing up to roughly $22$-fold and $15$-fold the cheapest TL surrogate, respectively. GP-base scales as $\mathcal{O}(N^3)$ in observation count, with measured fit-FLOP exponent $k = 3.0$. TL surrogates scale as $\mathcal{O}(N)$, with $k = 0.9$--$1.0$, so the gap widens with budget. Panel \textbf{j} summarizes average compute rank across nine benchmarks, with lower values indicating lower cost. A shared legend below the panels repeats the family colours. Profiles cover all five TL surrogates and the three-member GP family, including the BLR head and residual network. Abbreviations are as in Fig.~1. FLOPs are accumulated over the budgets of Fig.~1, except FreeSolv at 50 and Matbench-gap at 20. GP-base is the cheapest surrogate on Park-Unfav, Polarizability and HOPV15.}
-\label{suppfig:computing_time}
-\end{figure*}
+{\small\raggedright\textbf{Supplementary Table 11.} Branin and Park settings. The input dimension $d$ is unchanged after standardisation. The lattice contains $n$ candidates. The fidelity parameter $\alpha$ defines the LF function. An LF evaluation costs $\rho$ HF units and the budget $B$ includes the initial observations. Global $R^2$ is the squared Pearson correlation between fidelities. Top-10 overlap is the fraction of the ten best HF candidates also among the ten best at LF. Screening regret is the HF shortfall from selecting the top LF candidate alone, in the units of the objective.\par}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{lrbox}{\tabbox}%
+\begin{tabular}{lcccccccc}
+\toprule
+Setting & $d$ & $n$ & $\alpha$ & $\rho$ & $B$ & $R^2$ & Top-10 overlap & Screening regret \\
+\midrule
+Branin-Fav & 2 & 2{,}500 & 0.8 & 0.1 & 50 & 0.97 & 0.6 & 3.355 \\
+Branin-Unfav & 2 & 2{,}500 & 0.1 & 0.5 & 50 & 0.56 & 0.1 & 0.997 \\
+Park-Fav & 4 & 256 & 0.6 & 0.1 & 50 & 0.97 & 1.0 & 0 \\
+Park-Unfav & 4 & 256 & 0 & 0.5 & 50 & 0.72 & 0.9 & 0 \\
+\bottomrule
+\end{tabular}%
+\end{lrbox}
+\scaledtable
+\end{minipage}
+\par\medskip
 
+\subsection*{Supplementary Note 9 --- Search progress and final regret on the Polarizability grid}
 
+\textbf{Choice of metric.} We first compared final simple regret divided by the range of the HF values. To use the same measure of search progress as on the nine benchmarks, we rescored the same trajectories by nAUC (Supplementary Note~6). We also split the interval from 2.5 to 50 HF-equivalent units at its midpoint of 26.25. We divided the integral in each half by the duration of that half, so the two scores average to the full nAUC (Supplementary Table~12).
+
+\textbf{Variation across initial designs.} We averaged the paired nAUC differences (MFGP minus NN-base) over the 126 conditions within each seed. We resampled the ten seeds as blocks with replacement 20{,}000 times and took the 2.5th and 97.5th percentiles of the resulting means. The mean difference was $0.051$ for GP-base (95\% CI $0.024$ to $0.078$). For GP-SV it was $0.011$ ($-0.023$ to $0.045$) and for GP-DKL it was $0.018$ ($0.003$ to $0.035$). These exploratory intervals are unadjusted for multiple comparisons and hold the grid fixed. Two initial designs already contained the HF optimum and contributed zero differences throughout.
+
+\textbf{Final regret.} GP-SV and GP-DKL both achieved lower mean final regret than NN-base across the grid (Supplementary Table~12). Against GP-base, NN-base had lower final regret in 35 conditions and higher final regret in 12. The corresponding counts were 13 and 49 against GP-SV and 21 and 43 against GP-DKL. The remaining comparisons were numerical ties under the same tolerance as in Fig.~3.
+
+\textbf{Retrospective choice of variant.} We also selected the lower of the GP-SV and GP-DKL means within each condition, separately for each metric. For final regret this comparison favoured NN-base in six conditions and the selected variant in 54, with 66 ties (Supplementary Fig.~5). For nAUC, NN-base had the lower mean in 69 conditions and the selected variant in 57. Averaged over conditions, the selected variant had a lower nAUC than NN-base ($0.2439$ versus $0.2497$). This comparison requires seeing both outcomes before choosing a variant.
+
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\centering
+{\small\raggedright\textbf{Supplementary Table 12.} Search progress and final regret on the Polarizability grid. The first three scores give mean normalised log regret over the first half, second half and full evaluation window, respectively (Supplementary Note~9). Final regret is the final simple regret divided by the HF range. Each score averages ten paired seeds per condition and weights all 126 conditions equally. Lower scores indicate better performance. The last two columns give Spearman correlations of the full nAUC with top-10 overlap and global $R^2$ across conditions.\par}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{lrbox}{\tabbox}%
+\begin{tabular}{lcccccc}
+\toprule
+Surrogate & First half & Second half & nAUC & Final regret & $\rho$ (overlap) & $\rho$ ($R^2$) \\
+\midrule
+NN-base & $0.3215$ & $0.1779$ & $0.2497$ & $0.0219$ & $-0.62$ & $0.05$ \\
+NN-PtJ & $0.3037$ & $0.1164$ & $0.2101$ & $0.0101$ & $-0.74$ & $0.21$ \\
+NN-E2E & $0.3175$ & $0.1271$ & $0.2223$ & $0.0030$ & $-0.71$ & $0.16$ \\
+NN-SPS & $0.2820$ & $0.0475$ & $0.1648$ & $0.0003$ & $-0.70$ & $0.15$ \\
+NN-MMD & $0.3177$ & $0.1673$ & $0.2425$ & $0.0171$ & $-0.65$ & $0.13$ \\
+GP-base & $0.3742$ & $0.2267$ & $0.3004$ & $0.0360$ & $-0.77$ & $0.10$ \\
+GP-SV & $0.3689$ & $0.1520$ & $0.2604$ & $0.0107$ & $-0.68$ & $0.02$ \\
+GP-DKL & $0.3796$ & $0.1556$ & $0.2676$ & $0.0124$ & $-0.67$ & $-0.07$ \\
+\bottomrule
+\end{tabular}%
+\end{lrbox}
+\scaledtable
+\end{minipage}
+\par\medskip
+
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{paper_figures/revised/fig3_grid_final_regret_rev.pdf}
+\par\smallskip
+{\small\raggedright\textbf{Supplementary Fig. 5.} Final regret on the Polarizability grid. \textbf{a,} Mean final simple regret divided by the HF range at each top-10 overlap level or within each global $R^2$ bin. The 126 conditions shared ten paired seeds. \textbf{b,c,} Each bin shows the mean difference in final regret between the MFGP comparator and NN-base. The comparator is GP-base in \textbf{b} and the variant with the lower mean final regret in each condition (GP-SV or GP-DKL) in \textbf{c}. The latter comparison is retrospective. Positive values favour NN-base and hatching marks empty bins. Counts give NN-base wins (W), numerical ties (T, absolute difference at most $10^{-12}$) and losses (L) across conditions. \textbf{d,} Lines and shading show mean differences and one standard error on either side of each mean across conditions within bins. Annotations give Spearman correlations of the signed differences with each axis across all conditions.\par}
+\end{minipage}
+\par\medskip
