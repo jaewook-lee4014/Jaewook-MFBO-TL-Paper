@@ -1,5 +1,31 @@
 \documentclass[10pt,a4paper,twocolumn]{article}
-\input{dd-preamble.tex}
+\usepackage[left=20mm,right=20mm,top=20mm,bottom=22mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{172F46}
+\definecolor{linkblue}{HTML}{15517C}
+\hypersetup{colorlinks=true,citecolor=linkblue,linkcolor=linkblue,urlcolor=linkblue,
+  pdftitle={Surrogate choice and the limits of global correlation in multi-fidelity Bayesian optimisation for molecular and materials discovery},pdfauthor={Jaewook Lee, Ethan Errington, Christian D. Lorenz and Miao Guo}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42em plus 0.08em minus 0.04em}
+\setlength{\emergencystretch}{3em}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.91}
+\renewcommand{\bottomfraction}{0.88}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.65}
+\setlength{\bibsep}{4pt}
+\raggedbottom
+\newsavebox{\tabbox}
+\newcommand{\scaledtable}{\ifdim\wd\tabbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\tabbox}}\else\usebox{\tabbox}\fi}
+\newcommand{\paperheading}{%
+{\LARGE\bfseries\color{ink} Surrogate choice and the limits of global correlation in multi-fidelity Bayesian optimisation for molecular and materials discovery\par}
+\medskip
+{\large Jaewook Lee, Ethan Errington, Christian D. Lorenz and Miao Guo\textsuperscript{*}\par}
+{\small Department of Engineering, King's College London, London WC2R 2LS, United Kingdom\par
+\textsuperscript{*}Corresponding author\enspace \href{mailto:miao.guo@kcl.ac.uk}{miao.guo@kcl.ac.uk}\par}}
 \setlength{\columnsep}{7mm}
 \setlength{\dbltextfloatsep}{14pt plus 2pt minus 2pt}
 \renewcommand{\dbltopfraction}{0.9}
@@ -34,7 +60,7 @@ An inexpensive simulation can extend the search beyond the candidates a laborato
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{paper_figures/revised/fig1_discovery.pdf}
+\includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{figures/fig1.pdf}
 \caption{Surrogate comparison at matched evaluation budgets.
 \textbf{a,} Five multi-fidelity neural networks (MFNNs) and three multi-fidelity Gaussian processes (MFGPs) share a fixed-ratio schedule. The MFNNs use Bayesian linear regression (BLR) to correct a low-fidelity (LF) prediction with high-fidelity (HF) observations. The prefixes identify the neural network (NN) and Gaussian process (GP) families. The fitting curves are schematic.
 \textbf{b--j,} Mean normalised area under the log-regret curve (nAUC) $\pm$ one standard error over 40 paired seeds. Lower values are better. Each search used 30 HF-equivalent units on the molecular (\textbf{b--d}) and materials benchmarks (\textbf{e--j}). The horizontal scales differ by benchmark. The bars are ordered by increasing mean nAUC from top to bottom. Dashed and dotted lines show the respective means for the single-fidelity GP (SFGP) and random HF sampling.
@@ -221,7 +247,7 @@ Across the nine benchmarks, NN-base ranked first by mean nAUC, followed by NN-MM
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{paper_figures/revised/fig2_discovery.pdf}
+\includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{figures/fig2.pdf}
 \caption{Simple regret over the evaluation budget for the eight surrogates. Panels \textbf{a--c} show the three molecular benchmarks and \textbf{d--i} the six materials benchmarks. Curves show the mean over 40 paired seeds. Shading indicates one standard error on either side of the mean. Solid lines identify GP-base and NN-base. The horizontal axis gives cumulative expenditure in HF-equivalent units. Each curve starts at the regret of the initial design. The vertical axes use the objective units in Table~\ref{tab:benchmarks}, with power conversion efficiency in percentage points for HOPV15 (\textbf{c}).}
 \label{fig:regret_trajectory}
 \end{figure*}
@@ -238,7 +264,7 @@ Across the nine benchmarks, the HF objective and the candidate pool varied along
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{paper_figures/revised/fig3_grid_nauc.pdf}
+\includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{figures/fig3.pdf}
 \caption{Search performance across LF rankings on the Polarizability candidate pool.
 \textbf{a,} Mean nAUC for each surrogate at each level of top-10 overlap (left) and within each global $R^2$ bin (right). Lower nAUC indicates better performance. The 126 conditions shared ten paired seeds. Each plot reports the mean of eight Spearman correlations ($\rho$), one per surrogate across conditions. \textbf{b,} Each panel shows the mean nAUC of one MFGP (GP-base, GP-SV and GP-DKL from left to right) minus that of NN-base. Positive differences favour NN-base. Lines show mean differences across conditions at each overlap level or within each $R^2$ bin. Shading spans one standard error on either side of the mean. Annotations give Spearman correlations of the signed differences with each axis across all conditions. \textbf{c--e,} Mean differences within joint bins for the same three comparisons in the same order. Blue favours NN-base and orange favours the MFGP. Hatching marks empty bins. Counts give NN-base wins (W), numerical ties (T, absolute difference at most $10^{-12}$) and losses (L) across conditions.}
 \label{fig:family_heatmap}
@@ -272,7 +298,7 @@ Across the five MFNNs, no alternative consistently improved on greedy LF acquisi
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{paper_figures/revised/fig4_discovery.pdf}
+\includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{figures/fig4.pdf}
 \caption{Agreement between LF and HF rankings and the regret of a single-candidate screen.
 \textbf{a,} Fraction of the top $k$ HF candidates that also rank among the top $k$ at LF on each of the nine benchmarks. The horizontal axis expresses $k$ as a percentage of the candidate pool size $n$. The dotted line shows the expected overlap $k/n$ for independent random rankings. The top-10 comparisons in Section~\ref{sec:res-grid} use ten candidates on every benchmark. \textbf{b,} HF regret of the first candidate attaining the best LF value, in the objective units of Table~\ref{tab:benchmarks}. The screen uses every LF value. The symmetric logarithmic axis includes zero. The dashed line separates Regime~A ($\leq 0.3$) from Regime~B ($>0.3$).}
 \label{fig:topk}
@@ -288,7 +314,7 @@ On HOPV15, the top LF candidate fell short of the highest measured power convers
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{paper_figures/revised/fig5_discovery.pdf}
+\includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{figures/fig5.pdf}
 \caption{Computational cost per fit on FreeSolv, Polarizability, HOPV15, COFs and Matbench-gap. Each point gives the median number of floating-point operations (FLOPs) over two seeds at one of five training set sizes. The observation count $N$ includes LF and HF evaluations. The solid lines show the fitted family curves, with a common exponent $k_N$ and a separate intercept for each surrogate within a family. The grey dashed guides show linear and cubic scaling. The vertical line marks the intersection of the fitted curves. Supplementary Fig.~3 also accounts for prediction over the candidate pool.}
 \label{fig:scaling_law}
 \end{figure*}
@@ -365,11 +391,6 @@ M.G.: Conceptualization, Methodology, Writing -- review \& editing.
 
 The authors declare no competing interests.
 
-\ifdefined\withSI
-\onecolumn
-\section*{Supplementary Information}
-\input{si-content.tex}
-\fi
 \begingroup
 \small\sloppy
 \bibliographystyle{unsrtnat}
