@@ -1,11 +1,30 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[10pt,a4paper,twocolumn]{article}
 \input{dd-preamble.tex}
+\setlength{\columnsep}{7mm}
+\setlength{\dbltextfloatsep}{14pt plus 2pt minus 2pt}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.6}
+\setlength{\parskip}{0.32em plus .07em minus .04em}
+\setlength{\emergencystretch}{2.5em}
 \begin{document}
+\twocolumn[{
+\begin{minipage}{\textwidth}
+\setlength{\parskip}{0.38em}
+\raggedright
 \paperheading
-\section*{Abstract}
+\medskip
+{\large\bfseries Abstract\par}
+\end{minipage}\par
+\smallskip
+\begin{minipage}{\textwidth}
+\setlength{\parskip}{0.4em}
 Self-driving laboratories use multi-fidelity Bayesian optimisation (MFBO) to combine abundant low-fidelity (LF) evaluations with scarce high-fidelity (HF) experiments. However, it remains unclear when to use a multi-fidelity Gaussian process (MFGP) or a multi-fidelity neural network (MFNN). We compared five MFNNs and three MFGPs on nine molecular and materials benchmarks under matched budgets, initial designs and a fixed-ratio schedule. The MFNNs consistently improved on HF-only search, but their performance relative to MFGPs depended on the problem. On all nine benchmarks, each MFNN had a lower mean normalised area under the log-regret curve (nAUC) than both baselines (a single-fidelity Gaussian process and random HF sampling). In an exploratory analysis, every MFNN ranked ahead of every MFGP on the three molecular benchmarks. Across the six materials benchmarks, the ordering varied even for the same target property. The squared global LF--HF correlation ($R^2$), a common measure of LF reliability, could not by itself explain this variation. Across 126 controlled conditions, mean nAUC for every surrogate was more closely associated with the overlap between the LF and HF top-ten lists than with $R^2$. This overlap can help explain search difficulty but may offer less guidance on surrogate choice because the HF ranking is rarely known in advance. We therefore recommend an MFNN as a starting point when LF reliability is uncertain and repeated model fitting is costly.
 
 {\small\textbf{Keywords}\enspace Multi-fidelity Bayesian optimisation, Multi-fidelity neural networks, Multi-fidelity Gaussian processes, Molecular and materials discovery\par}
+
+\end{minipage}
+\vspace{2mm}
+}]
 
 \section{Introduction}
 
@@ -13,7 +32,7 @@ A self-driving laboratory must choose which molecule or material to test next wh
 
 An inexpensive simulation can extend the search beyond the candidates a laboratory can test directly. Such low-fidelity (LF) evaluations may approximate a high-fidelity (HF) objective well across most of the candidate pool yet misrank its most promising members~\citep{peherstorfer2018survey}. Multi-fidelity Bayesian optimisation (MFBO) combines observations from both sources to guide the search. Each LF evaluation costs less than an HF evaluation, but a sequence of LF evaluations can consume the budget for another HF experiment. The practical question is whether the surrogate can use the additional information to find a better HF candidate at the same total cost.
 
-\begin{figure}[!htbp]
+\begin{figure*}[!tp]
 \centering
 \includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{paper_figures/revised/fig1_discovery.pdf}
 \caption{Surrogate comparison at matched evaluation budgets.
@@ -21,7 +40,7 @@ An inexpensive simulation can extend the search beyond the candidates a laborato
 \textbf{b--j,} Mean normalised area under the log-regret curve (nAUC) $\pm$ one standard error over 40 paired seeds. Lower values are better. Each search used 30 HF-equivalent units on the molecular (\textbf{b--d}) and materials benchmarks (\textbf{e--j}). The horizontal scales differ by benchmark. The bars are ordered by increasing mean nAUC from top to bottom. Dashed and dotted lines show the respective means for the single-fidelity GP (SFGP) and random HF sampling.
 \textbf{k,} Mean nAUC deficit across the nine benchmarks relative to the lowest surrogate mean on each benchmark. Error bars show one standard error across benchmarks. Horizontal lines show the mean deficits for SFGP (dashed) and random HF sampling (dotted). Supplementary Table~7 gives the paired intervals for NN-base against each MFGP.}
 \label{fig:overview}\label{fig:final_regret}
-\end{figure}
+\end{figure*}
 
 One way to exploit the cheaper observations is to model the two fidelities jointly. A multi-fidelity Gaussian process (MFGP) uses the covariance between fidelities to update its HF predictions as LF observations accumulate~\citep{kennedy2000predicting}. The resulting ranking depends on how well that covariance represents the relation between the two sources. Nonlinear models can accommodate more complex relations, but the data may offer little guidance about the discrepancy near the optimum~\citep{perdikaris2017nonlinear}. A growing LF dataset also increases the cost of repeatedly fitting an exact Gaussian process (GP)~\citep{williams2006gaussian}.
 
@@ -88,7 +107,7 @@ NN-MMD tested a different use of the HF inputs by aligning the feature distribut
 
 \subsection{Benchmarks and cost assumptions}\label{sec:meth-benchmarks}
 
-\begin{table}[!htbp]
+\begin{table*}[!tp]
 \centering
 \footnotesize
 \caption{Objectives and evaluation costs for the nine benchmarks. PCE denotes power conversion efficiency and VRH the Voigt--Reuss--Hill average. A dash indicates a dimensionless objective. The original and model input dimensions are $d$ and $d_{\mathrm{in}}$. The candidate pool has $|\mathcal{X}_{\mathrm{cand}}|$ entries. LF cost $\rho$ and total budget $B$ are in HF units. A dagger marks assumed costs. Global $R^2$ refers to the transformed objectives (Section~\ref{sec:meth-screen}).}
@@ -114,7 +133,7 @@ Elastic-MatterSim & max $G_{\mathrm{VRH}}$ (GPa) & 132 & 10 & 10{,}946 & 0.05$^{
 \end{tabular}%
 \end{lrbox}
 \scaledtable
-\end{table}
+\end{table*}
 
 To examine how surrogate performance varied with the LF source, we included three molecular and six materials benchmarks with paired LF and HF values (Table~\ref{tab:benchmarks}). We used the same descriptors for all surrogates within a benchmark so that they had access to the same structural information (Supplementary Note~3).
 
@@ -200,12 +219,12 @@ This result had a substantial influence on the pooled estimates. HOPV15 accounte
 
 Across the nine benchmarks, NN-base ranked first by mean nAUC, followed by NN-MMD (Fig.~\ref{fig:final_regret}k). NN-base retained the lowest mean in all nine analyses that omitted one benchmark at a time. Yet without HOPV15, only the margin over GP-DKL still had an interval excluding zero (Supplementary Table~7). In a separate analysis of four synthetic benchmarks, every MFGP ranked ahead of every MFNN on both Branin variants (Supplementary Note~8).
 
-\begin{figure}[!htbp]
+\begin{figure*}[!tp]
 \centering
 \includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{paper_figures/revised/fig2_discovery.pdf}
 \caption{Simple regret over the evaluation budget for the eight surrogates. Panels \textbf{a--c} show the three molecular benchmarks and \textbf{d--i} the six materials benchmarks. Curves show the mean over 40 paired seeds. Shading indicates one standard error on either side of the mean. Solid lines identify GP-base and NN-base. The horizontal axis gives cumulative expenditure in HF-equivalent units. Each curve starts at the regret of the initial design. The vertical axes use the objective units in Table~\ref{tab:benchmarks}, with power conversion efficiency in percentage points for HOPV15 (\textbf{c}).}
 \label{fig:regret_trajectory}
-\end{figure}
+\end{figure*}
 
 \subsection{LF ranking quality and search difficulty}\label{sec:res-grid}
 
@@ -217,13 +236,13 @@ Across the nine molecular and materials benchmarks, the association between over
 
 Across the nine benchmarks, the HF objective and the candidate pool varied along with the LF source. On Polarizability, we held both fixed while varying the LF ranking across 126 conditions (Section~\ref{sec:meth-grid}). We used nAUC throughout to ask whether agreement near the optimum helped explain both search difficulty and the relative performance of the surrogates.
 
-\begin{figure}[!htbp]
+\begin{figure*}[!tp]
 \centering
 \includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{paper_figures/revised/fig3_grid_nauc.pdf}
 \caption{Search performance across LF rankings on the Polarizability candidate pool.
 \textbf{a,} Mean nAUC for each surrogate at each level of top-10 overlap (left) and within each global $R^2$ bin (right). Lower nAUC indicates better performance. The 126 conditions shared ten paired seeds. Each plot reports the mean of eight Spearman correlations ($\rho$), one per surrogate across conditions. \textbf{b,} Each panel shows the mean nAUC of one MFGP (GP-base, GP-SV and GP-DKL from left to right) minus that of NN-base. Positive differences favour NN-base. Lines show mean differences across conditions at each overlap level or within each $R^2$ bin. Shading spans one standard error on either side of the mean. Annotations give Spearman correlations of the signed differences with each axis across all conditions. \textbf{c--e,} Mean differences within joint bins for the same three comparisons in the same order. Blue favours NN-base and orange favours the MFGP. Hatching marks empty bins. Counts give NN-base wins (W), numerical ties (T, absolute difference at most $10^{-12}$) and losses (L) across conditions.}
 \label{fig:family_heatmap}
-\end{figure}
+\end{figure*}
 
 For all eight surrogates, mean nAUC tended to fall as the LF and HF rankings shared more of their leading candidates (Fig.~\ref{fig:family_heatmap}a). Across the grid, Spearman correlations between mean nAUC and top-10 overlap ranged from $-0.77$ to $-0.62$. The corresponding correlations with global $R^2$ were much weaker, ranging from $-0.07$ to $0.21$.
 
@@ -251,13 +270,13 @@ Changing the LF acquisition function had different effects on the two base model
 
 Across the five MFNNs, no alternative consistently improved on greedy LF acquisition. Each alternative reduced mean nAUC in at most 24 of the 45 model--benchmark pairs (Supplementary Note~4). Within NN-base, retaining the additive LF prediction gave the most consistent improvement.
 
-\begin{figure}[!htbp]
+\begin{figure*}[!tp]
 \centering
 \includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{paper_figures/revised/fig4_discovery.pdf}
 \caption{Agreement between LF and HF rankings and the regret of a single-candidate screen.
 \textbf{a,} Fraction of the top $k$ HF candidates that also rank among the top $k$ at LF on each of the nine benchmarks. The horizontal axis expresses $k$ as a percentage of the candidate pool size $n$. The dotted line shows the expected overlap $k/n$ for independent random rankings. The top-10 comparisons in Section~\ref{sec:res-grid} use ten candidates on every benchmark. \textbf{b,} HF regret of the first candidate attaining the best LF value, in the objective units of Table~\ref{tab:benchmarks}. The screen uses every LF value. The symmetric logarithmic axis includes zero. The dashed line separates Regime~A ($\leq 0.3$) from Regime~B ($>0.3$).}
 \label{fig:topk}
-\end{figure}
+\end{figure*}
 
 \subsection{Screening by LF rank alone}\label{sec:res-topk}
 
@@ -267,12 +286,12 @@ COFs illustrates why even a high top-10 overlap can leave room for improvement. 
 
 On HOPV15, the top LF candidate fell short of the highest measured power conversion efficiency by $3.90$ percentage points. NN-base had the lowest mean nAUC and reached the optimum more often than any MFGP. Among the MFNNs, the order depended on the outcome measure. NN-E2E reached the optimum in 27 searches, two more than NN-base (Supplementary Table~9). The single-candidate screen used every LF value, so its regret describes the ranking error without accounting for the cost of obtaining the ranking.
 
-\begin{figure}[!htbp]
+\begin{figure*}[!tp]
 \centering
 \includegraphics[width=\linewidth,height=.655\textheight,keepaspectratio]{paper_figures/revised/fig5_discovery.pdf}
 \caption{Computational cost per fit on FreeSolv, Polarizability, HOPV15, COFs and Matbench-gap. Each point gives the median number of floating-point operations (FLOPs) over two seeds at one of five training set sizes. The observation count $N$ includes LF and HF evaluations. The solid lines show the fitted family curves, with a common exponent $k_N$ and a separate intercept for each surrogate within a family. The grey dashed guides show linear and cubic scaling. The vertical line marks the intersection of the fitted curves. Supplementary Fig.~3 also accounts for prediction over the candidate pool.}
 \label{fig:scaling_law}
-\end{figure}
+\end{figure*}
 
 \subsection{Computational cost of repeated fitting}\label{sec:res-cost}
 
@@ -347,12 +366,12 @@ M.G.: Conceptualization, Methodology, Writing -- review \& editing.
 The authors declare no competing interests.
 
 \ifdefined\withSI
-\clearpage
+\onecolumn
 \section*{Supplementary Information}
 \input{si-content.tex}
 \fi
 \begingroup
-\small
+\small\sloppy
 \bibliographystyle{unsrtnat}
 \bibliography{references}
 \endgroup
